@@ -109,7 +109,7 @@ public:
             std::atomic_thread_fence (std::memory_order_acquire);
             if (seq_.load (std::memory_order_relaxed) != before) continue;
             PlayPoint p;
-            std::memcpy (&p, words.data(), sizeof p);
+            std::memcpy (static_cast<void*> (&p), words.data(), sizeof p);
             return p;
         }
     }

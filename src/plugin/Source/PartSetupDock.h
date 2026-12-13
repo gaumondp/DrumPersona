@@ -449,7 +449,8 @@ public:
         const int top = r.getY();
         // One spacing for the whole tab: a control, the captions JUCE keeps
         // above it (attachToComponent), then a field gap; a wider gap before a group.
-        constexpr int kControlH = 24, kFieldGap = 6, kGroupGap = 10;
+        // static: MSVC will not let a lambda read a local constexpr it does not capture.
+        static constexpr int kControlH = 24, kFieldGap = 6, kGroupGap = 10;
         // Place `c` under what is attached above it (its caption, a group title
         // above that): set it once so JUCE sizes them, then leave their room.
         auto under = [&r] (juce::Component& c, std::initializer_list<juce::Label*> above) {

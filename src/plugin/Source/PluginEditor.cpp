@@ -979,33 +979,36 @@ void DrumPersonaEditor::openDrummerFromMidi()
                                                     juce::File{}, "*.mid;*.midi");
     const auto flags = juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles
         | juce::FileBrowserComponent::canSelectMultipleItems;
-    chooser_->launchAsync (flags, [this] (const juce::FileChooser& fc) {
-        auto files = fc.getResults();
-        if (files.isEmpty()) return;
-        auto outcome = DrumPersonaProcessor::createPersonaFromMidi (files, TRANS ("New drummer"));
-        if (! outcome.ok)
-        {
-            juce::NativeMessageBox::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
-                                                         TRANS ("Could not read the MIDI"), outcome.message, this);
-            return;
-        }
-        auto panel = std::make_unique<DrummerEditorPanel> (
-            processor_, DrummerEditorPanel::Mode::FromMidi,
-            [self = juce::Component::SafePointer<DrumPersonaEditor> (this)] (const juce::String& newId) {
-                if (self == nullptr) return; // the editor closed with the dialog open
-                if (newId.isNotEmpty()) self->processor_.setPersona (newId);
-                self->rebuildPersonaPicker (newId);
-            },
-            outcome.persona, outcome.message);
-        juce::DialogWindow::LaunchOptions o;
-        o.content.setOwned (new dp::theme::ThemedDialogContent (std::move (panel), processor_.currentTheme()));
-        o.dialogTitle = TRANS ("New drummer from MIDI");
-        o.dialogBackgroundColour = dp::theme::toColour (processor_.currentTheme().panelBgRgba());
-        o.escapeKeyTriggersCloseButton = true;
-        o.useNativeTitleBar = true;
-        o.resizable = false;
-        dialogs_.add (o.launchAsync());
-    });
+    // The SafePointer is made here: MSVC reads `this` in a nested lambda's
+    // init-capture as the outer lambda.
+    chooser_->launchAsync (
+        flags, [this, safeThis = juce::Component::SafePointer<DrumPersonaEditor> (this)] (const juce::FileChooser& fc) {
+            auto files = fc.getResults();
+            if (files.isEmpty()) return;
+            auto outcome = DrumPersonaProcessor::createPersonaFromMidi (files, TRANS ("New drummer"));
+            if (! outcome.ok)
+            {
+                juce::NativeMessageBox::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon,
+                                                             TRANS ("Could not read the MIDI"), outcome.message, this);
+                return;
+            }
+            auto panel = std::make_unique<DrummerEditorPanel> (
+                processor_, DrummerEditorPanel::Mode::FromMidi,
+                [self = safeThis] (const juce::String& newId) {
+                    if (self == nullptr) return; // the editor closed with the dialog open
+                    if (newId.isNotEmpty()) self->processor_.setPersona (newId);
+                    self->rebuildPersonaPicker (newId);
+                },
+                outcome.persona, outcome.message);
+            juce::DialogWindow::LaunchOptions o;
+            o.content.setOwned (new dp::theme::ThemedDialogContent (std::move (panel), processor_.currentTheme()));
+            o.dialogTitle = TRANS ("New drummer from MIDI");
+            o.dialogBackgroundColour = dp::theme::toColour (processor_.currentTheme().panelBgRgba());
+            o.escapeKeyTriggersCloseButton = true;
+            o.useNativeTitleBar = true;
+            o.resizable = false;
+            dialogs_.add (o.launchAsync());
+        });
 }
 
 void DrumPersonaEditor::openSongWizard()

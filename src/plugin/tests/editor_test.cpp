@@ -2416,7 +2416,10 @@ TEST_CASE ("a hit lights the light left of the pad's name, in the theme's hit co
         CHECK (distance (idle, green) > distance (lit, green) + 60); // at rest: clearly dimmer
         CHECK (dp::ui::PadCard::lightDiameter() == 10);      // 2 px smaller than the 12 px name
 
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (600);       // it fades out by itself
+        // It fades out by itself, one step per editor timer tick: poll, as a
+        // loaded CI runner fires the timer less often than a desktop.
+        for (int waited = 0; waited < 3000 && distance (lightAt(), idle) > 30; waited += 100)
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (100);
         CHECK (distance (lightAt(), idle) <= 30);
     });
 }
