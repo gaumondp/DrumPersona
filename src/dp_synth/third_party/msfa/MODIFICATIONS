@@ -1,0 +1,15 @@
+msfa (Music Synthesizer for Android), Copyright 2012-2013 Google Inc., Apache-2.0 (see LICENSE).
+Source: https://github.com/google/music-synthesizer-for-android, commit
+f67d41d313b7dc85f6fb99e79e515cc9d208cfff, app/src/main/jni/.
+
+Only the files a DX7-style note needs are kept (the LFO, the synth unit, the
+resonant filter and the Android glue are not; patch.cc, the cartridge
+unpacker, stays: dx7note.cc includes it, and a DX7 bank import will use it).
+
+Changed for DrumPersona:
+- dx7note.cc, Dx7Note::init: the feedback buffer is cleared, so a new note does
+  not start with the previous note's feedback.
+- dx7note.cc and env.cc: `using namespace std;` is removed. Its own min/max (synth.h) then
+  stay the only ones in view; with libstdc++ 15 <algorithm> comes in through the
+  other headers and the call min(int, int&) became ambiguous.
+- aligned_buf.h: includes <stddef.h> (it uses size_t and relied on another header for it).

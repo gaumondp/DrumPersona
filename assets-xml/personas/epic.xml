@@ -1,0 +1,47 @@
+<PersonaDef schemaVersion="1" id="bdhye11x" displayName="Epic" category="Generic" description="Grand prog: galloping kicks under the riff, rolls and flams on the snare, crashes on the accents, and big tom fills that build in a crescendo and land on a crash; the hand moves to the ride as it lifts. Its moods: a fuller gallop, bigger fills, the double kick, more crashes, the ride bell." menuDesc="Grand prog: gallop, big crescendo fills, cymbals" recommendedKit="99ecczyr" energy="0.7">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <PreferredTimeSig num="5" den="4"/>
+  <FillDefaults lengthBeats="0" densityScale="1.2" tomFocus="0.7" tomRange="1" endCrash="0.9" lengthVary="0.4" powerProfile="RampUp" doubleStrokes="0.3"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="6.0" powerVary="0.15">
+    <Pocket piece="Snare" ms="1.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.25" syncopation="0.4"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.7" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.6"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="FiveStrokeRoll"/>
+    <Preferred name="FlamTap"/>
+  </Element>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.3" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.3" openHats="0.08" extraKicks="0.2" trailingToms="0.35" minPower="0.4" doubleKick="0.2" rideBell="0.2" gallop="0.1"/>
+  <Moods>
+    <Mood id="yksj6yzb" name="Gallop">
+      <Element kind="Accent" gallop="0.9"/>
+    </Mood>
+    <Mood id="0zpgjb74" name="Big fills">
+      <Fill densityScale="1.9" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1" endCrash="1" doubleStrokes="0.6"/>
+    </Mood>
+    <Mood id="m5k3xs4j" name="Double kick">
+      <Element kind="Accent" doubleKick="0.9" extraKicks="0.5"/>
+      <Fill kickDoubles="0.8"/>
+    </Mood>
+    <Mood id="9zc4mp2w" name="Crash happy">
+      <Element kind="Accent" cymbals="0.8"/>
+      <Fill startCrash="0.9" endCrash="1" kickCymbal="0.5"/>
+    </Mood>
+    <Mood id="7ntscz40" name="Ride bell">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride"/>
+      <Element kind="Accent" rideBell="0.8"/>
+    </Mood>
+    <Mood id="1byw5yex" section="Intro" powerBias="-0.1"/>
+    <Mood id="t8pggbrm" section="Chorus" powerBias="0.15" densityScale="1.1">
+      <Element kind="LeadHand" threshold="0.5"/>
+    </Mood>
+    <Mood id="p832267s" section="Bridge" densityScale="1.15"/>
+    <Mood id="xnfndm2k" section="DrumSolo" densityScale="1.4"/>
+  </Moods>
+</PersonaDef>

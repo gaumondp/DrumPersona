@@ -1,0 +1,29 @@
+<StyleDef schemaVersion="1" id="wfv324mm" displayName="Bebop" family="Jazz &amp; Fusion" tsNum="4" tsDen="4" subdivision="12" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Ride" limb="RightHand" velMin="64" velMax="88" weights="1,0,0,1,0,1,1,0,0,1,0,1" velJitter="0.25" velProfile="0.85,0.7,0.7,1.0,0.7,0.75,0.85,0.7,0.7,1.0,0.7,0.75"/>
+  <Lane piece="PedalHat" limb="LeftFoot" velMin="48" velMax="64" weights="0,0,0,1,0,0,0,0,0,1,0,0" velJitter="0.25"/>
+  <Lane piece="Snare" limb="LeftHand" velMin="55" velMax="90" weights="0,0,0.3,0,0,0.4,0,0.3,0,0,0,0.4" velJitter="0.15">
+    <Variant name="Comping" weight="1" weights="0,0,0.3,0,0,0.4,0,0.3,0,0,0,0.4"/>
+    <Variant name="Feathered" weight="1" weights="0,0,0.2,0,0,0.25,0,0,0.2,0,0,0.3"/>
+    <Variant name="Bombs" weight="1" weights="0,0,0.4,0,0,0,0,0.4,0,0,0.3,0"/>
+  </Lane>
+  <Lane piece="Kick" limb="RightFoot" velMin="40" velMax="84" weights="0.6,0,0,0.6,0,0,0.6,0,0,0.6,0,0" velJitter="0.2" velProfile="0.5,0.5,0.5,0.5,0.5,1.0,0.5,0.5,0.5,0.5,0.5,1.0">
+    <Variant name="Feathered" weight="1" weights="1,0,0,1,0,0,1,0,0,1,0,0"/>
+    <Variant name="Bombs" weight="1" weights="0.6,0,0,0,0,0.5,0.6,0,0,0,0,0.5"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.5">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="RideBell"/>
+    <Piece name="Splash"/>
+  </Reach>
+  <SuggestedPersona id="ahv0sq1m"/>
+  <SuggestedPersona id="7q2wmfqb"/>
+  <SuggestedPersona id="vrdpbr6z"/>
+  <Pattern name="Comping" weight="3"/>
+  <Pattern name="Feathered" weight="2"/>
+  <Pattern name="Bombs" weight="1"/>
+</StyleDef>

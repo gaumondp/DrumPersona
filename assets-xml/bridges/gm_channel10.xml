@@ -1,0 +1,8 @@
+<BridgeDef schemaVersion="1" id="h9c53r5b" displayName="General MIDI (channel 10)" channel="10" chokeStrategy="NoteOff" hihatUseCc="false" hihatCc="4">
+  <ChokeGroup>
+    <Piece name="OpenHat"/>
+    <Piece name="HalfOpenHat"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="PedalHat"/>
+  </ChokeGroup>
+</BridgeDef>

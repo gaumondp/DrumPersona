@@ -1,0 +1,11 @@
+<SongShape schemaVersion="1" id="9scdjf5n" name="Build-up">
+  <!-- From little to a lot: a soft breakdown, a short transition, the choruses, a stop, the last chorus. Keeps the song's style and drummer. -->
+  <Part kind="Intro" bars="4" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="Breakdown" bars="4" reps="1"/>
+  <Part kind="Transition" bars="2" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="2"/>
+  <Part kind="StopTime" bars="1" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Outro" bars="4" reps="1"/>
+</SongShape>

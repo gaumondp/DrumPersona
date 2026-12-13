@@ -1,0 +1,16 @@
+<KitDef schemaVersion="1" id="zfq1qh92" displayName="Percussion (Latin / hand)" kind="PercussionOnly">
+  <KitPiece piece="CongaHigh" gmNote="63"/>
+  <KitPiece piece="CongaLow" gmNote="64"/>
+  <KitPiece piece="Bongo" gmNote="60"/>
+  <KitPiece piece="Timbale" gmNote="65"/>
+  <KitPiece piece="Maracas" gmNote="70"/>
+  <KitPiece piece="Cabasa" gmNote="69"/>
+  <KitPiece piece="Claves" gmNote="75"/>
+  <KitPiece piece="Guiro" gmNote="73"/>
+  <KitPiece piece="Agogo" gmNote="67"/>
+  <KitPiece piece="WoodBlock" gmNote="76"/>
+  <KitPiece piece="Cowbell" gmNote="56"/>
+  <KitPiece piece="Tambourine" gmNote="54"/>
+  <KitPiece piece="HandClap" gmNote="39"/>
+  <KitPiece piece="Sticks" gmNote="31"/>
+</KitDef>

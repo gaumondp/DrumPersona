@@ -1,0 +1,8 @@
+<OutputLayoutDef schemaVersion="1" id="nqc4sf6q" displayName="Kick, snare, kit" description="Any kit: kick and snare on their own outputs, the rest together.">
+  <Output number="1" name="Kit"/>
+  <Output number="2" name="Kick" compressor="0.4"/>
+  <Output number="3" name="Snare" compressor="0.3" reverbType="Plate" reverbSize="0.3" reverbLevel="0.2"/>
+  <Route family="Kick" output="2"/>
+  <Route family="Snare" output="3"/>
+  <Route family="Other" output="1"/>
+</OutputLayoutDef>

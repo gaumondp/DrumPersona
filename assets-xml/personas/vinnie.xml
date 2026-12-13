@@ -1,0 +1,41 @@
+<PersonaDef schemaVersion="1" id="sfht9a5a" displayName="Vinnie" category="Inspired" description="Complex fusion and improvisation. Dense, mostly linear phrasing, odd groupings and very varied fills, extreme limb independence with elite rhythmic command. Thrives in odd meters." menuDesc="Complex fusion / improv" recommendedKit="99ecczyr" energy="0.7">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <FillDefaults lengthBeats="0" densityScale="1.1" tomFocus="0.6" uniformity="0.2" doubleStrokes="0.4" modulation="0.4" early="0.3"/>
+  <PreferredTimeSig num="5" den="4"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="6.0" powerVary="0.16">
+    <Pocket piece="Snare" ms="1.0"/>
+    <Pocket piece="Kick" ms="0.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.55" syncopation="0.8"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.82" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.8"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="ParadiddleDiddle"/>
+    <Preferred name="DoubleStrokeOpenRoll"/>
+  </Element>
+  <Moods>
+    <Mood id="x3nk0gr6" name="Linear">
+      <Element kind="Linear" amount="1"/>
+    </Mood>
+    <Mood id="2714f8j7" name="Big fills">
+      <Fill densityScale="1.76" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1" endCrash="1" doubleStrokes="0.6"/>
+    </Mood>
+    <Mood id="qh3qcjry" name="Gallop">
+      <Element kind="Accent" gallop="0.8"/>
+    </Mood>
+    <Mood id="gpfm847c" name="Cross">
+      <Element kind="Cross" strokes="6"/>
+    </Mood>
+    <Mood id="v7m3drmn" section="Intro" powerBias="-0.1" densityScale="0.95"/>
+    <Mood id="7q9k6nmn" section="PreChorus" densityScale="1.25"/>
+    <Mood id="qagxtx0f" section="Chorus" powerBias="0.2" densityScale="1.2"/>
+    <Mood id="xdgd3fyb" section="Bridge" densityScale="1.25"/>
+    <Mood id="79mchfwk" section="DrumSolo" powerBias="0.1" densityScale="1.45"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.2" openHats="0.2" extraKicks="0.3" trailingToms="0.25" minPower="0.35" doubleKick="0.2" rideBell="0.3"/>
+  <Element kind="Linear" enabled="true" frozen="false" amount="0.5"/>
+</PersonaDef>

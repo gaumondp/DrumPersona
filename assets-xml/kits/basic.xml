@@ -1,0 +1,13 @@
+<KitDef schemaVersion="1" id="gvkrkaxq" displayName="Basic" kind="DrumOnly">
+  <KitPiece piece="Kick" gmNote="36"/>
+  <KitPiece piece="Snare" gmNote="38"/>
+  <KitPiece piece="SideStick" gmNote="37"/>
+  <KitPiece piece="ClosedHat" gmNote="42"/>
+  <KitPiece piece="PedalHat" gmNote="44"/>
+  <KitPiece piece="OpenHat" gmNote="46"/>
+  <KitPiece piece="HighMidTom" gmNote="48"/>
+  <KitPiece piece="FloorTom" gmNote="43"/>
+  <KitPiece piece="Ride" gmNote="51"/>
+  <KitPiece piece="Crash1" gmNote="49"/>
+  <KitPiece piece="Sticks" gmNote="31"/>
+</KitDef>

@@ -1,0 +1,13 @@
+<PercussionStyleDef schemaVersion="1" id="d10r8faj" displayName="Euclidean Layers" family="Euclidean" description="Rhythms by rule, each a number of strokes spread as evenly as can be over the bar: the shaker five over sixteen, the bongo the tresillo on each half bar, the bell seven over sixteen, the claves five over sixteen started late, the low conga on the drummer's kick." stepsPerBeat="4">
+  <Lane piece="Maracas" limb="Percussion" velMin="50" velMax="74" euclid="5,16" velJitter="0.15"/>
+  <Lane piece="Bongo" limb="Percussion" velMin="60" velMax="86" euclid="3,8,2" velJitter="0.15"/>
+  <Lane piece="Cowbell" limb="Percussion" velMin="58" velMax="80" euclid="7,16,2" velJitter="0.1"/>
+  <Lane piece="Claves" limb="Percussion" velMin="64" velMax="84" euclid="5,16,3" velJitter="0.1"/>
+  <Lane piece="CongaLow" limb="Percussion" velMin="66" velMax="90" follow="kick" amount="0.7" velJitter="0.12"/>
+  <Fill>
+    <Lane piece="Bongo" limb="Percussion" velMin="60" velMax="100" euclid="11,16" velJitter="0.12"/>
+    <Lane piece="CongaLow" limb="Percussion" velMin="84" velMax="106" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1"/>
+  </Fill>
+  <SuggestedPersona id="5reyvv5e"/>
+  <SuggestedPersona id="yyt5qm2s"/>
+</PercussionStyleDef>

@@ -1,0 +1,32 @@
+<PersonaDef schemaVersion="1" id="cfmws8bp" displayName="Sue" category="Generic" description="Blues shuffle. Triplet feel, swung 16ths, relaxed power and warm ghost notes. Comfortable in slow-to-medium tempos." menuDesc="Blues shuffle" recommendedKit="vj5e4wp4" energy="0.3">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Hit"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults shuffle="0.8" ghosts="0.4" doubleStrokes="0.2" densityScale="0.7"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="11.0" powerVary="0.13">
+    <Pocket piece="Snare" ms="7.0"/>
+    <Pocket piece="Kick" ms="4.0"/>
+    <Pocket piece="Ride" ms="3.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.4" syncopation="0.3"/>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.30"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.75"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="Drag"/>
+  </Element>
+  <Moods>
+    <Mood id="4gegnvat" name="Ride time">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride" foot="Quarter"/>
+    </Mood>
+    <Mood id="1tksh4bw" name="Ghost notes">
+      <Element kind="GhostLayer" density="1"/>
+      <Fill ghosts="0.6"/>
+    </Mood>
+    <Mood id="2jh8b5mz" section="Intro" powerBias="-0.1" densityScale="0.95"/>
+    <Mood id="qg67r5dq" section="Chorus" powerBias="0.1" densityScale="1.05"/>
+    <Mood id="7470sxbq" section="Bridge" densityScale="1.05"/>
+    <Mood id="ww0qv3qh" section="Outro" powerBias="-0.05"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0.1" extraKicks="0.1" trailingToms="0.05" minPower="0.4"/>
+</PersonaDef>

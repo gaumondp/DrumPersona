@@ -1,0 +1,47 @@
+<PersonaDef schemaVersion="1" id="v2fvs0d7" displayName="Proggy" category="Generic" description="Precision prog: sculpted odd-meter grooves, linear hand figures, ghost notes and small throw-ins at the ends of beats, surgical fills and a tight, controlled time; space to breathe rather than power. Its moods: fully linear hands, the open hi-hat leading into the backbeat, more ghost notes, the ride bell, a galloping kick." menuDesc="Precision prog: linear, ghosts, small figures" recommendedKit="99ecczyr" energy="0.25">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Flam"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <PreferredTimeSig num="5" den="4"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults lengthBeats="0" uniformity="0.4" tomFocus="0.4" densityScale="0.9" doubleStrokes="0.3" early="0.2" lengthVary="0.3"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="3.5" powerVary="0.12">
+    <Pocket piece="Snare" ms="0.0"/>
+    <Pocket piece="Kick" ms="-1.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.45" syncopation="0.5"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.8" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.6"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="DoubleParadiddle"/>
+    <Preferred name="TripleStrokeRoll"/>
+    <Preferred name="FiveStrokeRoll"/>
+  </Element>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.15" openHats="0.15" extraKicks="0.2" trailingToms="0.2" minPower="0.4" doubleKick="0.2" rideBell="0.25" throwIns="0.25"/>
+  <Element kind="Linear" enabled="true" frozen="false" amount="0.3"/>
+  <Moods>
+    <Mood id="41r0ev20" name="Linear">
+      <Element kind="Linear" amount="1"/>
+    </Mood>
+    <Mood id="pbjr2vq0" name="Leading hats">
+      <Element kind="Accent" leadingHats="0.8"/>
+    </Mood>
+    <Mood id="qcx8ds4e" name="Ghost notes">
+      <Element kind="GhostLayer" density="1"/>
+      <Fill ghosts="0.6"/>
+    </Mood>
+    <Mood id="fbc1egaq" name="Ride bell">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride"/>
+      <Element kind="Accent" rideBell="0.7"/>
+    </Mood>
+    <Mood id="rfhnjv5h" name="Gallop">
+      <Element kind="Accent" gallop="0.8"/>
+    </Mood>
+    <Mood id="a6d8kj26" section="Intro" powerBias="-0.15" densityScale="0.9"/>
+    <Mood id="mgb7wrj3" section="Verse" powerBias="-0.05"/>
+    <Mood id="wqn4xk6v" section="PreChorus" powerBias="0.1"/>
+    <Mood id="t9cc9pse" section="Chorus" powerBias="0.2" densityScale="1.1"/>
+    <Mood id="65vay46r" section="Bridge" densityScale="1.15"/>
+    <Mood id="hrazh9ps" section="DrumSolo" powerBias="-0.2" densityScale="1.3"/>
+  </Moods>
+</PersonaDef>

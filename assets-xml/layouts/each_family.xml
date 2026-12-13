@@ -1,0 +1,18 @@
+<OutputLayoutDef schemaVersion="1" id="fk7ad4pf" displayName="Each family apart" description="Any kit: every family of pieces on its own output, dry, to mix in the host.">
+  <Output number="1" name="Kick"/>
+  <Output number="2" name="Snare"/>
+  <Output number="3" name="Toms"/>
+  <Output number="4" name="Hi-hat"/>
+  <Output number="5" name="Cymbals"/>
+  <Output number="6" name="Hand drums"/>
+  <Output number="7" name="Percussion"/>
+  <Output number="8" name="Other"/>
+  <Route family="Kick" output="1"/>
+  <Route family="Snare" output="2"/>
+  <Route family="Toms" output="3"/>
+  <Route family="HiHat" output="4"/>
+  <Route family="Cymbals" output="5"/>
+  <Route family="HandDrums" output="6"/>
+  <Route family="Percussion" output="7"/>
+  <Route family="Other" output="8"/>
+</OutputLayoutDef>

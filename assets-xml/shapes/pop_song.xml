@@ -1,0 +1,13 @@
+<SongShape schemaVersion="1" id="kn6tahtz" name="Pop song">
+  <!-- Verse, pre-chorus, chorus twice, a bridge, the chorus twice to close. Keeps the song's style and drummer. -->
+  <Part kind="Intro" bars="2" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="PreChorus" bars="4" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="PreChorus" bars="4" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Bridge" bars="8" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="2"/>
+  <Part kind="Outro" bars="4" reps="1"/>
+</SongShape>

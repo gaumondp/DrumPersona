@@ -1,0 +1,33 @@
+<StyleDef schemaVersion="1" id="wcf4me3v" displayName="Groove Metal" family="Metal" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <!-- Heavy, mid-tempo half time: the snare on 3, the kick in bursts of two sixteenths locked to
+       the riff, the hand in quarters on the hi-hat with its "ands" coming in with Power. 90 to 130. -->
+  <Lane piece="Kick" limb="RightFoot" velMin="104" velMax="122" weights="1,1,0,1,1,0,0,0,0,0,1,1,0,1,1,0" velJitter="0.08" velProfile="1.0,0.9,0.9,0.95,0.9,0.9,0.9,0.9,0.95,0.9,0.95,0.9,0.9,0.95,0.9,0.9">
+    <Variant name="Burst" weight="3" weights="1,1,0,1,1,0,0,0,0,0,1,1,0,1,1,0"/>
+    <Variant name="Chug" weight="2" weights="1,1,0,0,1,1,0,0,0,0,0,0,1,1,0,1"/>
+    <Variant name="Stop" weight="1" weights="1,1,0,1,1,0,0,0,0,0,0,0,0,0,1,1"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="108" velMax="126" weights="0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0" velJitter="0.1"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="76" velMax="100" weights="1,0,0.5,0,1,0,0.5,0,1,0,0.5,0,1,0,0.5,0" velJitter="0.15" velProfile="1.0,0.8,0.8,0.8,0.95,0.8,0.8,0.8,1.0,0.8,0.8,0.8,0.95,0.8,0.8,0.8"/>
+  <FillRules lengthBars="1" density="0.55">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="China"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Kick2"/>
+    <Piece name="China"/>
+    <Piece name="Ride"/>
+    <Piece name="Crash2"/>
+    <Piece name="LowFloorTom"/>
+  </Reach>
+  <SuggestedPersona id="504b6113"/>
+  <SuggestedPersona id="4x54w33t"/>
+  <SuggestedPersona id="hmyxtmn1"/>
+  <Pattern name="Burst" weight="3"/>
+  <Pattern name="Chug" weight="2"/>
+  <Pattern name="Stop" weight="1"/>
+  <Option name="On the china" from="ClosedHat" to="China" cells="0,4,8,12"/>
+</StyleDef>

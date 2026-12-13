@@ -1,0 +1,23 @@
+<StyleDef schemaVersion="1" id="htecyscm" displayName="Jazz Swing" family="Jazz &amp; Fusion" tsNum="4" tsDen="4" subdivision="12" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Ride" limb="RightHand" velMin="60" velMax="84" weights="1.0,0.0,0.0,1.0,0.0,1.0,1.0,0.0,0.0,1.0,0.0,1.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.95,0.85,0.85,0.95,0.85,0.85,0.95,0.85,0.85"/>
+  <Lane piece="PedalHat" limb="LeftFoot" velMin="50" velMax="66" weights="0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.95,0.85,0.85,0.95,0.85,0.85,0.95,0.85,0.85"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="40" velMax="60" weights="0.4,0.0,0.0,0.0,0.0,0.0,0.4,0.0,0.0,0.0,0.0,0.0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.95,0.85,0.85,0.95,0.85,0.85,0.95,0.85,0.85">
+    <Variant name="Feather" weight="3" weights="1,0,0,0,0,0,1,0,0,0,0,0"/>
+    <Variant name="Drop" weight="2" weights="1,0,0,0,0,0,1,0,0,1,0,0"/>
+    <Variant name="Comp" weight="1" weights="1,0,0,1,0,0,1,0,0,0,0,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.45">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="RideBell"/>
+    <Piece name="Splash"/>
+  </Reach>
+  <SuggestedPersona id="ghhnxejg"/>
+  <SuggestedPersona id="ahv0sq1m"/>
+  <SuggestedPersona id="7q2wmfqb"/>
+  <SuggestedPersona id="vrdpbr6z"/>
+</StyleDef>

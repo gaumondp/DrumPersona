@@ -1,0 +1,17 @@
+DrumPersona
+Copyright 2026 Patrick Gaumond
+
+Source code: your choice of the Apache License 2.0 (LICENSE-APACHE) or the MIT
+License (LICENSE-MIT). SPDX: Apache-2.0 OR MIT.
+
+Compiled plug-in binaries include JUCE and are distributed under the GNU Affero
+General Public License v3 (LICENSE-AGPL-3.0). This repository is their complete
+corresponding source.
+
+The XML assets under assets-xml/ (styles, personas, kits, bridges, patches) are
+under the same terms as the source code.
+
+Third-party code and its licences: NOTICE and ATTRIBUTION.md.
+
+"DrumPersona" and its logo are not licensed as trademarks; the licences above
+cover the code and the assets of this repository, not the name.

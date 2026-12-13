@@ -1,0 +1,39 @@
+<PersonaDef schemaVersion="1" id="x6kjqsyp" displayName="Boris" category="Inspired" description="Atmospheric post-punk. Linear, tom-dominated patterns with repetitive cyclic themes, a 'reverb' ambience and few cymbals. Steady and hypnotic." menuDesc="Atmospheric post-punk" recommendedKit="vj5e4wp4" energy="0.3">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Fade" bars="2"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults tomFocus="0.8" endCrash="0.2" snareCrash="0.0" fillType="Groove"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="8.0" powerVary="0.11">
+    <Pocket piece="Snare" ms="4.0"/>
+    <Pocket piece="Kick" ms="2.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.2" syncopation="0.3"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="6">
+    <Step tick="2" piece="HighMidTom"/>
+    <Step tick="6" piece="LowTom"/>
+    <Step tick="14" piece="FloorTom"/>
+  </Element>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.45"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="Flam"/>
+  </Element>
+  <Moods>
+    <Mood id="8fcx88ey" name="Floor tom groove">
+      <Element kind="TomRedirect" from="Hat" toTom="FloorTom" threshold="0"/>
+    </Mood>
+    <Mood id="brh4npfm" name="Snare on toms">
+      <Element kind="TomRedirect" from="Snare" toTom="LowTom" threshold="0"/>
+    </Mood>
+    <Mood id="emp14ad1" section="Intro" powerBias="-0.05"/>
+    <Mood id="19bbnprn" section="PreChorus" densityScale="1.05"/>
+    <Mood id="76yvk7v8" section="Chorus" powerBias="0.15" densityScale="1.1"/>
+    <Mood id="0phxqtp9" section="Bridge" powerBias="-0.1" densityScale="0.9"/>
+    <Mood id="ft24g46z" section="Outro" powerBias="-0.05"/>
+    <Mood id="cygnwvja" section="DrumSolo" densityScale="1.05"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.1" openHats="0.1" extraKicks="0.05" trailingToms="0.25" minPower="0.4"/>
+  <Element kind="Cycle" enabled="true" frozen="false" bars="4"/>
+  <Element kind="Linear" enabled="true" frozen="false" amount="0.5"/>
+</PersonaDef>

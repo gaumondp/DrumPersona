@@ -1,0 +1,18 @@
+<SongShape schemaVersion="1" id="cr9q4h85" name="Progressive epic" style="b24awyrv" drummer="7x5b7bf7">
+  <!-- A long song in many parts: an interlude, a drum solo, stops and transitions. Prog 7/4 with Terry. -->
+  <Part kind="Intro" bars="4" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="PreChorus" bars="4" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Interlude" bars="8" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Transition" bars="2" reps="1"/>
+  <Part kind="DrumSolo" bars="8" reps="1"/>
+  <Part kind="StopTime" bars="1" reps="1"/>
+  <Part kind="Bridge" bars="8" reps="1"/>
+  <Part kind="Breakdown" bars="4" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="2"/>
+  <Part kind="Transition" bars="2" reps="1"/>
+  <Part kind="Outro" bars="4" reps="1"/>
+</SongShape>

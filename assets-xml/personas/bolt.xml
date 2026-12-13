@@ -1,0 +1,27 @@
+<PersonaDef schemaVersion="1" id="hjqh8c7p" displayName="Bolt" category="Generic" description="Punk / garage. Driving straight 8ths, few fills, loud and slightly ahead of the beat. High energy, little nuance." menuDesc="Punk / garage" recommendedKit="vj5e4wp4" energy="0.6">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.7" simplify="0.7" startCrash="0.4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="5.0" powerVary="0.17">
+    <Pocket piece="Snare" ms="-5.0"/>
+    <Pocket piece="Kick" ms="-4.0"/>
+    <Pocket piece="ClosedHat" ms="-3.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.85" routeTo="Crash1" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.5"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+  </Element>
+  <Moods>
+    <Mood id="jpn2zc9f" name="Open hats">
+      <Element kind="Accent" openHats="0.6"/>
+    </Mood>
+    <Mood id="x02s0ted" name="On the crash">
+      <Element kind="LeadHand" threshold="0" routeTo="Crash1"/>
+    </Mood>
+    <Mood id="m9hs0vwv" section="Chorus" powerBias="0.15" densityScale="1.05"/>
+    <Mood id="m15mhjh4" section="Outro" powerBias="0.1"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.25" openHats="0.3" extraKicks="0.1" trailingToms="0.1" minPower="0.4"/>
+</PersonaDef>

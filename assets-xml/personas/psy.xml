@@ -1,0 +1,50 @@
+<PersonaDef schemaVersion="1" id="t1pst7wx" displayName="Psy" category="Generic" description="Psychedelic and light: space grooves under 100 BPM, floor-tom figures, cymbals left to ring. Often on mallets or brushes; a kit with rototoms suits it." menuDesc="Psychedelic space grooves" energy="0.3">
+  <IntroDefaults countIn="Sticks" body="Ride" pickup="OpenHat"/>
+  <OutroDefaults ending="Fade" bars="2"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="6" den="8"/>
+  <FillDefaults densityScale="0.7" tomFocus="0.8" snareFocus="0.2" endCrash="0.4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="9.0" powerVary="0.14">
+    <Pocket piece="Snare" ms="6.0"/>
+    <Pocket piece="Ride" ms="3.0"/>
+  </Element>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="5" amount="0.35">
+    <Step tick="6" piece="FloorTom"/>
+    <Step tick="14" piece="LowTom"/>
+  </Element>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="SixStrokeRoll"/>
+  </Element>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.25" openHats="0.1" extraKicks="0.05" trailingToms="0.5" minPower="0.3"/>
+  <Moods>
+    <Mood id="yejtvex9" name="Space" powerBias="-0.15" densityScale="0.6"/>
+
+    <Mood id="yxcdptzs" name="Mallets" sticks="Mallet" powerBias="-0.1" densityScale="0.85">
+      <Element kind="TomRedirect" from="Snare" toTom="FloorTom" threshold="0.5"/>
+    </Mood>
+    <Mood id="hq4y43gv" name="Brushes" sticks="Brush" powerBias="-0.05" densityScale="0.9"/>
+    <Mood id="wpmh06pw" name="Tribal" densityScale="1.1">
+      <Element kind="Redirection" from="ClosedHat" to="FloorTom" whenPowerAbove="0"/>
+      <Element kind="TomPattern" amount="0.6">
+        <Step tick="0" piece="FloorTom"/>
+        <Step tick="3" piece="FloorTom"/>
+        <Step tick="6" piece="LowTom"/>
+        <Step tick="10" piece="FloorTom"/>
+        <Step tick="14" piece="HighMidTom"/>
+      </Element>
+    </Mood>
+    <Mood id="zbg3gr1e" name="Build" powerBias="0.15" densityScale="1.2">
+      <Fill densityScale="1.76" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1"/>
+    </Mood>
+    <Mood id="e2qvw66c" name="Drive" powerBias="0.25" densityScale="1.3">
+      <Element kind="Accent" extraKicks="0.4" cymbals="0.4"/>
+    </Mood>
+    <Mood id="y24bvccp" section="Intro" powerBias="-0.15" densityScale="0.8"/>
+    <Mood id="5nc7wwhq" section="Chorus" powerBias="0.1" densityScale="1.1"/>
+    <Mood id="hf52c6g5" section="Outro" powerBias="-0.15" densityScale="0.8"/>
+    <Mood id="pn3x8fkd" section="Breakdown" powerBias="-0.1" densityScale="0.8" halfTime="true"/>
+    <Mood id="k2wq9mvc" section="Bridge" densityScale="0.85" halfTime="true"/>
+  </Moods>
+</PersonaDef>

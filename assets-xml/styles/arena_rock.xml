@@ -1,0 +1,44 @@
+<StyleDef schemaVersion="1" id="xjcyn002" displayName="Arena Rock" family="Rock 80s &amp; New Wave" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="100" velMax="120" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Anthem" weight="3" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Pushed" weight="2" weights="1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Lift" weight="1" weights="1,0,0,0,0,0,1,0,1,0,0,0,1,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="104" velMax="124" weights="0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="68" velMax="92" weights="1,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0" velJitter="0.25" velProfile="1.0,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6">
+    <Variant name="Anthem" weight="3" weights="1,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0"/>
+    <Variant name="Pushed" weight="2" weights="1,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0"/>
+    <Variant name="Lift" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="FloorTom" limb="RightHand" velMin="96" velMax="118" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Anthem" weight="3" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0"/>
+    <Variant name="Pushed" weight="2" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0"/>
+    <Variant name="Lift" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="Ride" limb="RightHand" velMin="84" velMax="104" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.2" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Lift" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.6">
+    <Piece name="Snare"/>
+    <Piece name="HighTom"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="Crash1"/>
+    <Piece name="Crash2"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Ride"/>
+    <Piece name="LowMidTom"/>
+    <Piece name="LowFloorTom"/>
+    <Piece name="Crash2"/>
+    <Piece name="Tambourine"/>
+  </Reach>
+  <SuggestedPersona id="83vm8bt5"/>
+  <SuggestedPersona id="wkswv173"/>
+  <SuggestedPersona id="p1smz8eb"/>
+  <Pattern name="Anthem" weight="3"/>
+  <Pattern name="Pushed" weight="2"/>
+  <Pattern name="Lift" weight="1"/>
+</StyleDef>

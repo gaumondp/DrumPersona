@@ -1,0 +1,9 @@
+Freeverb3 DSP, as bundled by Dragonfly Reverb (https://github.com/michaelwillis/dragonfly-reverb,
+commit 440ec7b3b3db2fec34b9f80cf4890102ca14d1c3, common/freeverb/). GPL-2.0-or-later: see COPYING.
+
+Only the files the plate (nrev, nrevb, strev), room (earlyref + progenitor2) and hall
+(earlyref + zrev2) need are kept.
+
+Changed for DrumPersona:
+- the dynamic exception specifications throw(std::bad_alloc) are removed (not valid C++17);
+- a licence header is added to fv3_config.h, fv3_ns_start.h and fv3_ns_end.h, which have none.

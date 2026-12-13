@@ -1,0 +1,11 @@
+<PercussionStyleDef schemaVersion="1" id="m1ztpeq3" displayName="Pop Conga and Shaker" family="Modern" description="A ballad or pop part that leans on the drummer: the low conga on its kick, the high conga on its backbeat, the shaker on its hi-hat or ride, a tambourine on its accents." stepsPerBeat="4">
+  <Lane piece="CongaLow" limb="Percussion" velMin="64" velMax="88" follow="kick" amount="0.8" velJitter="0.12"/>
+  <Lane piece="CongaHigh" limb="Percussion" velMin="64" velMax="92" follow="snare" amount="0.7" velJitter="0.12"/>
+  <Lane piece="Maracas" limb="Percussion" velMin="48" velMax="70" follow="hat" velJitter="0.15"/>
+  <Lane piece="Tambourine" limb="Percussion" velMin="56" velMax="80" follow="accent" amount="0.4" velJitter="0.12"/>
+  <Fill>
+    <Lane piece="CongaHigh" limb="Percussion" velMin="60" velMax="100" weights="0,0,1,0,1,0,1,1,1,0,1,0,1,1,1,1" velJitter="0.12"/>
+    <Lane piece="CongaLow" limb="Percussion" velMin="80" velMax="104" weights="0,1,0,1,0,0,0,0,0,1,0,1,0,0,0,0"/>
+  </Fill>
+  <SuggestedPersona id="yyt5qm2s"/>
+</PercussionStyleDef>

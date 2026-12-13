@@ -1,0 +1,42 @@
+<PersonaDef schemaVersion="1" id="ecj0fxbv" displayName="Funky" category="Generic" description="Funk-rock: a hard backbeat with a rimshot when it lifts, a syncopated kick that answers the riff, accented sixteenths on the hi-hat with ghost notes under them, open hats at the ends of beats, and fills that run long through the toms. Its moods go further: a busier kick, a chatty hi-hat, beat 3 left empty, bigger fills, more open hats, rimshots throughout." menuDesc="Funk-rock, syncopated kick" recommendedKit="vj5e4wp4" energy="0.6">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Flam"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="1.1" tomFocus="0.6" ghosts="0.4" doubleStrokes="0.3" lengthVary="0.3" endCrash="0.7"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="4.0" powerVary="0.12" accentuation="0.4">
+    <Pocket piece="Snare" ms="2.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.3" syncopation="0.6"/>
+  <Element kind="AutoRimshot" enabled="true" frozen="false" threshold="0.7" routeTo="SnareRimshot"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="Drag"/>
+  </Element>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.3" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.2" openHats="0.3" extraKicks="0.4" trailingToms="0.15" minPower="0.35" hatChatter="0.1" gallop="0.2"/>
+  <Moods>
+    <Mood id="gp57ksz1" name="Busy kick">
+      <Element kind="Accent" extraKicks="0.8" gallop="0.4"/>
+      <Fill kickSingles="0.6"/>
+    </Mood>
+    <Mood id="a36ezaa0" name="Chatty hats">
+      <Element kind="Accent" hatChatter="0.9"/>
+    </Mood>
+    <Mood id="qdnmw62k" name="Skip the 3">
+      <Element kind="Pulse" piece="Kick" mode="skip" where="beat3"/>
+      <Element kind="Pulse" piece="Snare" mode="skip" where="beat3"/>
+    </Mood>
+    <Mood id="4jq9ckyh" name="Big fills">
+      <Fill densityScale="1.8" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1" endCrash="1" doubleStrokes="0.6"/>
+    </Mood>
+    <Mood id="j1a9k67q" name="Open hats">
+      <Element kind="Accent" openHats="0.7"/>
+    </Mood>
+    <Mood id="b8gd2m2z" name="Rimshots">
+      <Element kind="AutoRimshot" threshold="0"/>
+    </Mood>
+    <Mood id="q0yxre6f" section="Chorus" powerBias="0.15"/>
+    <Mood id="qgjbkynj" section="Bridge" densityScale="1.1"/>
+  </Moods>
+</PersonaDef>

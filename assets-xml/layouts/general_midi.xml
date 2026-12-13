@@ -1,0 +1,10 @@
+<OutputLayoutDef schemaVersion="1" id="27224cwc" displayName="General MIDI kit" layer="Drums" description="A General MIDI SoundFont: the kit on output 1, its hand drums on 2, its percussion on 3.">
+  <ForKit catalogId="0sxsz30y"/>
+  <ForKit catalogId="e2ny61n9"/>
+  <Output number="1" name="Kit" compressor="0.2" reverbType="Room" reverbSize="0.4" reverbLevel="0.15"/>
+  <Output number="2" name="Hand drums" reverbType="Room" reverbSize="0.4" reverbLevel="0.15"/>
+  <Output number="3" name="Percussion" reverbType="Room" reverbSize="0.4" reverbLevel="0.2"/>
+  <Route family="HandDrums" output="2"/>
+  <Route family="Percussion" output="3"/>
+  <Route family="Other" output="1"/>
+</OutputLayoutDef>

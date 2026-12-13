@@ -1,0 +1,36 @@
+<StyleDef schemaVersion="1" id="59ftj5fv" displayName="Metal Blast Beat" family="Metal" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="105" velMax="122" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Blast" weight="1" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+    <Variant name="Hammer" weight="1" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"/>
+    <Variant name="Half-time" weight="1" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="108" velMax="125" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Blast" weight="1" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+    <Variant name="Hammer" weight="1" weights="0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1"/>
+    <Variant name="Half-time" weight="1" weights="0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="72" velMax="102" weights="1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0" velJitter="0.35" velProfile="1.0,0.6,0.72,0.6,0.92,0.6,0.72,0.6,0.95,0.6,0.72,0.6,0.92,0.6,0.72,0.6"/>
+  <FillRules lengthBars="1" density="0.8">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="LowFloorTom"/>
+    <Piece name="China"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Ride"/>
+    <Piece name="HighTom"/>
+    <Piece name="LowMidTom"/>
+    <Piece name="Kick2"/>
+    <Piece name="Crash2"/>
+    <Piece name="China"/>
+    <Piece name="Splash"/>
+  </Reach>
+  <SuggestedPersona id="4x54w33t"/>
+  <Pattern name="Blast" weight="3"/>
+  <Pattern name="Hammer" weight="1"/>
+  <Pattern name="Half-time" weight="2"/>
+  <Option name="On the ride" from="ClosedHat" to="Ride"/>
+</StyleDef>

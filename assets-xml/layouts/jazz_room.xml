@@ -1,0 +1,10 @@
+<OutputLayoutDef schemaVersion="1" id="yq1yztqf" displayName="Jazz kit, room" layer="Drums" description="The kit as one instrument in a room: kick apart, the rest together, a hall around both.">
+  <ForKit catalogId="x87v6yec"/>
+  <ForKit catalogId="e9crw7fh"/>
+  <Output number="1" name="Kit" compressor="0.15"/>
+  <Output number="2" name="Kick" compressor="0.3"/>
+  <Output number="3" name="Room"/>
+  <SharedReverb type="Hall" size="0.45" output="3"/>
+  <Route family="Kick" output="2" shared="0.15"/>
+  <Route family="Other" output="1" shared="0.35"/>
+</OutputLayoutDef>

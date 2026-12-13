@@ -1,0 +1,20 @@
+<PercussionStyleDef schemaVersion="1" id="c5mq2t8z" displayName="Afro-Cuban Son" family="Afro-Cuban" description="A son clave and its bell, the rest locked on the drum style's groove: maracas on its hi-hat or ride, the low conga on its kick, the slaps on its backbeat, the bongo on the off-beats. Each phrase ends on a conga roll into a timbale hit." stepsPerBeat="4">
+  <Lane piece="Claves" limb="Percussion" velMin="78" velMax="92" weights="1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,0" velJitter="0.1">
+    <Variant name="Son" weight="3" weights="1,0,0,1,0,0,1,0,0,0,1,0,1,0,0,0"/>
+    <Variant name="Rumba" weight="1" weights="1,0,0,1,0,0,0,1,0,0,1,0,1,0,0,0"/>
+  </Lane>
+  <!-- The rest locks on the style's groove: the shaker on its time-keeping, the low conga on
+       its kick, the slap on its backbeat, the bongo between them. -->
+  <Lane piece="Maracas" limb="Percussion" velMin="58" velMax="80" follow="hat" velJitter="0.15"/>
+  <Lane piece="CongaLow" limb="Percussion" velMin="70" velMax="96" follow="kick" velJitter="0.15"/>
+  <Lane piece="CongaHigh" limb="Percussion" velMin="70" velMax="100" follow="snare" velJitter="0.15"/>
+  <Lane piece="Bongo" limb="Percussion" velMin="55" velMax="85" follow="offbeat" amount="0.45" velJitter="0.2"/>
+  <Lane piece="Cowbell" limb="Percussion" velMin="62" velMax="84" weights="0.25,0,0,0,0.25,0,0,0,0.25,0,0,0,0.25,0,0,0" velJitter="0.1"/>
+  <Fill>
+    <Lane piece="CongaHigh" limb="Percussion" velMin="62" velMax="104" weights="1,0,0.85,0,1,0,0.85,0,1,0,0.85,0,1,0,0.9,0" velJitter="0.15" velProfile="0.7,1,0.75,1,0.8,1,0.85,1,0.9,1,0.95,1,1,1,1,1"/>
+    <Lane piece="CongaLow" limb="Percussion" velMin="64" velMax="104" weights="0,0.85,0,0.85,0,0.85,0,0.85,0,0.85,0,0.85,0,0.9,0,0" velJitter="0.15" velProfile="1,0.7,1,0.75,1,0.8,1,0.85,1,0.9,1,0.95,1,1,1,1"/>
+    <Lane piece="Maracas" limb="Percussion" velMin="58" velMax="78" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,0,0" velJitter="0.1"/>
+    <Lane piece="Timbale" limb="Percussion" velMin="96" velMax="118" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0.5,0,1"/>
+  </Fill>
+  <SuggestedPersona id="vbn8y052"/>
+</PercussionStyleDef>

@@ -1,0 +1,4 @@
+<PersonaDef schemaVersion="1" id="vt50bkqj" displayName="Soundless" category="Generic" description="Produces no notes at all -- a mute placeholder and starting point. Pick it when you want the engine loaded but silent, or as the base to build a part up from." menuDesc="Mute placeholder (no notes)" soundless="true" energy="0">
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.0" endCrash="0.0"/>
+</PersonaDef>

@@ -1,0 +1,15 @@
+<KitDef schemaVersion="1" id="h40xhky5" displayName="Jazz Minimal" kind="DrumPerc">
+  <KitPiece piece="Kick" gmNote="36"/>
+  <KitPiece piece="Snare" gmNote="38"/>
+  <KitPiece piece="SideStick" gmNote="37"/>
+  <KitPiece piece="ClosedHat" gmNote="42"/>
+  <KitPiece piece="PedalHat" gmNote="44"/>
+  <KitPiece piece="OpenHat" gmNote="46"/>
+  <KitPiece piece="HighMidTom" gmNote="48"/>
+  <KitPiece piece="FloorTom" gmNote="43"/>
+  <KitPiece piece="Ride" gmNote="51"/>
+  <KitPiece piece="RideBell" gmNote="53"/>
+  <KitPiece piece="Crash1" gmNote="49"/>
+  <KitPiece piece="Triangle" gmNote="81"/>
+  <KitPiece piece="Sticks" gmNote="31"/>
+</KitDef>

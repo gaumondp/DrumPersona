@@ -1,0 +1,25 @@
+<StyleDef schemaVersion="1" id="r3nqbszt" displayName="Soul Ballad" family="Soul, Funk &amp; Gospel" tsNum="6" tsDen="8" subdivision="16" swing="0">
+  <SupportedTimeSig num="6" den="8"/>
+  <BeatGrouping>
+    <G v="3"/>
+    <G v="3"/>
+  </BeatGrouping>
+  <Lane piece="Kick" limb="RightFoot" velMin="82" velMax="100" weights="1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85">
+    <Variant name="Slow" weight="3" weights="1,0,0,0,0,0,1,0,0,0,0,0"/>
+    <Variant name="Add" weight="2" weights="1,0,0,0,0,0,1,0,0,1,0,0"/>
+    <Variant name="Busy" weight="1" weights="1,0,0,1,0,0,1,0,0,1,0,0"/>
+  </Lane>
+  <Lane piece="SideStick" limb="LeftHand" velMin="70" velMax="90" weights="0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="50" velMax="70" weights="1.0,0.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0,1.0,0.0,1.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.4">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Triangle"/>
+    <Piece name="Tambourine"/>
+  </Reach>
+  <SuggestedPersona id="7wgvytbq"/>
+  <SuggestedPersona id="1efrakgm"/>
+</StyleDef>

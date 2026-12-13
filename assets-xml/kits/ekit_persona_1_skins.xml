@@ -1,0 +1,20 @@
+<KitDef schemaVersion="1" id="5wg9p9vm" displayName="eKit-Persona-1 Skins" kind="DrumOnly" genre="FM">
+  <KitPiece piece="Kick" gmNote="36"><Voice patch="fw2qejsf"/></KitPiece>
+  <KitPiece piece="Snare" gmNote="38"><Voice patch="ng6htet4"/></KitPiece>
+  <KitPiece piece="SnareRimshot" gmNote="40"><Voice patch="ng6htet4"/></KitPiece>
+  <KitPiece piece="SideStick" gmNote="37"><Voice patch="h5fq15gz"/></KitPiece>
+  <KitPiece piece="HighMidTom" gmNote="48"><Voice patch="c3m85pwr"/></KitPiece>
+  <KitPiece piece="LowTom" gmNote="45"><Voice patch="rfbehexj"/></KitPiece>
+  <KitPiece piece="FloorTom" gmNote="43"><Voice patch="ptcr9erd"/></KitPiece>
+  <KitPiece piece="Sticks" gmNote="31"/>
+  <KitPiece piece="HandClap" gmNote="39"><Voice patch="83xq8fqk"/></KitPiece>
+  <KitPiece piece="Cowbell" gmNote="56"><Voice patch="3khwma0a"/></KitPiece>
+  <KitPiece piece="Claves" gmNote="75"><Voice patch="pvp6b7ws"/></KitPiece>
+  <PadRoute piece="ClosedHat" mode="Redirect" to="HighMidTom"/>
+  <PadRoute piece="OpenHat" mode="Redirect" to="Cowbell"/>
+  <PadRoute piece="PedalHat" mode="Muted"/>
+  <PadRoute piece="Ride" mode="Redirect" to="HighMidTom"/>
+  <PadRoute piece="RideBell" mode="Redirect" to="Cowbell"/>
+  <PadRoute piece="Crash1" mode="Redirect" to="FloorTom"/>
+  <PadRoute piece="Crash2" mode="Redirect" to="FloorTom"/>
+</KitDef>

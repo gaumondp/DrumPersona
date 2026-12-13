@@ -1,0 +1,17 @@
+<StyleDef schemaVersion="1" id="rqgzrjxh" displayName="Songo" family="Latin &amp; Brazilian" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="82" velMax="102" weights="1.0,0.0,0.0,0.4,0.0,0.0,1.0,0.0,0.6,0.0,0.0,0.4,0.0,0.0,1.0,0.0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Tumbao" weight="3" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Songo" weight="2" weights="1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,0"/>
+    <Variant name="Busy" weight="1" weights="1,0,0,1,0,0,1,0,1,0,0,1,0,0,1,1"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="55" velMax="108" weights="0.0,0.0,1.0,0.0,0.3,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.3,0.0,0.0,1.0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <Lane piece="Ride" limb="RightHand" velMin="58" velMax="80" weights="1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.55">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <SuggestedPersona id="y3qhs6vb"/>
+  <SuggestedPersona id="sfht9a5a"/>
+</StyleDef>

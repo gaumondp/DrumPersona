@@ -1,0 +1,41 @@
+DrumPersona
+Copyright 2026 Patrick Gaumond
+
+The source code written for this project is licensed under either of Apache
+License, Version 2.0 or MIT license at your option (LICENSE-APACHE,
+LICENSE-MIT).
+
+Third-party source copied into this repository lives under
+src/<module>/third_party/<project>/, keeps its own licence and copyright
+header, and is listed below (tools/licence_lint.py checks it). Their licences
+(MIT, Apache-2.0, GPL-2.0-or-later, GPL-3.0) allow the combination below; the
+GPL text is in LICENSE-GPL-3.0.
+
+Compiled plug-in binaries include the JUCE framework, used under the GNU Affero
+General Public License v3 (LICENSE-AGPL-3.0), and are distributed under that
+licence. Their complete corresponding source is this repository. Third-party
+components and their licences are listed in ATTRIBUTION.md.
+
+Third-party source in this repository:
+- Freeverb3 (the plate, room and hall reverbs), GPL-2.0-or-later, Copyright (C)
+  2006-2018 Teru Kamogashira, as bundled by Dragonfly Reverb
+  (https://github.com/michaelwillis/dragonfly-reverb, commit
+  440ec7b3b3db2fec34b9f80cf4890102ca14d1c3, common/freeverb/). In
+  src/dp_synth/third_party/freeverb3/ (licence text: COPYING there; the changes
+  are listed in MODIFICATIONS). Used under GPL-3.0, which "or later" allows.
+- msfa (Music Synthesizer for Android, the FM engine), Apache-2.0, Copyright
+  2012-2013 Google Inc. Source: https://github.com/google/music-synthesizer-for-android,
+  commit f67d41d313b7dc85f6fb99e79e515cc9d208cfff, app/src/main/jni/. In
+  src/dp_synth/third_party/msfa/ (licence text: LICENSE there; the change is
+  listed in MODIFICATIONS).
+- TinySoundFont (reads SoundFont 2 files and renders their notes), MIT, Copyright
+  (C) 2017-2025 Bernhard Schelling, based on SFZero, Copyright (C) 2012 Steve
+  Folta. Source: https://github.com/schellingb/TinySoundFont, commit
+  853a0a171759f1ddba0de1442133a75912bbeffa, tsf.h. In
+  src/dp_synth/third_party/tinysoundfont/ (licence text: LICENSE there).
+  Unchanged.
+
+DrumPersona ships no third-party audio samples, presets or proprietary assets.
+Several styles use statistics measured with the Groove MIDI Dataset (Google LLC,
+CC BY 4.0, https://magenta.withgoogle.com/datasets/groove); no file of it is
+shipped. See ATTRIBUTION.md.

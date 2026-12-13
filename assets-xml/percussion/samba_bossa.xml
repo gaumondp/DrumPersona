@@ -1,0 +1,23 @@
+<PercussionStyleDef schemaVersion="1" id="g8hn5r3m" displayName="Samba and Bossa" family="Brazilian" description="The pandeiro in sixteenths with its lift on the last of each beat, the ganzá on the drum style's hi-hat or ride, a surdo on its kick, the agogô, the tamborim's telecoteco, a bossa clave and the baião triangle. Each phrase ends on a tamborim and pandeiro roll into an agogô call." stepsPerBeat="4">
+  <Lane piece="Tambourine" limb="Percussion" velMin="52" velMax="86" weights="1,0.35,0.35,0.85,1,0.35,0.35,0.85,1,0.35,0.35,0.85,1,0.35,0.35,0.85" velJitter="0.15" velProfile="0.9,0.55,0.6,1,0.85,0.55,0.6,1,0.9,0.55,0.6,1,0.85,0.55,0.6,1">
+    <Variant name="Samba" weight="3" weights="1,0.35,0.35,0.85,1,0.35,0.35,0.85,1,0.35,0.35,0.85,1,0.35,0.35,0.85"/>
+    <Variant name="Partido alto" weight="1" weights="1,0.5,0.5,1,1,0.5,0.5,1,1,0.5,0.5,1,1,0.5,0.5,1"/>
+  </Lane>
+  <Lane piece="Cabasa" limb="Percussion" velMin="48" velMax="70" follow="hat" velJitter="0.1"/>
+  <Lane piece="Agogo" limb="Percussion" velMin="64" velMax="90" weights="1,0,0,1,0,0,1,0,1,0,0.6,0,1,0,0.6,0" velJitter="0.15">
+    <Variant name="Samba" weight="2" weights="1,0,0,1,0,0,1,0,1,0,0.6,0,1,0,0.6,0"/>
+    <Variant name="Sparse" weight="1" weights="1,0,0,0,0,0,1,0,1,0,0,0,0,0,0.6,0"/>
+  </Lane>
+  <Lane piece="WoodBlock" limb="Percussion" velMin="62" velMax="92" weights="1,0,0.4,0,1,0.4,0,1,0,0.4,0,1,0.4,0,1,0" velJitter="0.15"/>
+  <Lane piece="Claves" limb="Percussion" velMin="70" velMax="86" weights="0.5,0,0,0.5,0,0,0.5,0,0,0,0.5,0,0,0.5,0,0" velJitter="0.1"/>
+  <!-- The ganza locks on the style's time-keeping, the triangle between the backbeats, the
+       surdo (low conga) on its kick. -->
+  <Lane piece="Triangle" limb="Percussion" velMin="44" velMax="74" follow="offbeat" amount="0.5" velJitter="0.1"/>
+  <Lane piece="CongaLow" limb="Percussion" velMin="72" velMax="96" follow="kick" velJitter="0.1"/>
+  <Fill>
+    <Lane piece="WoodBlock" limb="Percussion" velMin="64" velMax="100" weights="1,0.6,0.9,0.6,1,0.6,0.9,0.6,1,0.6,0.9,0.6,1,0.6,0.9,0" velJitter="0.15" velProfile="0.7,0.6,0.75,0.65,0.8,0.7,0.85,0.75,0.9,0.8,0.95,0.85,1,0.9,1,1"/>
+    <Lane piece="Tambourine" limb="Percussion" velMin="60" velMax="96" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0" velJitter="0.1" velProfile="0.6,0.55,0.6,0.7,0.65,0.6,0.65,0.75,0.75,0.7,0.75,0.85,0.85,0.8,0.9,1"/>
+    <Lane piece="Agogo" limb="Percussion" velMin="90" velMax="112" weights="0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1"/>
+  </Fill>
+  <SuggestedPersona id="z7zwq9fg"/>
+</PercussionStyleDef>

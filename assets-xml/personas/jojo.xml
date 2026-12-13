@@ -1,0 +1,32 @@
+<PersonaDef schemaVersion="1" id="09gck1ra" displayName="Jojo" category="Inspired" description="Live drum &amp; bass / jungle. Ultra-fast 16th breakbeats played by hand, busy kick pushes, astonishing agility and tight control at high tempo." menuDesc="Live drum &amp; bass / jungle" recommendedKit="vj5e4wp4" energy="0.6">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="1.2" ghosts="0.6" doubleStrokes="0.5" uniformity="0.3" kickDoubles="0.3"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="4.0" powerVary="0.14">
+    <Pocket piece="Snare" ms="-1.0"/>
+    <Pocket piece="Kick" ms="-1.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.75" syncopation="0.7"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.82" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.8"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="DoubleStrokeOpenRoll"/>
+    <Preferred name="SingleStrokeRoll"/>
+  </Element>
+  <Moods>
+    <Mood id="qnm7kgez" name="Linear">
+      <Element kind="Linear" amount="1"/>
+    </Mood>
+    <Mood id="dmhw1nen" name="Busy kick">
+      <Element kind="Accent" extraKicks="0.7" gallop="0.3"/>
+      <Fill kickSingles="0.6"/>
+    </Mood>
+    <Mood id="spmpgcae" section="Intro" densityScale="0.9"/>
+    <Mood id="f2p4tfx5" section="PreChorus" densityScale="1.2"/>
+    <Mood id="spwt6pa1" section="Chorus" powerBias="0.15" densityScale="1.25"/>
+    <Mood id="k6bv55qj" section="Bridge" densityScale="1.2"/>
+    <Mood id="rcbdabe9" section="DrumSolo" densityScale="1.4"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.15" openHats="0.25" extraKicks="0.3" trailingToms="0.1" minPower="0.35"/>
+</PersonaDef>

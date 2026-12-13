@@ -1,0 +1,25 @@
+<PercussionStyleDef schemaVersion="1" id="rs04drf1" displayName="Bembé Bell" family="Afro-Cuban" description="The 12/8 bell of seven strokes over twelve eighths, a shaker on every eighth, the low conga on the dotted quarters and the slaps answering. In 6/8 the first half of the bell; in 4/4 the bell's cinquillo cousin over the drummer's groove." stepsPerBeat="2">
+  <!-- 2 steps a quarter (eighths): 8 in 4/4, 12 in 12/8, 6 in 6/8. -->
+  <Lane piece="Cowbell" limb="Percussion" velMin="70" velMax="92" euclid="5,8" velJitter="0.1"/>
+  <Lane piece="Maracas" limb="Percussion" velMin="54" velMax="76" follow="hat" velJitter="0.15"/>
+  <Lane piece="CongaLow" limb="Percussion" velMin="72" velMax="96" follow="kick" velJitter="0.12"/>
+  <Lane piece="CongaHigh" limb="Percussion" velMin="70" velMax="98" follow="accent" amount="0.6" velJitter="0.15"/>
+  <Meter num="12" den="8">
+    <Lane piece="Cowbell" limb="Percussion" velMin="72" velMax="96" euclid="7,12,7" velJitter="0.1"/>
+    <Lane piece="Maracas" limb="Percussion" velMin="50" velMax="74" weights="1,0.8,0.8,1,0.8,0.8,1,0.8,0.8,1,0.8,0.8" velJitter="0.15"/>
+    <Lane piece="CongaLow" limb="Percussion" velMin="76" velMax="98" weights="1,0,0,0,0,0,1,0,0,0,0,0" velJitter="0.1"/>
+    <Lane piece="CongaHigh" limb="Percussion" velMin="70" velMax="100" weights="0,0,0,1,0,0.5,0,0,0,1,0,0.5" velJitter="0.15"/>
+  </Meter>
+  <Meter num="6" den="8">
+    <Lane piece="Cowbell" limb="Percussion" velMin="72" velMax="96" weights="1,0,1,0,1,1" velJitter="0.1"/>
+    <Lane piece="Maracas" limb="Percussion" velMin="50" velMax="74" weights="1,0.8,0.8,1,0.8,0.8" velJitter="0.15"/>
+    <Lane piece="CongaLow" limb="Percussion" velMin="76" velMax="98" weights="1,0,0,0,0,0" velJitter="0.1"/>
+    <Lane piece="CongaHigh" limb="Percussion" velMin="70" velMax="100" weights="0,0,0,1,0,0.5" velJitter="0.15"/>
+  </Meter>
+  <Fill>
+    <Lane piece="CongaHigh" limb="Percussion" velMin="64" velMax="104" weights="1,1,1,1,1,1,0,0" velJitter="0.12" velProfile="0.6,0.65,0.7,0.8,0.9,1,1,1"/>
+    <Lane piece="CongaLow" limb="Percussion" velMin="90" velMax="110" weights="0,0,0,0,0,0,1,1"/>
+  </Fill>
+  <SuggestedPersona id="vbn8y052"/>
+  <SuggestedPersona id="5reyvv5e"/>
+</PercussionStyleDef>

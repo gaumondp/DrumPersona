@@ -1,0 +1,32 @@
+<StyleDef schemaVersion="1" id="8ceckm1g" displayName="Hardcore D-Beat" family="Rock 80s &amp; New Wave" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <!-- The d-beat of hardcore punk, from the public-domain d-beat patterns (Wikimedia Commons): the
+       snare on every off-beat eighth, the kick on 1, the last sixteenth of 2, 3 and around 4;
+       straight eighths on the hi-hat, or the ride with the kick. Fast: 160 to 200. -->
+  <Lane piece="Kick" limb="RightFoot" velMin="104" velMax="122" weights="1,0,0,0,0,1,0,0,1,0,0,1,0,1,0,0" velJitter="0.08" velProfile="1.0,0.9,0.9,0.9,0.9,0.95,0.9,0.9,1.0,0.9,0.9,0.95,0.9,0.95,0.9,0.9">
+    <Variant name="D-beat" weight="3" weights="1,0,0,0,0,1,0,0,1,0,0,1,0,1,0,0"/>
+    <Variant name="Crust" weight="1" weights="1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="106" velMax="124" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0" velJitter="0.1"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="74" velMax="98" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.15" velProfile="1.0,0.8,0.85,0.8,0.95,0.8,0.85,0.8,0.95,0.8,0.85,0.8,0.95,0.8,0.85,0.8">
+    <Variant name="D-beat" weight="3" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+    <Variant name="Crust" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="Ride" limb="RightHand" velMin="92" velMax="114" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.1">
+    <Variant name="Crust" weight="1" weights="1,0,0,1,0,1,0,0,1,0,0,1,0,1,0,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.5">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="China"/>
+    <Piece name="Crash2"/>
+  </Reach>
+  <SuggestedPersona id="hjqh8c7p"/>
+  <SuggestedPersona id="504b6113"/>
+  <SuggestedPersona id="p1smz8eb"/>
+  <Pattern name="D-beat" weight="3"/>
+  <Pattern name="Crust" weight="1"/>
+</StyleDef>

@@ -1,0 +1,38 @@
+<PersonaDef schemaVersion="1" id="7fevtvcq" displayName="Sess" category="Inspired" description="Iconic studio session feel. Linear grooves, a 'swampy' pocket just behind the beat, rudimental precision and tasteful fills that serve the song." menuDesc="Studio session feel" recommendedKit="vj5e4wp4" energy="0.25">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Flam"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.8" doubleStrokes="0.3" ghosts="0.5" stEmph="0.1" uniformity="0.3" early="0.2"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="9.0" powerVary="0.12" strengthFactors="1,1.2,1.5">
+    <Pocket piece="Snare" ms="9.0"/>
+    <Pocket piece="Kick" ms="4.0"/>
+    <Pocket piece="ClosedHat" ms="2.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.5" syncopation="0.5"/>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.38"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="FlamTap"/>
+  </Element>
+  <Moods>
+    <Mood id="b5tz1wj4" name="Ghost notes">
+      <Element kind="GhostLayer" density="1"/>
+      <Fill ghosts="0.75"/>
+    </Mood>
+    <Mood id="xz3gzfv5" name="Flams">
+      <Element kind="Flam" amount="0.9" minVel="85"/>
+    </Mood>
+    <Mood id="jyjxskcz" name="Tambourine">
+      <Element kind="Accent" layers="0.7"/>
+    </Mood>
+    <Mood id="yhtkz1dx" section="Intro" powerBias="-0.1"/>
+    <Mood id="psmmjat7" section="PreChorus" powerBias="0.1"/>
+    <Mood id="yvv5amnr" section="Chorus" powerBias="0.15" densityScale="1.1"/>
+    <Mood id="cy30a6hj" section="Outro" powerBias="-0.1"/>
+    <Mood id="0rvy5790" section="DrumSolo" densityScale="1.2"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.1" openHats="0.15" extraKicks="0.1" trailingToms="0.1" minPower="0.45" layers="0.25"/>
+  <Element kind="Linear" enabled="true" frozen="false" amount="0.6"/>
+</PersonaDef>

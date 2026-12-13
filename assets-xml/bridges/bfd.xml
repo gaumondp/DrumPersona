@@ -1,0 +1,8 @@
+<BridgeDef schemaVersion="1" id="fm1v1c07" displayName="BFD (GM preset)" channel="10" chokeStrategy="NoteOff" hihatUseCc="false" hihatCc="4">
+  <ChokeGroup>
+    <Piece name="OpenHat"/>
+    <Piece name="HalfOpenHat"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="PedalHat"/>
+  </ChokeGroup>
+</BridgeDef>

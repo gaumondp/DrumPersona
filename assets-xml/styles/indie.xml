@@ -1,0 +1,34 @@
+<StyleDef schemaVersion="1" id="kz5945tz" displayName="Indie" family="Rock 90s-today" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="86" velMax="104" weights="1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Motorik" weight="1" weights="1,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0"/>
+    <Variant name="Four-floor" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Skip" weight="1" weights="1,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="94" velMax="112" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.15"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="64" velMax="88" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.2" velProfile="1.0,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6">
+    <Variant name="Motorik" weight="1" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+    <Variant name="Four-floor" weight="1" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+    <Variant name="Skip" weight="1" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1"/>
+  </Lane>
+  <Lane piece="PedalHat" limb="LeftFoot" velMin="44" velMax="60" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.2">
+    <Variant name="Four-floor" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.4">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Crash2"/>
+    <Piece name="Ride"/>
+    <Piece name="FloorTom"/>
+  </Reach>
+  <SuggestedPersona id="7wgvytbq"/>
+  <SuggestedPersona id="x6kjqsyp"/>
+  <Pattern name="Motorik" weight="3"/>
+  <Pattern name="Four-floor" weight="2"/>
+  <Pattern name="Skip" weight="1"/>
+  <Option name="On the ride" from="ClosedHat" to="Ride"/>
+  <Option name="Floor-tom drive" from="ClosedHat" to="FloorTom"/>
+</StyleDef>

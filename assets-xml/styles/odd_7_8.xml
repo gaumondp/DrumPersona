@@ -1,0 +1,34 @@
+<StyleDef schemaVersion="1" id="dmjgaacn" displayName="Odd 7/8" family="Prog" tsNum="7" tsDen="8" subdivision="16" swing="0">
+  <SupportedTimeSig num="7" den="8"/>
+  <BeatGrouping>
+    <G v="2"/>
+    <G v="2"/>
+    <G v="3"/>
+  </BeatGrouping>
+  <Lane piece="Kick" limb="RightFoot" velMin="95" velMax="115" weights="1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85">
+    <Variant name="Groups" weight="3" weights="1,0,0,0,1,0,0,0,1,0,0,0,0,0"/>
+    <Variant name="Open" weight="2" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0"/>
+    <Variant name="Busy" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="100" velMax="118" weights="0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="60" velMax="85" weights="1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.6">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="Crash1"/>
+  </FillRules>
+  <Reach>
+    <Piece name="HighTom"/>
+    <Piece name="LowMidTom"/>
+    <Piece name="LowFloorTom"/>
+    <Piece name="Kick2"/>
+    <Piece name="Crash2"/>
+    <Piece name="Splash"/>
+    <Piece name="RideBell"/>
+    <Piece name="Triangle"/>
+  </Reach>
+  <SuggestedPersona id="v2fvs0d7"/>
+  <SuggestedPersona id="sfht9a5a"/>
+</StyleDef>

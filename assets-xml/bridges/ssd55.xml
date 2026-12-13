@@ -1,0 +1,11 @@
+<BridgeDef schemaVersion="1" id="cm7t10d5" displayName="Steven Slate Drums 5.5" channel="10" chokeStrategy="NoteOff" hihatUseCc="true" hihatCc="4">
+  <Note from="52" to="52"/>
+  <Note from="54" to="79"/>
+  <Note from="56" to="75"/>
+  <ChokeGroup>
+    <Piece name="OpenHat"/>
+    <Piece name="HalfOpenHat"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="PedalHat"/>
+  </ChokeGroup>
+</BridgeDef>

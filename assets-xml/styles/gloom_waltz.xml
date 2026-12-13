@@ -1,0 +1,27 @@
+<StyleDef schemaVersion="1" id="c5cz9tpp" displayName="Gloom Waltz" family="Rock 80s &amp; New Wave" tsNum="3" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="3" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="84" velMax="104" weights="1,0,0.6,0,0,0,0,0,0,0,0.4,0.4" velJitter="0.1" velProfile="1.0,0.85,0.9,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.9">
+    <Variant name="Lilt" weight="3" weights="1,0,1,0,0,0,0,0,0,0,0,1"/>
+    <Variant name="Plain" weight="2" weights="1,0,0,0,0,0,0,0,0,0,0,0"/>
+    <Variant name="Rolling" weight="1" weights="1,0,1,0,0,0,0,0,0,1,0,1"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="84" velMax="104" weights="0,0,0,0,1,0,0,0,0.25,0,0,0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,1.0,0.85,0.85,0.85,0.8,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="54" velMax="74" weights="0.4,0,1,0,0.4,0,1,0,0.4,0,1,0" velJitter="0.25" velProfile="0.9,0.85,1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85">
+    <Variant name="Offbeats" weight="3" weights="0.4,0,1,0,0.4,0,1,0,0.4,0,1,0"/>
+    <Variant name="Quarters" weight="2" weights="1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Eighths" weight="1" weights="1,0,1,0,1,0,1,0,1,0,1,0"/>
+  </Lane>
+  <Lane piece="PedalHat" limb="LeftFoot" velMin="54" velMax="70" weights="0.7,0,0,0,0.7,0,0,0,0.7,0,0,0" velJitter="0.15"/>
+  <FillRules lengthBars="1" density="0.4">
+    <Piece name="Snare"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowFloorTom"/>
+    <Piece name="SideStick"/>
+  </Reach>
+  <SuggestedPersona id="x6kjqsyp"/>
+  <SuggestedPersona id="hjqh8c7p"/>
+</StyleDef>

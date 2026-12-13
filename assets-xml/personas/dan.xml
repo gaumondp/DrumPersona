@@ -1,0 +1,46 @@
+<PersonaDef schemaVersion="1" id="hmyxtmn1" displayName="Dan" category="Inspired" description="Tribal prog-metal: a rolling floor-tom figure under the groove, kicks that follow the riff, a heavy snare a little behind the beat, ghost notes on the snare and the toms, and patterns that cycle over three bars against the bar line. Big, accented tom fills. Its moods: rolling toms, a galloping kick, the double kick, the groove on the floor tom." menuDesc="Tribal prog-metal, toms and cycles" recommendedKit="99ecczyr" energy="0.6">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <PreferredTimeSig num="5" den="4"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults lengthBeats="0" tomFocus="0.8" tomRange="1" densityScale="1.1" kickDoubles="0.3" powerProfile="Accented" endCrash="0.6"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="4.0" powerVary="0.12">
+    <Pocket piece="Snare" ms="4.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.3" syncopation="0.6" toms="0.3"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="6" roll="0.05" amount="0.5">
+    <Step tick="0" piece="FloorTom"/>
+    <Step tick="6" piece="LowMidTom"/>
+    <Step tick="10" piece="LowTom"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.8" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.65"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="Flam"/>
+  </Element>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.3" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.2" openHats="0.1" extraKicks="0.35" trailingToms="0.3" minPower="0.4" doubleKick="0.3" gallop="0.1"/>
+  <Element kind="Cycle" enabled="true" frozen="false" bars="3"/>
+  <Moods>
+    <Mood id="2x7a6ncf" name="Tom rolls">
+      <Element kind="TomPattern" roll="0.45" amount="0.65"/>
+      <Element kind="Accent" trailingToms="0.7"/>
+    </Mood>
+    <Mood id="gj00s26c" name="Gallop">
+      <Element kind="Accent" gallop="0.8"/>
+    </Mood>
+    <Mood id="4a9yt0nt" name="Double kick">
+      <Element kind="Accent" doubleKick="0.9" extraKicks="0.5"/>
+      <Fill kickDoubles="0.8"/>
+    </Mood>
+    <Mood id="edmg7qmz" name="Floor tom groove">
+      <Element kind="LeadHand" threshold="0.95"/>
+      <Element kind="TomRedirect" from="Hat" toTom="FloorTom" threshold="0"/>
+    </Mood>
+    <Mood id="x3hmwd7r" section="Intro" powerBias="0.2" densityScale="1.2"/>
+    <Mood id="hchc4xp8" section="Chorus" powerBias="0.15"/>
+    <Mood id="8y824red" section="Bridge" densityScale="1.2"/>
+  </Moods>
+</PersonaDef>

@@ -1,0 +1,20 @@
+<KitDef schemaVersion="1" id="8styz38h" displayName="Metal" kind="DrumOnly">
+  <KitPiece piece="Kick" gmNote="36"/>
+  <KitPiece piece="Kick2" gmNote="35"/>
+  <KitPiece piece="Snare" gmNote="38"/>
+  <KitPiece piece="SnareRimshot" gmNote="40"/>
+  <KitPiece piece="SideStick" gmNote="37"/>
+  <KitPiece piece="ClosedHat" gmNote="42"/>
+  <KitPiece piece="PedalHat" gmNote="44"/>
+  <KitPiece piece="OpenHat" gmNote="46"/>
+  <KitPiece piece="HighMidTom" gmNote="48"/>
+  <KitPiece piece="LowTom" gmNote="45"/>
+  <KitPiece piece="FloorTom" gmNote="43"/>
+  <KitPiece piece="LowFloorTom" gmNote="41"/>
+  <KitPiece piece="Ride" gmNote="51"/>
+  <KitPiece piece="Crash1" gmNote="49"/>
+  <KitPiece piece="Crash2" gmNote="57"/>
+  <KitPiece piece="China" gmNote="52"/>
+  <KitPiece piece="Splash" gmNote="55"/>
+  <KitPiece piece="Sticks" gmNote="31"/>
+</KitDef>

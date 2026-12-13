@@ -1,0 +1,8 @@
+<BridgeDef schemaVersion="1" id="scdm9fne" displayName="Addictive Drums 2 (GM map)" channel="10" chokeStrategy="NoteOff" hihatUseCc="true" hihatCc="4">
+  <ChokeGroup>
+    <Piece name="OpenHat"/>
+    <Piece name="HalfOpenHat"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="PedalHat"/>
+  </ChokeGroup>
+</BridgeDef>

@@ -1,0 +1,14 @@
+<OutputLayoutDef schemaVersion="1" id="s7r1410p" displayName="Tabla, dayan and bayan" layer="Percussion" description="The dayan (hand drum 1) and the bayan (hand drum 2) on their own outputs, in one room.">
+  <ForKit catalogId="5v7fqkpe"/>
+  <Output number="1" name="Dayan" compressor="0.2" reverbType="Room" reverbSize="0.3" reverbLevel="0.15"/>
+  <Output number="2" name="Bayan" compressor="0.4" reverbType="Room" reverbSize="0.3" reverbLevel="0.15"/>
+  <Pad piece="HandDrum1Bass" output="1"/>
+  <Pad piece="HandDrum1Open" output="1"/>
+  <Pad piece="HandDrum1Slap" output="1"/>
+  <Pad piece="HandDrum1Mute" output="1"/>
+  <Pad piece="HandDrum2Bass" output="2"/>
+  <Pad piece="HandDrum2Open" output="2"/>
+  <Pad piece="HandDrum2Slap" output="2"/>
+  <Pad piece="HandDrum2Mute" output="2"/>
+  <Route family="Other" output="1"/>
+</OutputLayoutDef>

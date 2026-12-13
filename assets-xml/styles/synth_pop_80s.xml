@@ -1,0 +1,33 @@
+<StyleDef schemaVersion="1" id="a4ws28j0" displayName="80s Synth Pop" family="Rock 80s &amp; New Wave" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <!-- The drum machine of the eighties: closed hi-hats on every sixteenth at almost even
+       velocity, a snare and a hand clap together on 2 and 4, the kick on 1 and 3 with a push on
+       the last sixteenth of beat 2 or the "and" of 3; fills on the toms. Plays best with the
+       Grid drummer. -->
+  <Lane piece="Kick" limb="RightFoot" velMin="104" velMax="112" weights="1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0" velJitter="0.03" velProfile="1.0,1,1,1,1,1,1,0.95,1,1,1,1,1,1,1,1">
+    <Variant name="Push" weight="3" weights="1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0"/>
+    <Variant name="Four" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Skip" weight="2" weights="1,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="110" velMax="118" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.03"/>
+  <Lane piece="HandClap" limb="Percussion" velMin="104" velMax="114" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.03"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="70" velMax="86" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1" velJitter="0.04" velProfile="1.0,0.8,0.9,0.8,1.0,0.8,0.9,0.8,1.0,0.8,0.9,0.8,1.0,0.8,0.9,0.8"/>
+  <FillRules lengthBars="1" density="0.6">
+    <Piece name="Snare"/>
+    <Piece name="HighTom"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="OpenHat"/>
+    <Piece name="Tambourine"/>
+    <Piece name="Cowbell"/>
+  </Reach>
+  <SuggestedPersona id="3rssqg75"/>
+  <SuggestedPersona id="mpmwbxng"/>
+  <SuggestedPersona id="gwn9y2gn"/>
+  <Pattern name="Push" weight="3"/>
+  <Pattern name="Skip" weight="2"/>
+  <Pattern name="Four" weight="1"/>
+</StyleDef>

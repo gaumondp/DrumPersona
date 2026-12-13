@@ -1,0 +1,47 @@
+<PersonaDef schemaVersion="1" id="7x5b7bf7" displayName="Terry" category="Inspired" description="Prog virtuoso on a huge melodic kit. Ostinato-driven independence, tuned-tom melodies and intricate odd-meter architecture; precise and composed rather than chaotic." menuDesc="Prog virtuoso, melodic kit" recommendedKit="99ecczyr" energy="0.3">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <FillDefaults lengthBeats="0" tomFocus="0.7" uniformity="0.3" doubleStrokes="0.3" lengthVary="0.3" chimes="0.2"/>
+  <PreferredTimeSig num="5" den="4"/>
+  <PreferredTimeSig num="9" den="8"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="5.0" powerVary="0.14">
+    <Pocket piece="Snare" ms="1.0"/>
+    <Pocket piece="Kick" ms="0.0"/>
+  </Element>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="6">
+    <Step tick="2" piece="HighTom"/>
+    <Step tick="6" piece="HighMidTom"/>
+    <Step tick="10" piece="LowTom"/>
+    <Step tick="14" piece="FloorTom"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.4" syncopation="0.7"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.80" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="ParadiddleDiddle"/>
+    <Preferred name="DoubleParadiddle"/>
+  </Element>
+  <Moods>
+    <Mood id="37s5bmk7" name="Gallop">
+      <Element kind="Accent" gallop="0.8"/>
+    </Mood>
+    <Mood id="fjtetxsg" name="Big fills">
+      <Fill densityScale="1.6" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1" endCrash="1" doubleStrokes="0.6"/>
+    </Mood>
+    <Mood id="qpn6p4ay" name="Tom rolls">
+      <Element kind="TomPattern" roll="0.6" amount="0.7"/>
+      <Element kind="Accent" trailingToms="0.7"/>
+    </Mood>
+    <Mood id="9jnc16y3" name="Ostinato" phrase="3/4" phraseLimbs="feet"/>
+    <Mood id="vrd4yv37" section="Intro" powerBias="-0.1"/>
+    <Mood id="a1wgqf3t" section="PreChorus" densityScale="1.15"/>
+    <Mood id="6zggq9j4" section="Chorus" powerBias="0.15" densityScale="1.2"/>
+    <Mood id="ygfk13fk" section="Bridge" densityScale="1.2"/>
+    <Mood id="wjexz3w4" section="DrumSolo" densityScale="1.4"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.15" openHats="0.15" extraKicks="0.2" trailingToms="0.35" minPower="0.4" doubleKick="0.4" rideBell="0.2"/>
+  <Element kind="Cycle" enabled="true" frozen="false" bars="4"/>
+</PersonaDef>

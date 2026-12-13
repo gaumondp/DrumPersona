@@ -1,0 +1,12 @@
+<SongShape schemaVersion="1" id="w32p2cc3" name="Rock song">
+  <!-- Verse and chorus twice, a bridge, a stop before the last choruses. Keeps the song's style and drummer. -->
+  <Part kind="Intro" bars="4" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Verse" bars="8" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="1"/>
+  <Part kind="Bridge" bars="8" reps="1"/>
+  <Part kind="StopTime" bars="2" reps="1"/>
+  <Part kind="Chorus" bars="8" reps="2"/>
+  <Part kind="Outro" bars="2" reps="1"/>
+</SongShape>

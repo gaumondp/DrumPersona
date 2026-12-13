@@ -1,0 +1,20 @@
+<KitDef schemaVersion="1" id="r8557n6v" displayName="eKit-Persona-1" kind="DrumOnly" genre="FM">
+  <KitPiece piece="Kick" gmNote="36"><Voice patch="fw2qejsf"/></KitPiece>
+  <KitPiece piece="Snare" gmNote="38"><Voice patch="ng6htet4"/></KitPiece>
+  <KitPiece piece="SnareRimshot" gmNote="40"><Voice patch="ng6htet4"/></KitPiece>
+  <KitPiece piece="SideStick" gmNote="37"><Voice patch="h5fq15gz"/></KitPiece>
+  <KitPiece piece="ClosedHat" gmNote="42"><Voice patch="snpdqsfk"/></KitPiece>
+  <KitPiece piece="PedalHat" gmNote="44"><Voice patch="snpdqsfk"/></KitPiece>
+  <KitPiece piece="OpenHat" gmNote="46"><Voice patch="96ce99mc"/></KitPiece>
+  <KitPiece piece="HighMidTom" gmNote="48"><Voice patch="c3m85pwr"/></KitPiece>
+  <KitPiece piece="LowTom" gmNote="45"><Voice patch="rfbehexj"/></KitPiece>
+  <KitPiece piece="FloorTom" gmNote="43"><Voice patch="ptcr9erd"/></KitPiece>
+  <KitPiece piece="Ride" gmNote="51"><Voice patch="z02w9cct"/></KitPiece>
+  <KitPiece piece="RideBell" gmNote="53"><Voice patch="scr0jknh"/></KitPiece>
+  <KitPiece piece="Crash1" gmNote="49"><Voice patch="k1qsrp7w"/></KitPiece>
+  <KitPiece piece="Sticks" gmNote="31"/>
+  <KitPiece piece="HandClap" gmNote="39"><Voice patch="83xq8fqk"/></KitPiece>
+  <KitPiece piece="Cowbell" gmNote="56"><Voice patch="3khwma0a"/></KitPiece>
+  <KitPiece piece="Claves" gmNote="75"><Voice patch="pvp6b7ws"/></KitPiece>
+  <KitPiece piece="Crash2" gmNote="57"><Voice patch="k1qsrp7w"/></KitPiece>
+</KitDef>

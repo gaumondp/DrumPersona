@@ -1,0 +1,20 @@
+<PersonaDef schemaVersion="1" id="vbn8y052" displayName="Percu" category="Generic" role="percussion" description="An Afro-Cuban percussionist: steady, a little loose, its velocities alive. It plays the percussion style you choose beside the drum style (the starred ones suit it); Power brings in the style's optional strokes. Only percussion: run it as a SECOND plug-in instance beside a drum-kit instance (one drummer + one percussionist). Scale how much of it joins the drums with the 'Percussion' control." menuDesc="Afro-Cuban percussionist" recommendedKit="zfq1qh92" energy="0.8">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.8" fillType="Groove" endCrash="0.0" snareCrash="0.0"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <PreferredTimeSig num="6" den="8"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="6.0" powerVary="0.25"/>
+  <Moods>
+    <Mood id="g8fx7bkf" name="Cha-cha bell">
+      <Percussion piece="Cowbell" scale="4"/>
+    </Mood>
+    <Mood id="j4vkd5h5" name="Clave and shaker">
+      <Percussion piece="CongaLow" scale="0"/>
+      <Percussion piece="CongaHigh" scale="0"/>
+      <Percussion piece="Bongo" scale="0"/>
+      <Percussion piece="Cowbell" scale="0"/>
+    </Mood>
+  </Moods>
+</PersonaDef>

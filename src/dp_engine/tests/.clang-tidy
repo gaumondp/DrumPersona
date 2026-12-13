@@ -1,0 +1,5 @@
+# The tests: the root's bug checks. Not throwing-static-initialization: Catch2's TEST_CASE
+# registers each test through a static object, so it fires on every test (a false positive).
+# Not performance-*: a test's speed is not the product's (a vector filled in a loop, a copy).
+InheritParentConfig: true
+Checks: '-bugprone-throwing-static-initialization,-performance-*'

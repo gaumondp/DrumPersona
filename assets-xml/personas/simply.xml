@@ -1,0 +1,35 @@
+<PersonaDef schemaVersion="1" id="mpmwbxng" displayName="Simply" category="Generic" description="A plain, song-serving drummer: a steady backbeat, almost no fills, barely any ghost notes, and no showing off: the classic pop and rock timekeeper. Its moods are the manners of the great sober players: the hi-hat lifted off the backbeat, a looser time, open-hat ends with slow tom fills, the ride, the cross-stick. Pairs with the Basic kit; best at low-to-medium power." menuDesc="Simple, song-serving" recommendedKit="gvkrkaxq" energy="0.15">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Hit"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <FillDefaults densityScale="0.6" simplify="0.6" endCrash="0.6" early="0.1"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="8.0" powerVary="0.08">
+    <Pocket piece="Snare" ms="3.0"/>
+    <Pocket piece="Kick" ms="2.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.08" syncopation="0.05"/>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.3"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.5"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0.1" extraKicks="0.05" trailingToms="0" minPower="0.5"/>
+  <Moods>
+    <Mood id="qxzgpr4g" name="Hat off the backbeat">
+      <Element kind="Pulse" piece="ClosedHat" mode="skip" where="backbeat"/>
+    </Mood>
+    <Mood id="m85e1vmb" name="Loose">
+      <Element kind="Feel" timingStdMs="14" powerVary="0.16"/>
+    </Mood>
+    <Mood id="f87rnetx" name="Open-hat ends">
+      <Element kind="Accent" openHats="0.6"/>
+      <Fill hatEnding="0.7" early="0.4" tomFocus="0.6" densityScale="0.5"/>
+    </Mood>
+    <Mood id="4vce4w8a" name="Ride time">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride" foot="Quarter"/>
+    </Mood>
+    <Mood id="q7tg9c6q" name="Cross-stick">
+      <Element kind="AutoCrossStick" threshold="0.85"/>
+    </Mood>
+    <Mood id="91t8my0y" section="Intro" powerBias="-0.1"/>
+    <Mood id="yxyed0ys" section="Chorus" powerBias="0.08"/>
+  </Moods>
+</PersonaDef>

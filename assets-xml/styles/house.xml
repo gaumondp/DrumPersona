@@ -1,0 +1,28 @@
+<StyleDef schemaVersion="1" id="ran09srh" displayName="House" family="Electronic &amp; Hip-Hop" tsNum="4" tsDen="4" subdivision="16" swing="0.3" swingNote="16">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="100" velMax="115" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0" velJitter="0.08"/>
+  <Lane piece="Snare" limb="LeftHand" velMin="90" velMax="110" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.1">
+    <Variant name="Classic" weight="1" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0"/>
+    <Variant name="Shuffle" weight="1" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0.4"/>
+    <Variant name="Garage" weight="1" weights="0,0,0,0,1,0,0,0,0,0,0,0.5,1,0,0,0"/>
+  </Lane>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="52" velMax="74" weights="0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1" velJitter="0.2">
+    <Variant name="Classic" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"/>
+    <Variant name="Shuffle" weight="1" weights="0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1"/>
+    <Variant name="Garage" weight="1" weights="1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1"/>
+  </Lane>
+  <Lane piece="OpenHat" limb="RightHand" velMin="70" velMax="92" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0" velJitter="0.25"/>
+  <FillRules lengthBars="1" density="0.3">
+    <Piece name="Snare"/>
+    <Piece name="Crash1"/>
+  </FillRules>
+  <Reach>
+    <Piece name="HandClap"/>
+  </Reach>
+  <SuggestedPersona id="3rssqg75"/>
+  <SuggestedPersona id="hjqh8c7p"/>
+  <Pattern name="Classic" weight="2"/>
+  <Pattern name="Shuffle" weight="2"/>
+  <Pattern name="Garage" weight="1"/>
+  <Option name="Clap instead of snare" from="Snare" to="HandClap"/>
+</StyleDef>

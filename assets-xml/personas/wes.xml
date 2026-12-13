@@ -1,0 +1,29 @@
+<PersonaDef schemaVersion="1" id="ghhnxejg" displayName="Wes" category="Generic" description="Jazz swing at a whisper. Ride-led time, soft snare comping and a light kick; pair him with a brush style and a brush kit in your sampler. Shines at low power." menuDesc="Soft jazz swing" recommendedKit="h40xhky5" energy="0.2">
+  <IntroDefaults countIn="Sticks" body="Ride" pickup="None"/>
+  <OutroDefaults ending="Fade" bars="2"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.5" shuffle="0.6" ghosts="0.3" snareFocus="0.1" tomFocus="0.5" lengthBeats="1" endCrash="0.3" fillType="Groove"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="14.0" powerVary="0.16">
+    <Pocket piece="Snare" ms="10.0"/>
+    <Pocket piece="Ride" ms="5.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.3" syncopation="0.4"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.70" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="SixStrokeRoll"/>
+  </Element>
+  <Moods>
+    <Mood id="ef0bpyr8" name="Cross-stick">
+      <Element kind="AutoCrossStick" threshold="0.85"/>
+    </Mood>
+    <Mood id="t6m7my6p" section="Intro" powerBias="-0.15" densityScale="0.9"/>
+    <Mood id="8k9nzsqb" section="Chorus" powerBias="0.1" densityScale="1.05"/>
+    <Mood id="v5ejsy40" section="Bridge" densityScale="1.1"/>
+    <Mood id="m8cwhnhd" section="Outro" powerBias="-0.1"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0" extraKicks="0.05" trailingToms="0.05" minPower="0.5" rideBell="0.25"/>
+</PersonaDef>

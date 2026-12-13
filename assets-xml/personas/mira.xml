@@ -1,0 +1,15 @@
+<PersonaDef schemaVersion="1" id="5reyvv5e" displayName="Mira" category="Generic" role="percussion" description="A loose, ornate percussionist: the time breathes around the beat, the velocities sing, and Power brings in every optional stroke of the style. For the Afro, the West African, the euclidean and the modern percussion styles. Only percussion: run it as a SECOND plug-in instance beside a drum-kit instance. Scale how much of it joins the drums with the 'Percussion' control." menuDesc="Loose and ornate" energy="0.75">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="12" den="8"/>
+  <PreferredTimeSig num="6" den="8"/>
+  <FillDefaults densityScale="1.0" fillType="Groove" endCrash="0.0" snareCrash="0.0"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="7.0" powerVary="0.3"/>
+  <Moods>
+    <Mood id="jxb29amm" name="Loose">
+      <Element kind="Feel" timingStdMs="12.0" powerVary="0.35"/>
+    </Mood>
+    <Mood id="0831jnjm" section="Chorus" powerBias="0.1" densityScale="1.1"/>
+  </Moods>
+</PersonaDef>

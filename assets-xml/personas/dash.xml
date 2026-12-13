@@ -1,0 +1,35 @@
+<PersonaDef schemaVersion="1" id="83vm8bt5" displayName="Dash" category="Generic" description="Arena rock power. On the beat, big tom fills, hard hits. Pushes hard at high power and favours crashes." menuDesc="Arena rock power" recommendedKit="sax23xx2" energy="0.7">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="1.1" tomFocus="0.6" startCrash="0.6" kickCymbal="0.3"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="6.0" powerVary="0.18">
+    <Pocket piece="Snare" ms="-2.0"/>
+    <Pocket piece="Kick" ms="-1.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.65" routeTo="Crash1" foot="Quarter"/>
+  <Element kind="AutoRimshot" enabled="true" frozen="false" threshold="0.75" routeTo="SnareRimshot"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.5"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="FlamTap"/>
+  </Element>
+  <Moods>
+    <Mood id="zprgxqfp" name="On the crash">
+      <Element kind="LeadHand" threshold="0" routeTo="Crash1"/>
+    </Mood>
+    <Mood id="16077mkf" name="Rimshots">
+      <Element kind="AutoRimshot" threshold="0" routeTo="SnareRimshot"/>
+    </Mood>
+    <Mood id="7356gmm5" name="Big fills">
+      <Fill densityScale="1.76" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1" endCrash="1" doubleStrokes="0.6"/>
+    </Mood>
+    <Mood id="9qdtbhx3" section="Intro" powerBias="0.05"/>
+    <Mood id="skep81b0" section="PreChorus" densityScale="1.1"/>
+    <Mood id="azjdpqs5" section="Chorus" powerBias="0.2" densityScale="1.1"/>
+    <Mood id="kysrbkax" section="Bridge" densityScale="1.1"/>
+    <Mood id="67yabwkq" section="Outro" powerBias="0.15"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.4" minVel="105"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.35" openHats="0.2" extraKicks="0.2" trailingToms="0.2" minPower="0.4" layers="0.35"/>
+</PersonaDef>

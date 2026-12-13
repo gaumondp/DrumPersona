@@ -1,0 +1,35 @@
+<PersonaDef schemaVersion="1" id="vrdpbr6z" displayName="Elvin" category="Inspired" description="Spiritual jazz / triplets. Dense triplet-based propulsion, a rolling 'oceanic' ride feel and thick layered texture; propulsion over strict timekeeping." menuDesc="Spiritual jazz / triplets" recommendedKit="h40xhky5" energy="0.6">
+  <IntroDefaults countIn="Sticks" body="Ride" pickup="Roll"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults shuffle="0.8" ghosts="0.5" tomFocus="0.4" chimes="0.2"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="15.0" powerVary="0.19">
+    <Pocket piece="Snare" ms="6.0"/>
+    <Pocket piece="Ride" ms="4.0"/>
+    <Pocket piece="Kick" ms="3.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.60" routeTo="Ride" foot="Backbeat"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.5" syncopation="0.8"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="TripleStrokeRoll"/>
+    <Preferred name="SingleRatamacue"/>
+  </Element>
+  <Moods>
+    <Mood id="pywstpf2" name="Ride bell">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride"/>
+      <Element kind="Accent" rideBell="0.7"/>
+    </Mood>
+    <Mood id="f5w4g854" name="Flams">
+      <Element kind="Flam" amount="0.9" minVel="85"/>
+    </Mood>
+    <Mood id="dx01j6y1" section="Intro" powerBias="-0.1"/>
+    <Mood id="t1h012e8" section="PreChorus" densityScale="1.25"/>
+    <Mood id="n7psw42r" section="Chorus" powerBias="0.2" densityScale="1.2"/>
+    <Mood id="7svg70m8" section="Bridge" densityScale="1.15"/>
+    <Mood id="eq7m1aks" section="DrumSolo" densityScale="1.4"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.2" openHats="0" extraKicks="0.15" trailingToms="0.25" minPower="0.35" rideBell="0.35"/>
+</PersonaDef>

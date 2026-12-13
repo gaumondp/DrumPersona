@@ -1,0 +1,8 @@
+<PersonaDef schemaVersion="1" id="3rssqg75" displayName="Grid" category="Generic" description="Perfectly quantised machine feel. Zero timing variance, zero pocket. The lower bound of the timing/power range and a test fixture." menuDesc="Quantised machine feel" energy="0">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Hit"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.0" simplify="1.0" uniformity="1.0" endCrash="0.0"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="0.0" powerVary="0.0"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.6"/>
+</PersonaDef>

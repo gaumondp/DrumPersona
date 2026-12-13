@@ -1,0 +1,234 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+# Least privilege: the CI token can read the code, nothing else. No job needs
+# to write (no release, no comment, no push). Never add `pull_request_target`:
+# it runs a fork's PR with this repo's secrets (the `workflow-guard` job fails
+# if it appears).
+permissions:
+  contents: read
+
+jobs:
+  # Pure-core C++ build + unit tests (no JUCE, fast). Mirrors the local
+  # `cmake -S src -B build -DDP_BUILD_TESTS=ON && ctest` loop.
+  core:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      # Our code's warnings (dp_warnings) are errors on GCC and Clang. MSVC shows its /W4 warnings
+      # without failing until they are triaged once.
+      - name: Configure
+        run: >
+          cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF
+          -DDP_WERROR=${{ matrix.os == 'windows-latest' && 'OFF' || 'ON' }}
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+  # The plug-in on the two platforms the plugin-validate job (macOS) does not build: an
+  # MSVC-only or GCC-only error shows on the push, not on the release tag.
+  plugin-build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Install the build dependencies (Linux, as release.yml)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libfreetype-dev \
+            libfontconfig1-dev libgl1-mesa-dev libcurl4-openssl-dev
+      - name: Configure
+        run: cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DDP_BUILD_PLUGIN=ON -DDP_BUILD_TESTS=OFF
+      - name: Build VST3
+        run: cmake --build build --config Release --target DrumPersona_VST3 --parallel
+
+  # AddressSanitizer + UndefinedBehaviorSanitizer on the whole core, in Debug
+  # (asserts on): the parsers of the files a user brings (SFZ, SoundFont, DX7
+  # sysex, XML) read past no buffer and overflow no integer.
+  asan-ubsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      # As for TSan below: the runner's high-entropy ASLR breaks the sanitizers' memory layout.
+      - name: Lower ASLR entropy for the sanitizers
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Configure (ASan + UBSan, Debug)
+        run: >
+          cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_BUILD_TYPE=Debug
+          "-DCMAKE_CXX_FLAGS=-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Core tests
+        run: ctest --test-dir build -L core -j4 --output-on-failure
+
+  # ThreadSanitizer on the realtime plumbing (dp_rt): the hand-written
+  # lock-free code (seqlock request, RtSnapshot) must show no data race.
+  # A stress test alone cannot prove a memory order; TSan can catch it.
+  tsan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Configure (TSan)
+        run: >
+          cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_CXX_FLAGS=-fsanitize=thread -DCMAKE_EXE_LINKER_FLAGS=-fsanitize=thread
+      # The runner kernels use high-entropy ASLR (vm.mmap_rnd_bits=32), which
+      # makes TSan abort with "unexpected memory mapping" (actions/runner-images
+      # #9515, google/sanitizers #1716); 28 is the value sanitizers expect.
+      # Before the build: Catch2 lists each binary's tests at the end of its build.
+      - name: Lower ASLR entropy for the sanitizer
+        run: sudo sysctl -w vm.mmap_rnd_bits=28
+      - name: Build dp_rt + dp_time tests
+        run: cmake --build build --target dp_rt_tests dp_time_tests
+      - name: Run under TSan
+        run: |
+          TSAN_OPTIONS=halt_on_error=1 ./build/dp_rt/dp_rt_tests
+          TSAN_OPTIONS=halt_on_error=1 ./build/dp_time/dp_time_tests "[timemap]"
+
+  # The workflows stay locked down, whatever a PR changes in them: no
+  # pull_request_target (a fork's code with this repo's secrets), every action
+  # pinned to a full commit SHA, no write permission. (The bracketed first
+  # letters keep these patterns from matching their own lines.)
+  workflow-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Workflows stay locked down
+        run: |
+          set -eu
+          bad=0
+          if grep -rnE '^[[:space:]]*[p]ull_request_target' .github/workflows; then
+            echo "::error::pull_request_target is forbidden"; bad=1; fi
+          if grep -rnE '[u]ses:[[:space:]]*[^ #]+@' .github/workflows | grep -vE '@[0-9a-f]{40}([[:space:]]|$)'; then
+            echo "::error::every action must be pinned to a full commit SHA"; bad=1; fi
+          if grep -rnE '[w]rite-all|:[[:space:]]*[w]rite([[:space:]]|$)' .github/workflows; then
+            echo "::error::no job may get a write permission"; bad=1; fi
+          exit "$bad"
+
+  # Repository lints: translation, licence, manual, brand.
+  lints:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Translation lint (every UI string has French and Spanish)
+        run: python3 tools/i18n_lint.py .
+      - name: Licence lint (third-party source is traceable)
+        run: |
+          python3 tools/licence_lint.py --self-test
+          python3 tools/licence_lint.py .
+      - name: Manual lint (sections numbered in order, table of contents and links whole)
+        run: |
+          python3 tools/manual_lint.py --self-test
+          python3 tools/manual_lint.py .
+      - name: Brand lint (the logo and the icons are all there, transparent, and the old logos are gone)
+        run: |
+          python3 tools/brand_lint.py --self-test
+          python3 tools/brand_lint.py .
+
+  # Build the JUCE plugin (fetches JUCE) and validate the VST3 with pluginval.
+  # Heavier than the core job, so it runs once on macOS. Catches plugin-level
+  # conformance regressions (state, automation, threads, buses).
+  plugin-validate:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Configure (plugin)
+        run: cmake -S src -B build -DDP_BUILD_PLUGIN=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: Build VST3
+        run: cmake --build build --target DrumPersona_VST3 --config Release
+      # Static analysis of the JUCE layer, here because it needs the
+      # headers JUCE generates at build time. The tests' own .clang-tidy drops
+      # the check Catch2's TEST_CASE trips (a static initialiser per test).
+      - name: clang-tidy (plugin)
+        run: |
+          brew install llvm
+          "$(brew --prefix llvm)/bin/clang-tidy" -p build --quiet \
+            src/plugin/Source/*.cpp src/plugin/tools/*.cpp src/plugin/tests/*.cpp
+      # In-process UI tests: the real processor + editor, headless (menus,
+      # pickers, hover tooltip through the window peer). User data goes to a
+      # temp dir (DP_DATA_DIR), never the runner's home.
+      - name: Build + run UI tests
+        run: |
+          cmake --build build --target DrumPersonaUiTests --config Release
+          ./build/plugin/DrumPersonaUiTests
+      - name: Install pluginval
+        run: brew install --cask pluginval
+      - name: Validate VST3
+        run: |
+          PV="/Applications/pluginval.app/Contents/MacOS/pluginval"
+          "$PV" --strictness-level 10 --validate "$HOME/Library/Audio/Plug-Ins/VST3/DrumPersona.vst3"
+      - name: Build CLAP
+        run: cmake --build build --target DrumPersona_CLAP --config Release
+      - name: Validate CLAP (clap-validator)
+        # The release is not immutable: run the binary only if it is the one
+        # reviewed (SHA-256 = GitHub's published asset digest).
+        run: |
+          curl -sL --fail -o cv.zip https://github.com/free-audio/clap-validator/releases/download/0.4.1/clap-validator-0.4.1-127-g152b982-macos-15-aarch64.zip
+          echo "719a0248ea431718bb7c92c8a0b9a78afa0bb23d692cf452e80973fe8b89282d  cv.zip" | shasum -a 256 -c -
+          unzip -oq cv.zip -d cv && tar xzf cv/*.tar.gz -C cv
+          CV=$(find cv -type f -name clap-validator | head -1)
+          "$CV" validate "$HOME/Library/Audio/Plug-Ins/CLAP/DrumPersona.clap"
+
+  # Code layout: every C++ file must already match .clang-format.
+  # Fix locally with: clang-format -i $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
+  clang-format:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Install LLVM
+        run: brew install llvm
+      - name: clang-format --dry-run
+        run: |
+          "$(brew --prefix llvm)/bin/clang-format" --dry-run --Werror \
+            $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
+
+  # Static analysis of the pure core: high-signal bugprone/performance
+  # checks from .clang-tidy, warnings are errors. Same LLVM as local (Homebrew).
+  clang-tidy:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Install LLVM
+        run: brew install llvm
+      - name: Configure (compile_commands.json)
+        run: cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+      - name: clang-tidy
+        run: |
+          "$(brew --prefix llvm)/bin/clang-tidy" -p build --quiet \
+            src/dp_time/src/*.cpp src/dp_model/src/*.cpp src/dp_compose/src/*.cpp \
+            src/dp_engine/src/*.cpp src/dp_rt/src/*.cpp src/dp_synth/src/*.cpp src/dp_synth/tools/*.cpp \
+            src/dp_tools/*.cpp src/dp_*/tests/*.cpp
+

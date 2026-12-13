@@ -1,0 +1,32 @@
+<PersonaDef schemaVersion="1" id="7q2wmfqb" displayName="Buddy" category="Inspired" description="Big-band swing. Blistering single-stroke rolls, a driving swing engine and showman fills; crisp, loud accents and relentless propulsion." menuDesc="Big-band swing" recommendedKit="h40xhky5" energy="0.8">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults shuffle="0.7" doubleStrokes="0.5" densityScale="1.1" snareFocus="0.5" tomFocus="0.5" lengthBeats="2" endCrash="0.1"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="7.0" powerVary="0.18">
+    <Pocket piece="Snare" ms="2.0"/>
+    <Pocket piece="Ride" ms="1.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.70" routeTo="Ride" foot="Backbeat"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.65"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="SingleRatamacue"/>
+  </Element>
+  <Moods>
+    <Mood id="dfb2sddh" name="Flams">
+      <Element kind="Flam" amount="0.9" minVel="85"/>
+    </Mood>
+    <Mood id="6s3cp9tt" name="Big fills">
+      <Fill densityScale="1.76" lengthBeats="0" lengthVary="0" powerProfile="RampUp" tomRange="1" endCrash="1" doubleStrokes="0.6"/>
+    </Mood>
+    <Mood id="ck4sarf3" section="Intro" powerBias="0.1"/>
+    <Mood id="2ch1n85d" section="PreChorus" densityScale="1.2"/>
+    <Mood id="n3weh50h" section="Chorus" powerBias="0.2" densityScale="1.1"/>
+    <Mood id="mhw204nn" section="Bridge" densityScale="1.25"/>
+    <Mood id="8ny135rs" section="Outro" powerBias="0.2"/>
+    <Mood id="6vtw7j7g" section="DrumSolo" powerBias="0.2" densityScale="1.5"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.3" openHats="0" extraKicks="0.15" trailingToms="0.2" minPower="0.35" rideBell="0.2"/>
+</PersonaDef>

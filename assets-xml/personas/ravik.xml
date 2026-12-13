@@ -1,0 +1,14 @@
+<PersonaDef schemaVersion="1" id="8hd2kq5w" displayName="Ravik" category="Generic" role="percussion" description="A North Indian tabla player: the dayan on hand drum 1, the bayan on hand drum 2, close to the beat, the sam and the tali a little louder. Its Tabla Thekas style plays the keherwa in 4/4, the dadra in 6/8 and 3/4, the rupak in 7/8; its Teental mood spreads the teental's 16 matras over four bars. Its fills are tihais. It plays the South Indian talas too, on the mridangam (Talas (Carnatic): adi, rupaka, misra and khanda chapu, mora fills). Suits the Tabla kit. Only percussion: run it as a SECOND plug-in instance beside a drum-kit instance. Scale how much of it joins the drums with the 'Percussion' control." menuDesc="Tabla, North Indian" instruments="Tun|Na|Ghe" energy="0.45">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="6" den="8"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <FillDefaults densityScale="1.0" fillType="Groove" endCrash="0.0" snareCrash="0.0"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="3.0" powerVary="0.18"/>
+  <Moods>
+    <Mood id="v2tq7nmc" name="Teental" phrase="16/4"/>
+    <Mood id="c8pw3kzr" section="Chorus" powerBias="0.1"/>
+  </Moods>
+</PersonaDef>

@@ -1,0 +1,36 @@
+<PersonaDef schemaVersion="1" id="gwn9y2gn" displayName="Dada" category="Inspired" description="Motorik, hypnotic anchor on a four-piece kit. Repeats asymmetric cells with machine-like rigour so a live-looping partner can lock to it: a living metronome, not a soloist. Straight, tight and economical, it leaves silence for the music to breathe and pushes slightly ahead. At home in 5/4 and seven-beat cycles; barely escalates, even at full power; its breakdown keeps the kick alone. Its moods: ghost notes on the snare and the toms, an electro-disco four on the floor with open hats between, the groove on the floor tom, the ride." menuDesc="Motorik anchor, odd cells" recommendedKit="zqr6y55k" energy="0.1">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="5" den="4"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults lengthBeats="1" densityScale="1.0" simplify="0.3" uniformity="0.7" tomFocus="0.3" tomRange="0.5" endCrash="0.3" snareCrash="0.0" fillType="Groove" powerProfile="Straight"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="5.0" powerVary="0.1">
+    <Pocket piece="Kick" ms="-3.0"/>
+    <Pocket piece="Snare" ms="-2.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.07" syncopation="0.2"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.8"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0.15" extraKicks="0.0" trailingToms="0.0" minPower="0.7"/>
+  <Moods>
+    <Mood id="hmn8xq2w" name="Ghost notes">
+      <Element kind="GhostLayer" density="0.5" toms="0.5"/>
+    </Mood>
+    <Mood id="wz3kq9fd" name="Disco">
+      <Element kind="Pulse" piece="Kick" mode="add" where="beats" velocity="0.85"/>
+      <Element kind="Pulse" piece="OpenHat" mode="add" where="offbeats" velocity="0.7"/>
+    </Mood>
+    <Mood id="dw9b0zc5" name="Floor tom groove">
+      <Element kind="TomRedirect" from="Hat" toTom="FloorTom" threshold="0"/>
+    </Mood>
+    <Mood id="r4ty6kpm" name="Ride time">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride" foot="Quarter"/>
+    </Mood>
+    <Mood id="aqczytar" section="Bridge" densityScale="0.85"/>
+    <Mood id="c7nd2xbv" section="Breakdown">
+      <Element kind="Pulse" piece="Kick" mode="keep" where="all"/>
+    </Mood>
+    <Mood id="6apt70b3" section="Outro" powerBias="-0.05"/>
+  </Moods>
+  <Element kind="Cycle" enabled="true" frozen="false" bars="2"/>
+</PersonaDef>

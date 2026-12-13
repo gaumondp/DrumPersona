@@ -1,0 +1,37 @@
+<PersonaDef schemaVersion="1" id="504b6113" displayName="Søren" category="Inspired" description="Thrash metal: driving and slightly ahead of the beat, galloping kicks under the riff, crashes on the accents, a rimshot when it lifts and the double kick at the top; fast, tight and loud, its breakdown in half time. Its moods: a fuller gallop, the double kick, the hand on the crash, more crashes." menuDesc="Thrash metal, galloping kicks" recommendedKit="8styz38h" energy="0.8">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="1.1" tomFocus="0.6" kickDoubles="0.5" kickSingles="0.5" startCrash="0.7" early="0.4" endCrash="0.9"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="4.0" powerVary="0.12">
+    <Pocket piece="Kick" ms="-3.0"/>
+    <Pocket piece="Snare" ms="-2.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.85" routeTo="Crash1" foot="Quarter"/>
+  <Element kind="AutoRimshot" enabled="true" frozen="false" threshold="0.65" routeTo="SnareRimshot"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.55"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+  </Element>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.35" openHats="0.15" extraKicks="0.35" trailingToms="0.15" minPower="0.4" doubleKick="0.15" gallop="0.15"/>
+  <Moods>
+    <Mood id="pam6eeh0" name="Gallop">
+      <Element kind="Accent" gallop="1"/>
+    </Mood>
+    <Mood id="d3987fhg" name="Double kick">
+      <Element kind="Accent" doubleKick="0.9" extraKicks="0.5"/>
+      <Fill kickDoubles="0.8"/>
+    </Mood>
+    <Mood id="641n3xzw" name="On the crash">
+      <Element kind="LeadHand" threshold="0" routeTo="Crash1"/>
+    </Mood>
+    <Mood id="r1qv7ww6" name="Crash happy">
+      <Element kind="Accent" cymbals="0.8"/>
+      <Fill startCrash="0.9" endCrash="1" kickCymbal="0.5"/>
+    </Mood>
+    <Mood id="ngd6cjee" section="Intro" powerBias="0.1"/>
+    <Mood id="yw0xjtam" section="Chorus" powerBias="0.15" densityScale="1.1"/>
+    <Mood id="27pw9p57" section="Bridge" densityScale="1.1"/>
+    <Mood id="bzpz4efj" section="Breakdown" halfTime="true" densityScale="0.85"/>
+  </Moods>
+</PersonaDef>

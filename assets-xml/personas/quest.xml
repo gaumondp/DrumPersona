@@ -1,0 +1,37 @@
+<PersonaDef schemaVersion="1" id="fs7b7g0r" displayName="Quest" category="Inspired" description="Live neo-soul / hip-hop. Deeply behind the beat, loose hi-hat and a deliberately human, imperfect feel." menuDesc="Live neo-soul / hip-hop" recommendedKit="vj5e4wp4" energy="0.35">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Hit"/>
+  <OutroDefaults ending="Hit"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults ghosts="0.6" shuffle="0.2" fillType="Groove" uniformity="0.2"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="11.0" powerVary="0.15" strengthFactors="1,1.3,1.6">
+    <Pocket piece="Snare" ms="14.0"/>
+    <Pocket piece="Kick" ms="6.0"/>
+    <Pocket piece="ClosedHat" ms="4.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.6" syncopation="0.5"/>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.42"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.75"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="Drag"/>
+  </Element>
+  <Moods>
+    <Mood id="36gvcbmc" name="Chatty hats">
+      <Element kind="Accent" hatChatter="0.8"/>
+    </Mood>
+    <Mood id="pdaf4s2p" name="Busy kick">
+      <Element kind="Accent" extraKicks="0.7" gallop="0.3"/>
+      <Fill kickSingles="0.6"/>
+    </Mood>
+    <Mood id="a4d2ma3t" name="Cross-stick">
+      <Element kind="AutoCrossStick" threshold="0.85"/>
+    </Mood>
+    <Mood id="ggprpgce" section="Intro" powerBias="-0.1" densityScale="0.85"/>
+    <Mood id="cxf4vc7h" section="PreChorus" densityScale="1.05"/>
+    <Mood id="ssz9rczm" section="Chorus" powerBias="0.1" densityScale="1.05"/>
+    <Mood id="gz1y4nwn" section="Bridge" densityScale="1.1"/>
+    <Mood id="e2sczm3j" section="Outro" powerBias="-0.05"/>
+    <Mood id="w47hnp6p" section="DrumSolo" densityScale="1.1"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0.2" extraKicks="0.2" trailingToms="0.05" minPower="0.4"/>
+</PersonaDef>

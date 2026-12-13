@@ -1,0 +1,22 @@
+<PersonaDef schemaVersion="1" id="z7zwq9fg" displayName="Bia" category="Generic" role="percussion" description="A Brazilian percussionist for samba, bossa nova and baião: a swinging hand, the pandeiro's lift on the last sixteenth of each beat. It plays the percussion style you choose beside the drum style (the starred ones suit it). Only percussion: run it as a SECOND plug-in instance beside a drum-kit instance. Scale how much of it joins the drums with the 'Percussion' control." menuDesc="Brazilian percussionist" recommendedKit="zfq1qh92" energy="0.8">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="2" den="4"/>
+  <FillDefaults densityScale="0.8" fillType="Groove" endCrash="0.0" snareCrash="0.0"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="5.0" powerVary="0.2">
+    <Pocket piece="Cabasa" ms="-3"/>
+    <Pocket piece="Tambourine" ms="-2"/>
+  </Element>
+  <Moods>
+    <Mood id="fdxw0g1g" name="Bossa nova">
+      <Percussion piece="Tambourine" scale="0"/>
+      <Percussion piece="Agogo" scale="0"/>
+      <Percussion piece="WoodBlock" scale="0"/>
+      <Percussion piece="Triangle" scale="0"/>
+    </Mood>
+    <Mood id="jzcqjq3r" name="Pandeiro">
+      <Percussion piece="Tambourine" scale="2"/>
+    </Mood>
+  </Moods>
+</PersonaDef>

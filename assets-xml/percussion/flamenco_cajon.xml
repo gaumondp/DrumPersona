@@ -1,0 +1,49 @@
+<PercussionStyleDef schemaVersion="1" id="f3vb9x2q" displayName="Flamenco Cajón and Palmas" family="Flamenco" description="The cajón (hand drum 1) and the palmas: in 4/4 the tangos or the rumba, in 12/8 the bulería, in 6/8 and 3/4 the accent at the head of each half. Each phrase ends on a cajón remate closed by the claps." stepsPerBeat="4">
+  <!-- Claras = HandClap loud, sordas = HandClap soft; cajón bass = HandDrum1Bass, slap =
+       HandDrum1Slap. Variants of the same name play together (one rhythm a bar). 4 steps a
+       quarter: 16 in 4/4, 24 in 12/8, 12 in 6/8 and in 3/4. -->
+  <Lane piece="HandClap" limb="Percussion" velMin="84" velMax="108" weights="0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0" velJitter="0.1">
+    <Variant name="Tangos" weight="2" weights="0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Rumba" weight="2" weights="0,0,0,0,1,0,0,0,0,0,0.5,0,1,0,0,0"/>
+  </Lane>
+  <Lane piece="HandClap" limb="Percussion" velMin="34" velMax="52" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0" velJitter="0.15"/>
+  <Lane piece="HandDrum1Bass" limb="Percussion" velMin="82" velMax="104" weights="0.7,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0" velJitter="0.1">
+    <Variant name="Tangos" weight="2" weights="0.7,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Rumba" weight="2" weights="1,0,0,0,0,0,0,1,0,0,1,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="HandDrum1Slap" limb="Percussion" velMin="80" velMax="106" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0.5,0" velJitter="0.1">
+    <Variant name="Tangos" weight="2" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0.5,0"/>
+    <Variant name="Rumba" weight="2" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0"/>
+  </Lane>
+  <!-- Light slaps between the strokes lock on the style's off-beats, an extra bass on its kick. -->
+  <Lane piece="HandDrum1Slap" limb="Percussion" velMin="30" velMax="48" follow="offbeat" amount="0.3" velJitter="0.15"/>
+  <Lane piece="HandDrum1Bass" limb="Percussion" velMin="72" velMax="92" follow="kick" amount="0.3" velJitter="0.1"/>
+  <Meter num="12" den="8">
+    <!-- Bulería from 12: the accents on 12, 3, 6, 8 and 10 (eighths 0, 3, 6, 8, 10). -->
+    <Lane piece="HandClap" limb="Percussion" velMin="84" velMax="108" weights="1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0" velJitter="0.1"/>
+    <Lane piece="HandClap" limb="Percussion" velMin="34" velMax="52" weights="0,0,0.7,0,0.7,0,0,0,0.7,0,0.7,0,0,0,0.7,0,0,0,0.7,0,0,0,0.7,0" velJitter="0.15"/>
+    <Lane piece="HandDrum1Bass" limb="Percussion" velMin="82" velMax="104" weights="1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0.4,0,0,0,0,0" velJitter="0.1"/>
+    <Lane piece="HandDrum1Slap" limb="Percussion" velMin="80" velMax="106" weights="0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0" velJitter="0.1"/>
+  </Meter>
+  <Meter num="6" den="8">
+    <!-- Half a bulería or a fandango: the accents at the head of each half. -->
+    <Lane piece="HandClap" limb="Percussion" velMin="84" velMax="108" weights="1,0,0,0,0,0,1,0,0,0,0,0" velJitter="0.1"/>
+    <Lane piece="HandClap" limb="Percussion" velMin="34" velMax="52" weights="0,0,0.7,0,0.7,0,0,0,0.7,0,0.7,0" velJitter="0.15"/>
+    <Lane piece="HandDrum1Bass" limb="Percussion" velMin="82" velMax="104" weights="1,0,0,0,0,0,0,0,0.4,0,0,0" velJitter="0.1"/>
+    <Lane piece="HandDrum1Slap" limb="Percussion" velMin="80" velMax="106" weights="0,0,0,0,0,0,1,0,0,0,0.5,0" velJitter="0.1"/>
+  </Meter>
+  <Meter num="3" den="4">
+    <!-- Sevillanas: a clap on every beat, the first the loudest, the soft ones between. -->
+    <Lane piece="HandClap" limb="Percussion" velMin="84" velMax="108" weights="1,0,0,0,0.8,0,0,0,0.8,0,0,0" velJitter="0.1" velProfile="1,1,1,1,0.85,1,1,1,0.85,1,1,1"/>
+    <Lane piece="HandClap" limb="Percussion" velMin="34" velMax="52" weights="0,0,0.6,0,0,0,0.6,0,0,0,0.6,0" velJitter="0.15"/>
+    <Lane piece="HandDrum1Bass" limb="Percussion" velMin="82" velMax="104" weights="1,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.1"/>
+    <Lane piece="HandDrum1Slap" limb="Percussion" velMin="80" velMax="106" weights="0,0,0,0,0.8,0,0,0,0.8,0,0,0" velJitter="0.1"/>
+  </Meter>
+  <Fill>
+    <!-- The remate: slaps that build, the bass under them, closed by two loud claps. -->
+    <Lane piece="HandDrum1Slap" limb="Percussion" velMin="58" velMax="106" weights="1,0,1,1,1,0,1,1,1,0,1,1,1,1,0,0" velJitter="0.1" velProfile="0.55,0.5,0.6,0.6,0.65,0.65,0.7,0.7,0.75,0.8,0.85,0.9,0.95,1,1,1"/>
+    <Lane piece="HandDrum1Bass" limb="Percussion" velMin="86" velMax="110" weights="1,0,0,0,0,0,0,0,0.6,0,0,0,0,0,1,0"/>
+    <Lane piece="HandClap" limb="Percussion" velMin="96" velMax="116" weights="0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0"/>
+  </Fill>
+  <SuggestedPersona id="tcmvektd"/>
+</PercussionStyleDef>

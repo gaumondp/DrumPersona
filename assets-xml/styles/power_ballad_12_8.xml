@@ -1,0 +1,42 @@
+<StyleDef schemaVersion="1" id="kw1pt3gh" displayName="Power Ballad 12/8" family="Rock 80s &amp; New Wave" tsNum="12" tsDen="8" subdivision="16" swing="0">
+  <SupportedTimeSig num="12" den="8"/>
+  <!-- The slow eighties ballad in twelve eighths felt in four: the hand on every eighth, the kick on 1 and before 3, a huge backbeat on the 4th and 10th eighths. 50 to 75. -->
+  <BeatGrouping>
+    <G v="3"/>
+    <G v="3"/>
+    <G v="3"/>
+    <G v="3"/>
+  </BeatGrouping>
+  <Lane piece="Kick" limb="RightFoot" velMin="96" velMax="116" weights="1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85">
+    <Variant name="Ballad" weight="3" weights="1,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0"/>
+    <Variant name="Sparse" weight="2" weights="1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0"/>
+    <Variant name="Push" weight="1" weights="1,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="104" velMax="124" weights="0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="58" velMax="84" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.25" velProfile="1.0,0.6,0.8,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.8,0.6">
+    <Variant name="Ballad" weight="3" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+    <Variant name="Sparse" weight="2" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+    <Variant name="Push" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="Ride" limb="RightHand" velMin="66" velMax="92" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.2" velProfile="1.0,0.6,0.8,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.8,0.6">
+    <Variant name="Push" weight="1" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.5">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="HighTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Crash2"/>
+    <Piece name="Splash"/>
+    <Piece name="OpenHat"/>
+  </Reach>
+  <SuggestedPersona id="7wgvytbq"/>
+  <SuggestedPersona id="83vm8bt5"/>
+  <SuggestedPersona id="mpmwbxng"/>
+  <Pattern name="Ballad" weight="3"/>
+  <Pattern name="Sparse" weight="2"/>
+  <Pattern name="Push" weight="1"/>
+</StyleDef>

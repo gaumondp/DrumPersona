@@ -1,0 +1,10 @@
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+
+# C++/JUCE build artifacts
+/src/build/
+/src/build-plugin/

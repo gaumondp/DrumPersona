@@ -1,0 +1,34 @@
+<PersonaDef schemaVersion="1" id="1d7s9v1v" displayName="Clyde" category="Inspired" description="Funk foundation, pioneering linear feel: hands and feet never overlap. Tight 16ths, incessant ghost notes and an imperturbable backbone groove." menuDesc="Linear funk foundation" recommendedKit="vj5e4wp4" energy="0.35">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Hit"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults ghosts="0.6" doubleStrokes="0.2" uniformity="0.4" fillType="Groove"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="8.0" powerVary="0.12" strengthFactors="1,1.2,1.4">
+    <Pocket piece="Snare" ms="5.0"/>
+    <Pocket piece="Kick" ms="2.0"/>
+    <Pocket piece="ClosedHat" ms="1.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.8" syncopation="0.6"/>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.40"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.8"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="Drag"/>
+  </Element>
+  <Moods>
+    <Mood id="nav6ywyr" name="Busy kick">
+      <Element kind="Accent" extraKicks="0.7" gallop="0.3"/>
+      <Fill kickSingles="0.6"/>
+    </Mood>
+    <Mood id="zav6ptyg" name="Open hats">
+      <Element kind="Accent" openHats="0.6"/>
+    </Mood>
+    <Mood id="qyynhr3q" section="Intro" powerBias="-0.05" densityScale="0.9"/>
+    <Mood id="ec94rpbb" section="PreChorus" densityScale="1.1"/>
+    <Mood id="8220h1c2" section="Chorus" powerBias="0.1"/>
+    <Mood id="fdghrghw" section="Bridge" densityScale="1.15"/>
+    <Mood id="c5aj96vx" section="DrumSolo" densityScale="1.2"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0" openHats="0.25" extraKicks="0.2" trailingToms="0" minPower="0.35"/>
+  <Element kind="Linear" enabled="true" frozen="false" amount="0.9"/>
+</PersonaDef>

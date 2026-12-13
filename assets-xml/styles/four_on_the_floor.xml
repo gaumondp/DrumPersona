@@ -1,0 +1,35 @@
+<StyleDef schemaVersion="1" id="djbtzj0z" displayName="Disco" family="Electronic &amp; Hip-Hop" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="100" velMax="116" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0" velJitter="0.1">
+    <Variant name="Disco" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Closed" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Pushed" weight="1" weights="1,0,0,1,1,0,0,0,1,0,0,1,1,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="88" velMax="110" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.15"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="58" velMax="84" weights="1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1" velJitter="0.25" velProfile="1.0,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6">
+    <Variant name="Disco" weight="1" weights="1,1,0,1,1,1,0,1,1,1,0,1,1,1,0,1"/>
+    <Variant name="Closed" weight="1" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1"/>
+    <Variant name="Pushed" weight="1" weights="1,0.5,0,0.5,1,0.5,0,0.5,1,0.5,0,0.5,1,0.5,0,0.5"/>
+  </Lane>
+  <Lane piece="OpenHat" limb="RightHand" velMin="70" velMax="92" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0" velJitter="0.2">
+    <Variant name="Disco" weight="1" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+    <Variant name="Closed" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0"/>
+    <Variant name="Pushed" weight="1" weights="0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.3">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="Crash1"/>
+  </FillRules>
+  <Reach>
+    <Piece name="HandClap"/>
+    <Piece name="Tambourine"/>
+  </Reach>
+  <SuggestedPersona id="3rssqg75"/>
+  <SuggestedPersona id="p1smz8eb"/>
+  <Pattern name="Disco" weight="3"/>
+  <Pattern name="Closed" weight="1"/>
+  <Pattern name="Pushed" weight="1"/>
+  <Option name="Clap with the snare" from="Snare" to="HandClap"/>
+</StyleDef>

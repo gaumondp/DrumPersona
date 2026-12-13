@@ -1,0 +1,135 @@
+name: release
+
+# Builds the installers. Push a tag `v<version>` (it must match the version in
+# src/CMakeLists.txt), or run the workflow by hand to build them without a tag.
+# The job only builds: it never publishes. Download the artifacts, check them,
+# then publish with `gh release create` (see docs/BUILD.md, "Releasing").
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+# Least privilege, same as ci.yml: this workflow reads the code and uploads
+# artifacts to its own run, nothing else.
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Version
+        id: v
+        run: |
+          ver="$(sed -n 's/^project(DrumPersona VERSION \([0-9.]*\).*/\1/p' src/CMakeLists.txt)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$ver" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $ver"; exit 1; fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+      - name: Configure (universal)
+        run: >
+          cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DDP_BUILD_PLUGIN=ON -DDP_BUILD_TESTS=OFF
+          "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64"
+      - name: Build VST3 + CLAP + AU
+        run: cmake --build build --target DrumPersona_VST3 DrumPersona_CLAP DrumPersona_AU --parallel
+      - name: Package
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: tools/package/macos.sh build/plugin/DrumPersona_artefacts/Release "$VERSION" dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer-macos
+          path: dist/*.pkg
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Version
+        id: v
+        run: |
+          ver="$(sed -n 's/^project(DrumPersona VERSION \([0-9.]*\).*/\1/p' src/CMakeLists.txt)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$ver" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $ver"; exit 1; fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+      # The C++ runtime is linked in: the installer asks for no Visual C++ redistributable.
+      - name: Configure
+        run: >
+          cmake -S src -B build -DDP_BUILD_PLUGIN=ON -DDP_BUILD_TESTS=OFF
+          -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+      - name: Build VST3 + CLAP
+        run: cmake --build build --config Release --target DrumPersona_VST3 DrumPersona_CLAP --parallel
+      - name: Install NSIS
+        run: |
+          choco install nsis -y --no-progress
+          echo "C:\Program Files (x86)\NSIS" >> "$GITHUB_PATH"
+      - name: Package
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: tools/package/windows.sh build/plugin/DrumPersona_artefacts/Release "$VERSION" dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer-windows
+          path: dist/*.exe
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+      - name: Version
+        id: v
+        run: |
+          ver="$(sed -n 's/^project(DrumPersona VERSION \([0-9.]*\).*/\1/p' src/CMakeLists.txt)"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$ver" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match version $ver"; exit 1; fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+      - name: Install the build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libasound2-dev libx11-dev libxcomposite-dev libxcursor-dev libxext-dev \
+            libxinerama-dev libxrandr-dev libxrender-dev libfreetype-dev \
+            libfontconfig1-dev libgl1-mesa-dev libcurl4-openssl-dev
+      - name: Configure
+        run: cmake -S src -B build -DCMAKE_BUILD_TYPE=Release -DDP_BUILD_PLUGIN=ON -DDP_BUILD_TESTS=OFF
+      - name: Build VST3 + CLAP
+        run: cmake --build build --target DrumPersona_VST3 DrumPersona_CLAP --parallel
+      - name: Package
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: tools/package/linux.sh build/plugin/DrumPersona_artefacts/Release "$VERSION" dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer-linux
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  checksums:
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS.txt
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: SHA256SUMS
+          path: dist/SHA256SUMS.txt
+          if-no-files-found: error

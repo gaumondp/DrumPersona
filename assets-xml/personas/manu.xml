@@ -1,0 +1,42 @@
+<PersonaDef schemaVersion="1" id="tbpbzz0v" displayName="Manu" category="Inspired" description="World / jazz-fusion. Melodic tom phrasing, open cymbals and an airy groove; serves the song with space rather than density. Loves 4/4 and 3/4 at medium power." menuDesc="World / jazz-fusion" recommendedKit="vj5e4wp4" energy="0.5">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="OpenHat"/>
+  <OutroDefaults ending="Fade" bars="2"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="0.6" tomFocus="0.5" openHatIntro="0.3" hatEnding="0.3" simplify="0.3"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="10.0" powerVary="0.14">
+    <Pocket piece="Snare" ms="5.0"/>
+    <Pocket piece="Kick" ms="3.0"/>
+    <Pocket piece="Ride" ms="2.0"/>
+  </Element>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="5">
+    <Step tick="2" piece="HighMidTom"/>
+    <Step tick="10" piece="FloorTom"/>
+    <Step tick="6" piece="CongaHigh"/>
+    <Step tick="14" piece="Agogo"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.25" syncopation="0.3"/>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.78" routeTo="Ride" foot="Quarter"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="DoubleParadiddle"/>
+    <Preferred name="Flam"/>
+  </Element>
+  <Moods>
+    <Mood id="8mrngzfb" name="Tom rolls">
+      <Element kind="TomPattern" roll="0.6" amount="0.7"/>
+      <Element kind="Accent" trailingToms="0.7"/>
+    </Mood>
+    <Mood id="xd7f2qmx" name="Ride time">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride"/>
+    </Mood>
+    <Mood id="xv88qd1f" section="Intro" powerBias="-0.1" densityScale="0.85"/>
+    <Mood id="x79wt98z" section="PreChorus" densityScale="1.05"/>
+    <Mood id="5fej9jrg" section="Chorus" powerBias="0.1" densityScale="1.05"/>
+    <Mood id="280p5rbj" section="Bridge" densityScale="1.1"/>
+    <Mood id="3dv7kkbe" section="Outro" powerBias="-0.1"/>
+    <Mood id="06qxeex3" section="DrumSolo" densityScale="1.15"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.3" minVel="95"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.1" openHats="0.15" extraKicks="0.15" trailingToms="0.2" minPower="0.4"/>
+</PersonaDef>

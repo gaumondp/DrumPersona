@@ -1,0 +1,11 @@
+<PercussionStyleDef schemaVersion="1" id="xq0q08n0" displayName="Cajón Pop" family="Modern" description="The cajón (hand drum 1) as a small drum kit: its bass on the drummer's kick, its slap on the backbeat, the edge between them, a shaker on the hi-hat. On a kit with no cajón the bass and the slap play on the congas." stepsPerBeat="4">
+  <Lane piece="HandDrum1Bass" limb="Percussion" velMin="76" velMax="100" follow="kick" velJitter="0.1"/>
+  <Lane piece="HandDrum1Slap" limb="Percussion" velMin="80" velMax="106" follow="snare" velJitter="0.1"/>
+  <Lane piece="HandDrum1Open" limb="Percussion" velMin="40" velMax="62" follow="offbeat" amount="0.5" velJitter="0.15"/>
+  <Lane piece="Maracas" limb="Percussion" velMin="46" velMax="68" follow="hat" amount="0.6" velJitter="0.15"/>
+  <Fill>
+    <Lane piece="HandDrum1Slap" limb="Percussion" velMin="60" velMax="104" weights="0,0,1,0,1,0,1,1,1,0,1,1,1,1,0,0" velJitter="0.12" velProfile="0.6,0.6,0.65,0.65,0.7,0.7,0.75,0.8,0.82,0.85,0.88,0.9,0.95,1,1,1"/>
+    <Lane piece="HandDrum1Bass" limb="Percussion" velMin="90" velMax="110" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1"/>
+  </Fill>
+  <SuggestedPersona id="yyt5qm2s"/>
+</PercussionStyleDef>

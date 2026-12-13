@@ -1,0 +1,26 @@
+# Static-analysis gate for the pure C++ core (src/dp_*), run in CI.
+# High-signal bug/performance checks only. Excluded checks were measured on
+# this tree and only produced false positives or deliberate patterns:
+#   exception-escape          -- noexcept resolvers copying strings (OOM only)
+#   empty-catch               -- lenient numeric parse that keeps the default
+#   unchecked-optional-access -- accesses already guarded on the line above
+#   branch-clone              -- enum->value switches with equal values
+#   nondeterministic-pointer-iteration-order -- pointers sorted by value
+#   signed-bitwise, narrowing, implicit-widening, swappable-params -- style
+Checks: >
+  -*,
+  bugprone-*,
+  performance-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-signed-bitwise,
+  -bugprone-exception-escape,
+  -bugprone-empty-catch,
+  -bugprone-unchecked-optional-access,
+  -bugprone-branch-clone,
+  -bugprone-nondeterministic-pointer-iteration-order,
+  -performance-enum-size
+WarningsAsErrors: '*'
+# Our headers: the core's and the plug-in's (header-only code: the kit downloader, the panels).
+HeaderFilterRegex: 'src/(dp_[a-z_]+|plugin/Source)/'

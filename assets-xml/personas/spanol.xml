@@ -1,0 +1,19 @@
+<PersonaDef schemaVersion="1" id="tcmvektd" displayName="Spanol" category="Generic" role="percussion" description="A flamenco percussionist on the cajón (hand drum 1 of the percussion slots) and the palmas: tight time and no ornament, as for a dancer. It plays the percussion style you choose beside the drum style (the starred ones suit it). Only percussion: run it as a SECOND plug-in instance beside a drum-kit instance. On a kit with no cajón the bass and the slap play on the congas. Scale how much of it joins the drums with the 'Percussion' control." menuDesc="Flamenco percussionist" recommendedKit="zfq1qh92" instruments="Cajón" energy="0.5">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="None"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="12" den="8"/>
+  <PreferredTimeSig num="6" den="8"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <FillDefaults densityScale="0.8" fillType="Groove" endCrash="0.0" snareCrash="0.0"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="3.0" powerVary="0.15"/>
+  <Moods>
+    <Mood id="knx8cp0p" name="Palmas only">
+      <Percussion piece="HandDrum1Bass" scale="0"/>
+      <Percussion piece="HandDrum1Slap" scale="0"/>
+    </Mood>
+    <Mood id="v85hajmj" name="Cajón only">
+      <Percussion piece="HandClap" scale="0"/>
+    </Mood>
+  </Moods>
+</PersonaDef>

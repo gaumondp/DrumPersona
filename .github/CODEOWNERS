@@ -1,0 +1,21 @@
+# Code owners: GitHub asks these people to review any PR touching a path, and
+# (with the branch ruleset's "Require review from Code Owners") blocks the merge
+# until they approve. Later lines win over earlier ones.
+
+# Everything.
+*                          @gaumondp
+
+# HIGH RISK -- these run code on the CI runners or change what is built and
+# shipped. A malicious PR aims here, not at the groove code. Read every line.
+/.github/                  @gaumondp
+**/CMakeLists.txt          @gaumondp
+/tools/                    @gaumondp
+/src/plugin/tools/         @gaumondp
+/src/dp_tools/             @gaumondp
+
+# Licensing and the project contract.
+/LICENSE*                  @gaumondp
+/NOTICE                    @gaumondp
+/ATTRIBUTION.md            @gaumondp
+/AGENTS.md                 @gaumondp
+/SECURITY.md               @gaumondp

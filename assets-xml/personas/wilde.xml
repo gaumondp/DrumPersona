@@ -1,0 +1,40 @@
+<PersonaDef schemaVersion="1" id="p1smz8eb" displayName="Wilde" category="Generic" description="The wild one. Maximum timing variance, explosive unpredictable fills, crash-heavy and loud. The upper bound of the timing/power range and the opposite pole of Grid (the machine)." menuDesc="Wild, loud, unpredictable" recommendedKit="sax23xx2" energy="0.95">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="1.2" tomFocus="0.6" modulation="0.6" startCrash="0.7" lengthVary="0.6" early="0.3"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="22.0" powerVary="0.28">
+    <Pocket piece="Snare" ms="-4.0"/>
+    <Pocket piece="Kick" ms="-3.0"/>
+  </Element>
+  <Element kind="Redirection" enabled="true" frozen="false" from="ClosedHat" to="Crash1" whenPowerAbove="0.4"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="7">
+    <Step tick="2" piece="HighTom"/>
+    <Step tick="6" piece="LowTom"/>
+    <Step tick="10" piece="FloorTom"/>
+    <Step tick="14" piece="LowFloorTom"/>
+  </Element>
+  <Element kind="AutoRimshot" enabled="true" frozen="false" threshold="0.70" routeTo="SnareRimshot"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.5"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="DoubleStrokeOpenRoll"/>
+  </Element>
+  <Moods>
+    <Mood id="3pafbrtm" name="Double kick">
+      <Element kind="Accent" doubleKick="0.9" extraKicks="0.5"/>
+      <Fill kickDoubles="0.8"/>
+    </Mood>
+    <Mood id="fzjcjpej" name="Tom rolls">
+      <Element kind="TomPattern" roll="0.6" amount="0.7"/>
+      <Element kind="Accent" trailingToms="0.7"/>
+    </Mood>
+    <Mood id="548g8c59" section="Intro" powerBias="0.15" densityScale="1.15"/>
+    <Mood id="7bs5vk6c" section="PreChorus" densityScale="1.2"/>
+    <Mood id="y53vdzw8" section="Chorus" powerBias="0.25" densityScale="1.3"/>
+    <Mood id="r8wbgr06" section="Bridge" densityScale="1.25"/>
+    <Mood id="c8kpa8pd" section="Outro" powerBias="0.2"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.4" minVel="105"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.4" openHats="0.3" extraKicks="0.3" trailingToms="0.35" minPower="0.3" doubleKick="0.45" rideBell="0.1"/>
+</PersonaDef>

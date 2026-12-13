@@ -1,0 +1,37 @@
+<PersonaDef schemaVersion="1" id="4x54w33t" displayName="Rex" category="Generic" description="Double-pedal metal. Fast double kick, tense fills, aggressive crashes. The upper bound of the timing/power range and a test fixture." menuDesc="Double-pedal metal" recommendedKit="8styz38h" energy="0.7">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Roll"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults densityScale="1.2" tomFocus="0.9" kickSingles="0.7" kickDoubles="0.8" kickCymbal="0.4" early="0.4" startCrash="0.7"/>
+  <PreferredTimeSig num="7" den="8"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="4.0" powerVary="0.20">
+    <Pocket piece="Snare" ms="-3.0"/>
+    <Pocket piece="Kick" ms="-2.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.90" routeTo="Crash1" foot="Quarter"/>
+  <Element kind="AutoRimshot" enabled="true" frozen="false" threshold="0.60" routeTo="SnareRimshot"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.55"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="DoubleStrokeOpenRoll"/>
+    <Preferred name="ParadiddleDiddle"/>
+  </Element>
+  <Moods>
+    <Mood id="3e7z8wyz" name="On the crash">
+      <Element kind="LeadHand" threshold="0" routeTo="Crash1"/>
+    </Mood>
+    <Mood id="fz5mkkyw" name="Crash happy">
+      <Element kind="Accent" cymbals="0.7"/>
+      <Fill startCrash="0.9" endCrash="1" kickCymbal="0.5"/>
+    </Mood>
+    <Mood id="6r1t601v" name="Double kick">
+      <Element kind="Accent" doubleKick="0.9" extraKicks="0.5"/>
+      <Fill kickDoubles="0.8"/>
+    </Mood>
+    <Mood id="yywztvwt" section="Intro" powerBias="0.1" densityScale="1.1"/>
+    <Mood id="kn71z4rq" section="PreChorus" densityScale="1.2"/>
+    <Mood id="zyqbnd9p" section="Chorus" powerBias="0.2" densityScale="1.2"/>
+    <Mood id="vp9nvhnb" section="Bridge" densityScale="1.2"/>
+    <Mood id="qa99eaqm" section="Outro" powerBias="0.15"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.3" openHats="0.1" extraKicks="0.4" trailingToms="0.15" minPower="0.4" doubleKick="0.5"/>
+</PersonaDef>

@@ -1,0 +1,17 @@
+<StyleDef schemaVersion="1" id="hzs5pcjc" displayName="Breakbeat" family="Electronic &amp; Hip-Hop" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="94" velMax="114" weights="1.0,0.0,0.0,0.0,0.0,0.0,0.4,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Classic break" weight="3" weights="1,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0"/>
+    <Variant name="Half" weight="2" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Busy" weight="1" weights="1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="92" velMax="118" weights="0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.3,0.0,0.0,0.0,0.0,1.0,0.0,0.3,0.0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="52" velMax="76" weights="1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.65">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <SuggestedPersona id="09gck1ra"/>
+  <SuggestedPersona id="1d7s9v1v"/>
+</StyleDef>

@@ -1,0 +1,17 @@
+<StyleDef schemaVersion="1" id="pawebdvw" displayName="Highlife" family="Caribbean &amp; African" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="84" velMax="102" weights="1.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Lilt" weight="3" weights="1,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0"/>
+    <Variant name="Open" weight="2" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Busy" weight="1" weights="1,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0"/>
+  </Lane>
+  <Lane piece="SideStick" limb="LeftHand" velMin="72" velMax="92" weights="1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.0" velJitter="0.15" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <Lane piece="Ride" limb="RightHand" velMin="58" velMax="80" weights="1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0,1.0,0.0" velJitter="0.25" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.4">
+    <Piece name="SideStick"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <SuggestedPersona id="tbpbzz0v"/>
+  <SuggestedPersona id="y3qhs6vb"/>
+</StyleDef>

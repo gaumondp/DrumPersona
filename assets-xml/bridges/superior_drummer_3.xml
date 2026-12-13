@@ -1,0 +1,11 @@
+<BridgeDef schemaVersion="1" id="d8ybakh7" displayName="Superior Drummer 3 (GM preset)" channel="10" chokeStrategy="NoteOff" hihatUseCc="true" hihatCc="4">
+  <Note from="52" to="52"/>
+  <Note from="55" to="55"/>
+  <Note from="56" to="56"/>
+  <ChokeGroup>
+    <Piece name="OpenHat"/>
+    <Piece name="HalfOpenHat"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="PedalHat"/>
+  </ChokeGroup>
+</BridgeDef>

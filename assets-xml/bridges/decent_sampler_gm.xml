@@ -1,0 +1,8 @@
+<BridgeDef schemaVersion="1" id="rjn2vqzh" displayName="Decent Sampler (GM preset)" channel="10" chokeStrategy="NoteOff" hihatUseCc="false" hihatCc="4">
+  <ChokeGroup>
+    <Piece name="OpenHat"/>
+    <Piece name="HalfOpenHat"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="PedalHat"/>
+  </ChokeGroup>
+</BridgeDef>

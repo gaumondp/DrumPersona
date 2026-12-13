@@ -1,0 +1,9 @@
+<SongShape schemaVersion="1" id="w6ffabmx" name="Jazz song" style="htecyscm" drummer="ghhnxejg">
+  <!-- The head (an eight-bar phrase four times), the solos over the form, trading with the drums, the head again. Jazz Swing with Wes. -->
+  <Part kind="Intro" bars="4" reps="1"/>
+  <Part kind="Verse" bars="8" reps="4"/>
+  <Part kind="Generic" bars="8" reps="8"/>
+  <Part kind="DrumSolo" bars="8" reps="2"/>
+  <Part kind="Verse" bars="8" reps="4"/>
+  <Part kind="Outro" bars="4" reps="1"/>
+</SongShape>

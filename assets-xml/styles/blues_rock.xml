@@ -1,0 +1,27 @@
+<StyleDef schemaVersion="1" id="qf0wmn25" displayName="Blues Rock" family="Blues &amp; Roots" tsNum="4" tsDen="4" subdivision="16" swing="0.3">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="96" velMax="116" weights="1,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Boogie" weight="3" weights="1,0,1,0,0,0,1,0,1,0,1,0,0,0,1,0"/>
+    <Variant name="Straight" weight="2" weights="1,0,0,0,0,0,0.3,0,1,0,0.4,0,0,0,0,0"/>
+    <Variant name="Stomp" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="100" velMax="120" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0.2" velJitter="0.15"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="66" velMax="90" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.25" velProfile="1.0,0.6,0.75,0.6,0.95,0.6,0.75,0.6,0.95,0.6,0.75,0.6,0.95,0.6,0.75,0.6"/>
+  <FillRules lengthBars="1" density="0.5">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="Crash1"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Crash2"/>
+    <Piece name="Ride"/>
+    <Piece name="OpenHat"/>
+  </Reach>
+  <SuggestedPersona id="cfmws8bp"/>
+  <SuggestedPersona id="83vm8bt5"/>
+  <Option name="On the ride" from="ClosedHat" to="Ride"/>
+  <Pattern name="Boogie" weight="3"/>
+  <Pattern name="Straight" weight="2"/>
+  <Pattern name="Stomp" weight="1"/>
+</StyleDef>

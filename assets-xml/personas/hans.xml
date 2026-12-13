@@ -1,0 +1,44 @@
+<PersonaDef schemaVersion="1" id="zzcgkxsk" displayName="Hans" category="Generic" description="Cinematic: low toms in ensemble, slow crescendos and big lone hits, the space around them as much as the drums. Tom builds into the next scene; waves, war drums, a dry ticking pulse or the hits alone. A kit of deep toms suits him." menuDesc="Cinematic toms and swells" energy="0.55">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Big" bars="2"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <PreferredTimeSig num="6" den="8"/>
+  <FillDefaults lengthBeats="0" densityScale="1.0" tomFocus="0.9" snareFocus="0.2" tomRange="1" tomDirection="Down" fillType="BuildTom" powerProfile="RampUp" endCrash="0.8"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="6.0" powerVary="0.1">
+    <Pocket piece="FloorTom" ms="4.0"/>
+  </Element>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.8"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="5" amount="0.5">
+    <Step tick="0" piece="FloorTom"/>
+    <Step tick="6" piece="LowTom"/>
+    <Step tick="8" piece="FloorTom"/>
+    <Step tick="14" piece="LowTom"/>
+  </Element>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.3" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.3" trailingToms="0.6" minPower="0.4"/>
+  <Moods>
+    <Mood id="vek6ae59" name="Swell" swell="4"/>
+    <Mood id="0nxwft7d" name="War drums" powerBias="0.1" densityScale="1.1">
+      <Element kind="Redirection" from="Snare" to="FloorTom" whenPowerAbove="0"/>
+      <Element kind="TomPattern" amount="0.9">
+        <Step tick="0" piece="FloorTom"/>
+        <Step tick="4" piece="FloorTom"/>
+        <Step tick="8" piece="FloorTom"/>
+        <Step tick="12" piece="FloorTom"/>
+      </Element>
+      <Element kind="Flam" amount="0.6" minVel="90"/>
+    </Mood>
+    <Mood id="rkzwkye3" name="Ticking" densityScale="1.2">
+      <Element kind="Redirection" from="ClosedHat" to="SideStick" whenPowerAbove="0"/>
+      <Element kind="Redirection" from="LowTom" to="SideStick" whenPowerAbove="0"/>
+    </Mood>
+    <Mood id="1ednx01r" name="Braams" powerBias="0.2" densityScale="0.35">
+      <Fill densityScale="0.5"/>
+    </Mood>
+    <Mood id="pn8j7mq0" name="Mallets" sticks="Mallet" powerBias="-0.05"/>
+    <Mood id="v3d9cvw9" name="No cymbals" cymbals="none"/>
+    <Mood id="zz10vz4s" section="Intro" powerBias="-0.15" densityScale="0.8"/>
+    <Mood id="azkng420" section="Chorus" powerBias="0.15" densityScale="1.1"/>
+    <Mood id="prgsymav" section="Bridge" powerBias="-0.1" densityScale="0.8"/>
+  </Moods>
+</PersonaDef>

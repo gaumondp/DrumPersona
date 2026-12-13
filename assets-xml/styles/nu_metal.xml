@@ -1,0 +1,31 @@
+<StyleDef schemaVersion="1" id="ssygkmsn" displayName="Nu Metal" family="Metal" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <!-- Late-nineties nu metal: a half-time snare on 3, a hip-hop kick off the beats, the hi-hat in eighths with an open one before the snare. 90 to 110. -->
+  <Lane piece="Kick" limb="RightFoot" velMin="102" velMax="122" weights="1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0" velJitter="0.08" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Bounce" weight="3" weights="1,0,0,1,0,0,1,0,0,0,1,0,0,1,0,0"/>
+    <Variant name="Drop" weight="2" weights="1,0,1,0,0,0,0,1,0,0,1,1,0,0,0,0"/>
+    <Variant name="Stomp" weight="1" weights="1,1,0,0,0,0,1,0,0,0,0,0,1,0,1,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="106" velMax="124" weights="0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="68" velMax="94" weights="1,0,1,0,1,0,0,0,1,0,1,0,1,0,1,0" velJitter="0.2" velProfile="1.0,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6,0.95,0.6,0.8,0.6"/>
+  <Lane piece="OpenHat" limb="RightHand" velMin="76" velMax="98" weights="0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0" velJitter="0.2" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.55">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="China"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Kick2"/>
+    <Piece name="China"/>
+    <Piece name="Ride"/>
+    <Piece name="Crash2"/>
+  </Reach>
+  <SuggestedPersona id="504b6113"/>
+  <SuggestedPersona id="4x54w33t"/>
+  <SuggestedPersona id="ecj0fxbv"/>
+  <Pattern name="Bounce" weight="3"/>
+  <Pattern name="Drop" weight="2"/>
+  <Pattern name="Stomp" weight="1"/>
+</StyleDef>

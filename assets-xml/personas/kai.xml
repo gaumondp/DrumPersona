@@ -1,0 +1,44 @@
+<PersonaDef schemaVersion="1" id="wkswv173" displayName="Kai" category="Inspired" description="Explosive 'lead drumming' classic rock. Cascading tom rolls, melodic kick, crash-heavy and unpredictable fills; a sparse hi-hat. Wild and loose." menuDesc="Explosive lead classic rock" recommendedKit="sax23xx2" energy="1">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Big"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults tomFocus="0.8" startCrash="0.7" modulation="0.5" lengthVary="0.5" snareCrash="0.3"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="16.0" powerVary="0.22">
+    <Pocket piece="Snare" ms="-2.0"/>
+    <Pocket piece="Kick" ms="-1.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.65" routeTo="Ride"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="7">
+    <Step tick="6" piece="HighTom"/>
+    <Step tick="10" piece="LowTom"/>
+    <Step tick="14" piece="FloorTom"/>
+  </Element>
+  <Element kind="AutoRimshot" enabled="true" frozen="false" threshold="0.70" routeTo="SnareRimshot"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.65"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="Flam"/>
+  </Element>
+  <Moods>
+    <Mood id="0n39gnsn" name="Floor tom groove">
+      <Element kind="LeadHand" threshold="0.95"/>
+      <Element kind="TomRedirect" from="Hat" toTom="FloorTom" threshold="0"/>
+    </Mood>
+    <Mood id="wqyv7gej" name="Crash happy">
+      <Element kind="Accent" cymbals="0.8"/>
+      <Fill startCrash="0.9" endCrash="1" kickCymbal="0.5"/>
+    </Mood>
+    <Mood id="a2y9mqe6" name="Double kick">
+      <Element kind="Accent" doubleKick="0.9" extraKicks="0.5"/>
+      <Fill kickDoubles="0.8"/>
+    </Mood>
+    <Mood id="4j3hcba4" section="Intro" powerBias="0.2" densityScale="1.2"/>
+    <Mood id="d6nn4yt7" section="PreChorus" densityScale="1.2"/>
+    <Mood id="7fjj945r" section="Chorus" powerBias="0.25" densityScale="1.3"/>
+    <Mood id="4sdt5jed" section="Bridge" densityScale="1.25"/>
+    <Mood id="4z90ey5g" section="Outro" powerBias="0.2"/>
+    <Mood id="tk1scgt6" section="DrumSolo" densityScale="1.1"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.4" minVel="105"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.4" openHats="0.25" extraKicks="0.25" trailingToms="0.35" minPower="0.35" doubleKick="0.3"/>
+</PersonaDef>

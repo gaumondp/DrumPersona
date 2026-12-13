@@ -1,0 +1,36 @@
+<PersonaDef schemaVersion="1" id="ahv0sq1m" displayName="Tony" category="Inspired" description="Modern jazz, conversational. Elastic swing, light rapid ride work with ringing bell accents and busy comping; drums as a lead voice with clear articulation." menuDesc="Modern jazz, conversational" recommendedKit="h40xhky5" energy="0.6">
+  <IntroDefaults countIn="Sticks" body="Ride" pickup="Hit"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults shuffle="0.6" ghosts="0.4" densityScale="0.9" tomFocus="0.3"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="13.0" powerVary="0.17">
+    <Pocket piece="Snare" ms="3.0"/>
+    <Pocket piece="Ride" ms="2.0"/>
+    <Pocket piece="Kick" ms="1.0"/>
+  </Element>
+  <Element kind="LeadHand" enabled="true" frozen="false" threshold="0.65" routeTo="Ride" foot="Backbeat"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.65"/>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.45" syncopation="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="SixStrokeRoll"/>
+  </Element>
+  <Moods>
+    <Mood id="z1nx35yk" name="Ride bell">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride"/>
+      <Element kind="Accent" rideBell="0.7"/>
+    </Mood>
+    <Mood id="7ce2fznp" name="Ghost notes">
+      <Element kind="GhostLayer" density="1"/>
+      <Fill ghosts="0.6"/>
+    </Mood>
+    <Mood id="927rgwyb" section="Intro" powerBias="-0.1" densityScale="1.05"/>
+    <Mood id="0d0ks8vb" section="PreChorus" densityScale="1.2"/>
+    <Mood id="r7edytjw" section="Chorus" powerBias="0.2" densityScale="1.15"/>
+    <Mood id="nn8eammf" section="Bridge" densityScale="1.2"/>
+    <Mood id="kvh2rw1n" section="DrumSolo" powerBias="0.1" densityScale="1.4"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.5" minVel="100"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.25" openHats="0.05" extraKicks="0.2" trailingToms="0.2" minPower="0.35" rideBell="0.35"/>
+</PersonaDef>

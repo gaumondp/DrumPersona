@@ -1,0 +1,10 @@
+<OutputLayoutDef schemaVersion="1" id="3e17xcga" displayName="Hands and percussion" layer="Percussion" description="Hand drums on one output, shakers, bells and the rest on another, a shared room on a third.">
+  <ForKit catalogId="1vw3x27z"/>
+  <ForKit catalogId="f7sdamnv"/>
+  <Output number="1" name="Hand drums" compressor="0.3"/>
+  <Output number="2" name="Percussion" compressor="0.1"/>
+  <Output number="3" name="Perc room"/>
+  <SharedReverb type="Room" size="0.5" output="3"/>
+  <Route family="HandDrums" output="1" shared="0.2"/>
+  <Route family="Other" output="2" shared="0.3"/>
+</OutputLayoutDef>

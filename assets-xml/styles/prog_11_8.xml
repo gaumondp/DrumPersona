@@ -1,0 +1,34 @@
+<StyleDef schemaVersion="1" id="vqsb7d24" displayName="Prog 11/8" family="Prog" tsNum="11" tsDen="8" subdivision="16" swing="0">
+  <SupportedTimeSig num="11" den="8"/>
+  <!-- Eleven eighths grouped 3+3+3+2: the kick on each group, the snare on the last eighth of the first three, the hi-hat in eighths. -->
+  <BeatGrouping>
+    <G v="3"/>
+    <G v="3"/>
+    <G v="3"/>
+    <G v="2"/>
+  </BeatGrouping>
+  <Lane piece="Kick" limb="RightFoot" velMin="96" velMax="116" weights="1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Groups" weight="3" weights="1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0"/>
+    <Variant name="Push" weight="1" weights="1,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="98" velMax="118" weights="0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0" velJitter="0.12" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="64" velMax="90" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.2" velProfile="1.0,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.85,0.85,0.95,0.85,0.85,0.85"/>
+  <FillRules lengthBars="1" density="0.6">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="LowTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="HighTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Ride"/>
+    <Piece name="Kick2"/>
+    <Piece name="China"/>
+    <Piece name="Splash"/>
+  </Reach>
+  <SuggestedPersona id="v2fvs0d7"/>
+  <SuggestedPersona id="7x5b7bf7"/>
+  <SuggestedPersona id="sfht9a5a"/>
+  <Pattern name="Groups" weight="3"/>
+  <Pattern name="Push" weight="1"/>
+</StyleDef>

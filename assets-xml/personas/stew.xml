@@ -1,0 +1,32 @@
+<PersonaDef schemaVersion="1" id="nm9sbbgj" displayName="Stew" category="Inspired" description="Reggae-rock with a chatty hi-hat: soft sixteenths and quick openings between the eighths. Cross-stick at low power, rebounding rudiments, and sits slightly ahead of the beat." menuDesc="Reggae-rock, chatty hi-hat" recommendedKit="vj5e4wp4" energy="0.35">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="OpenHat"/>
+  <OutroDefaults ending="Fade" bars="2"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults shuffle="0.3" ghosts="0.3" densityScale="0.6" fillType="Groove"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="7.0" powerVary="0.15" strengthFactors="1,1.2,1.4">
+    <Pocket piece="Snare" ms="-3.0"/>
+    <Pocket piece="Kick" ms="-2.0"/>
+    <Pocket piece="ClosedHat" ms="-1.0"/>
+  </Element>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.45"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.3" syncopation="0.7"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="FlamTap"/>
+  </Element>
+  <Moods>
+    <Mood id="2w6768g1" name="Open hats">
+      <Element kind="Accent" openHats="0.7"/>
+    </Mood>
+    <Mood id="kv1f6dy2" name="Cross-stick">
+      <Element kind="AutoCrossStick" threshold="0.85"/>
+    </Mood>
+    <Mood id="shcpn48j" section="Intro" powerBias="-0.1" densityScale="0.95"/>
+    <Mood id="cvmnr6dh" section="PreChorus" powerBias="0.1"/>
+    <Mood id="jn1xsenb" section="Chorus" powerBias="0.2" densityScale="1.1"/>
+    <Mood id="w2kbbzds" section="Bridge" densityScale="1.1"/>
+    <Mood id="yx5evr74" section="DrumSolo" powerBias="0.1" densityScale="1.2"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0.35" extraKicks="0.05" trailingToms="0.05" minPower="0.4" hatChatter="0.7"/>
+</PersonaDef>

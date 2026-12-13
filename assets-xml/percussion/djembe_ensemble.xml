@@ -1,0 +1,16 @@
+<PercussionStyleDef schemaVersion="1" id="rwfgj6j2" displayName="Djembé Ensemble" family="West African" description="Two djembés on hand drums 1 and 2 (bass in the middle, open tone and slap on the rim), a dun-dun on hand drum 3 and an iron bell on the cowbell: the first djembé calls in bass and slaps, the second answers in tones, the dun-dun walks under them. Each phrase ends on a slap roll into two basses." stepsPerBeat="4">
+  <Lane piece="HandDrum1Bass" limb="Percussion" velMin="84" velMax="106" weights="1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0" velJitter="0.1"/>
+  <Lane piece="HandDrum1Slap" limb="Percussion" velMin="80" velMax="108" weights="0,0,1,0,1,0,0,0,0,0,1,0,1,0,0,0.5" velJitter="0.12"/>
+  <Lane piece="HandDrum1Open" limb="Percussion" velMin="70" velMax="94" weights="0,0,0,0,0,0,1,0.5,0,0,0,0,0,0,1,0" velJitter="0.12"/>
+  <Lane piece="HandDrum2Open" limb="Percussion" velMin="66" velMax="90" weights="0,0,0,0,1,0,1,0,0,0,0,0,1,0,1,0" velJitter="0.12"/>
+  <Lane piece="HandDrum2Slap" limb="Percussion" velMin="70" velMax="96" weights="0,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0" velJitter="0.12"/>
+  <Lane piece="HandDrum3Bass" limb="Percussion" velMin="78" velMax="100" weights="1,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0" velJitter="0.1"/>
+  <Lane piece="Cowbell" limb="Percussion" velMin="60" velMax="80" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.1"/>
+  <Fill>
+    <Lane piece="HandDrum1Slap" limb="Percussion" velMin="60" velMax="106" weights="1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0" velJitter="0.12" velProfile="0.55,0.6,0.62,0.65,0.7,0.72,0.75,0.8,0.82,0.85,0.9,0.92,0.95,1,1,1"/>
+    <Lane piece="HandDrum1Bass" limb="Percussion" velMin="96" velMax="116" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1"/>
+    <Lane piece="HandDrum3Bass" limb="Percussion" velMin="90" velMax="110" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+  </Fill>
+  <SuggestedPersona id="5reyvv5e"/>
+  <SuggestedPersona id="yyt5qm2s"/>
+</PercussionStyleDef>

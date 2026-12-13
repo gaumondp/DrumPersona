@@ -1,0 +1,34 @@
+<StyleDef schemaVersion="1" id="zbj4a742" displayName="Grunge" family="Rock 90s-today" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="96" velMax="118" weights="1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Drag" weight="1" weights="1,0,0,0,0,0,0,0,1,0,0,1,0,0,0,0"/>
+    <Variant name="Heavy" weight="1" weights="1,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0"/>
+    <Variant name="Wash" weight="1" weights="1,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="102" velMax="124" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0" velJitter="0.15"/>
+  <Lane piece="ClosedHat" limb="RightHand" velMin="72" velMax="102" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.35" velProfile="1.0,0.6,0.72,0.6,0.92,0.6,0.72,0.6,0.95,0.6,0.72,0.6,0.92,0.6,0.72,0.6">
+    <Variant name="Drag" weight="1" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+    <Variant name="Heavy" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Wash" weight="1" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"/>
+  </Lane>
+  <Lane piece="OpenHat" limb="RightHand" velMin="78" velMax="104" weights="0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0" velJitter="0.3">
+    <Variant name="Wash" weight="1" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0"/>
+  </Lane>
+  <FillRules lengthBars="1" density="0.5">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+    <Piece name="Crash1"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Ride"/>
+    <Piece name="LowMidTom"/>
+    <Piece name="Crash2"/>
+  </Reach>
+  <SuggestedPersona id="hjqh8c7p"/>
+  <SuggestedPersona id="p1smz8eb"/>
+  <Pattern name="Drag" weight="3"/>
+  <Pattern name="Heavy" weight="2"/>
+  <Pattern name="Wash" weight="2"/>
+  <Option name="On the ride" from="ClosedHat" to="Ride"/>
+</StyleDef>

@@ -1,0 +1,32 @@
+<PersonaDef schemaVersion="1" id="y3qhs6vb" displayName="Rio" category="Generic" description="Latin / Afro-Cuban. Clave patterns, rim and cross-stick work, strong limb independence. Keeps a steady busy groove." menuDesc="Latin / Afro-Cuban" recommendedKit="vj5e4wp4" energy="0.4">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Flam"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults ghosts="0.4" snareCrash="0.1" tomFocus="0.4" shuffle="0.1"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="7.0" powerVary="0.10">
+    <Pocket piece="Snare" ms="2.0"/>
+    <Pocket piece="Kick" ms="1.0"/>
+  </Element>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.50"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.7"/>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.35" syncopation="0.6"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="Flam"/>
+  </Element>
+  <Moods>
+    <Mood id="n6cgj3h8" name="Cross-stick">
+      <Element kind="AutoCrossStick" threshold="0.85"/>
+    </Mood>
+    <Mood id="5kchmzk6" name="Ride bell">
+      <Element kind="LeadHand" threshold="0" routeTo="Ride" foot="Quarter"/>
+      <Element kind="Accent" rideBell="0.7"/>
+    </Mood>
+    <Mood id="jq5pbhmm" section="Intro" densityScale="0.95"/>
+    <Mood id="phdzn0fr" section="PreChorus" densityScale="1.1"/>
+    <Mood id="n9v6zq51" section="Chorus" powerBias="0.12" densityScale="1.1"/>
+    <Mood id="xqzh5t53" section="Bridge" densityScale="1.1"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.1" openHats="0.1" extraKicks="0.1" trailingToms="0.1" minPower="0.4"/>
+</PersonaDef>

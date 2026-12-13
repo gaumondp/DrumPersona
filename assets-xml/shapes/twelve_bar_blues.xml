@@ -1,0 +1,8 @@
+<SongShape schemaVersion="1" id="qcr9be8a" name="Twelve-bar blues" style="74yy7qpm" drummer="cfmws8bp">
+  <!-- Twelve-bar choruses: sung twice, two solo choruses (a little louder), sung twice again. Blues Shuffle with Sue. -->
+  <Part kind="Intro" bars="4" reps="1"/>
+  <Part kind="Verse" bars="12" reps="2"/>
+  <Part kind="Chorus" bars="12" reps="2"/>
+  <Part kind="Verse" bars="12" reps="2"/>
+  <Part kind="Outro" bars="4" reps="1"/>
+</SongShape>

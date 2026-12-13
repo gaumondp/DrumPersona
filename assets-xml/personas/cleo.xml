@@ -1,0 +1,36 @@
+<PersonaDef schemaVersion="1" id="dkz2kmvw" displayName="Cleo" category="Generic" description="Syncopated funk. Deep pocket, constant ghost notes, 16th-note hi-hat and a tight snare. Lives in the groove at medium power." menuDesc="Syncopated funk" recommendedKit="vj5e4wp4" energy="0.5">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Flam"/>
+  <OutroDefaults ending="Stop"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults ghosts="0.5" doubleStrokes="0.3" uniformity="0.3" fillType="Groove" shuffle="0.1"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="9.0" powerVary="0.14">
+    <Pocket piece="Snare" ms="6.0"/>
+    <Pocket piece="Kick" ms="3.0"/>
+    <Pocket piece="ClosedHat" ms="1.0"/>
+  </Element>
+  <Element kind="GhostLayer" enabled="true" frozen="false" density="0.6" syncopation="0.5"/>
+  <Element kind="AutoCrossStick" enabled="true" frozen="false" threshold="0.40"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.75"/>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleParadiddle"/>
+    <Preferred name="Drag"/>
+  </Element>
+  <Moods>
+    <Mood id="hr2m83z2" name="Ghost notes">
+      <Element kind="GhostLayer" density="1"/>
+      <Fill ghosts="0.75"/>
+    </Mood>
+    <Mood id="r6cn3tjd" name="Busy kick">
+      <Element kind="Accent" extraKicks="0.7" gallop="0.3"/>
+      <Fill kickSingles="0.6"/>
+    </Mood>
+    <Mood id="71zj1k9v" name="Open hats">
+      <Element kind="Accent" openHats="0.7"/>
+    </Mood>
+    <Mood id="qhhvz3zk" section="Intro" densityScale="0.9"/>
+    <Mood id="asd5kqjk" section="PreChorus" densityScale="1.1"/>
+    <Mood id="4j40d3tk" section="Chorus" powerBias="0.12" densityScale="1.05"/>
+    <Mood id="a9cheb4b" section="Bridge" densityScale="1.1"/>
+  </Moods>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.05" openHats="0.35" extraKicks="0.25" trailingToms="0.05" minPower="0.35" rideBell="0.15" hatChatter="0.5"/>
+</PersonaDef>

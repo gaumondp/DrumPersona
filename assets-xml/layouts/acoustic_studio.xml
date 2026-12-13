@@ -1,0 +1,21 @@
+<OutputLayoutDef schemaVersion="1" id="y0jjasd1" displayName="Acoustic kit, studio" layer="Drums" description="Kick, snare, toms, hi-hat and cymbals on their own outputs, a shared room glueing them on output 6.">
+  <ForKit catalogId="nemfgz5n"/>
+  <ForKit catalogId="agyx51vw"/>
+  <ForKit catalogId="3nqmfnn7"/>
+  <ForKit catalogId="4qkz8w2d"/>
+  <ForKit catalogId="5yz7h1cb"/>
+  <ForKit catalogId="rfkrz2g9"/>
+  <Output number="1" name="Kick" compressor="0.5"/>
+  <Output number="2" name="Snare" compressor="0.4" reverbType="Plate" reverbSize="0.35" reverbLevel="0.2"/>
+  <Output number="3" name="Toms" compressor="0.3" reverbType="Room" reverbSize="0.5" reverbLevel="0.15"/>
+  <Output number="4" name="Hi-hat" compressor="0.1"/>
+  <Output number="5" name="Cymbals" volumeDb="-1"/>
+  <Output number="6" name="Room"/>
+  <SharedReverb type="Room" size="0.6" output="6"/>
+  <Route family="Kick" output="1" shared="0.1"/>
+  <Route family="Snare" output="2" shared="0.25"/>
+  <Route family="Toms" output="3" shared="0.3"/>
+  <Route family="HiHat" output="4" shared="0.15"/>
+  <Route family="Cymbals" output="5" shared="0.35"/>
+  <Route family="Other" output="5" shared="0.2"/>
+</OutputLayoutDef>

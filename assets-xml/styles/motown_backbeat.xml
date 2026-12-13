@@ -1,0 +1,31 @@
+<StyleDef schemaVersion="1" id="1tq41p9m" displayName="Motown Backbeat" family="Soul, Funk &amp; Gospel" tsNum="4" tsDen="4" subdivision="16" swing="0">
+  <SupportedTimeSig num="4" den="4"/>
+  <Lane piece="Kick" limb="RightFoot" velMin="84" velMax="102" weights="1,0,0,0,0,0,0.6,0,1,0,0,0,0,0,0.6,0" velJitter="0.1" velProfile="1.0,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85,0.95,0.85,0.85,0.85">
+    <Variant name="Four on the snare" weight="1" weights="1,0,0,0,0,0,0.6,0,1,0,0,0,0,0,0.6,0"/>
+    <Variant name="Backbeat" weight="1" weights="1,0,0,0,0,0,0,0,1,0,0,0.4,0,0,0,0"/>
+    <Variant name="Push" weight="1" weights="1,0,0,0,0,0,1,0,1,0,1,0,0,0,1,0"/>
+  </Lane>
+  <Lane piece="Snare" limb="LeftHand" velMin="88" velMax="114" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0" velJitter="0.15" velProfile="0.7,0.85,0.85,0.85,1.0,0.85,0.85,0.85,0.7,0.85,0.85,0.85,1.0,0.85,0.85,0.85">
+    <Variant name="Four on the snare" weight="1" weights="1,0,0,0,1,0,0,0,1,0,0,0,1,0,0,0"/>
+    <Variant name="Backbeat" weight="1" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0"/>
+    <Variant name="Push" weight="1" weights="0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0"/>
+  </Lane>
+  <Lane piece="Tambourine" limb="RightHand" velMin="60" velMax="80" weights="1,0,1,0,1,0,1,0,1,0,1,0,1,0,1,0" velJitter="0.25" velProfile="0.8,0.6,0.7,0.6,1.0,0.6,0.7,0.6,0.8,0.6,0.7,0.6,1.0,0.6,0.7,0.6"/>
+  <FillRules lengthBars="1" density="0.35">
+    <Piece name="Snare"/>
+    <Piece name="HighMidTom"/>
+    <Piece name="FloorTom"/>
+  </FillRules>
+  <Reach>
+    <Piece name="Tambourine"/>
+    <Piece name="ClosedHat"/>
+    <Piece name="Ride"/>
+  </Reach>
+  <SuggestedPersona id="7wgvytbq"/>
+  <SuggestedPersona id="7fevtvcq"/>
+  <Pattern name="Four on the snare" weight="2"/>
+  <Pattern name="Backbeat" weight="2"/>
+  <Pattern name="Push" weight="1"/>
+  <Option name="Hi-hat instead of tambourine" from="Tambourine" to="ClosedHat"/>
+  <Option name="On the ride" from="Tambourine" to="Ride"/>
+</StyleDef>

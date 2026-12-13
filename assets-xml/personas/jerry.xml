@@ -1,0 +1,71 @@
+<PersonaDef schemaVersion="1" id="z70049gc" displayName="Jerry" category="Inspired" description="Art-rock with a taste for toms. Toms season the groove: a melodic tom figure in each bar, tom runs at the ends, tom-led fills; at the very top of the power the hi-hat line, then the snare, move onto toms. Steady, deliberate, textural. Its moods go all the way: the groove on the floor tom, or rolling, cascading toms." menuDesc="Art-rock, toms as seasoning" recommendedKit="vj5e4wp4" energy="0.5">
+  <IntroDefaults countIn="Sticks" body="Groove" pickup="Toms"/>
+  <OutroDefaults ending="Crash"/>
+  <PreferredTimeSig num="4" den="4"/>
+  <FillDefaults tomFocus="0.9" snareCrash="0.0" endCrash="0.3"/>
+  <PreferredTimeSig num="3" den="4"/>
+  <Element kind="Feel" enabled="true" frozen="false" timingStdMs="7.0" powerVary="0.10">
+    <Pocket piece="Snare" ms="3.0"/>
+    <Pocket piece="Kick" ms="2.0"/>
+  </Element>
+  <Element kind="Redirection" enabled="true" frozen="false" from="ClosedHat" to="HighMidTom" whenPowerAbove="0.85"/>
+  <Element kind="TomRedirect" enabled="true" frozen="false" from="Snare" toTom="LowTom" threshold="0.9"/>
+  <Element kind="Reduction" enabled="true" frozen="false" curve="0.65"/>
+  <Element kind="TomPattern" enabled="true" frozen="false" priority="6">
+    <Step tick="4" piece="HighMidTom"/>
+    <Step tick="12" piece="FloorTom"/>
+    <Step tick="8" piece="Tambourine"/>
+    <Step tick="14" piece="WoodBlock"/>
+  </Element>
+  <Element kind="Rudiment" enabled="true" frozen="false" limb0="RightHand" limb1="LeftHand">
+    <Preferred name="SingleStrokeRoll"/>
+    <Preferred name="Flam"/>
+  </Element>
+  <Moods>
+    <Mood id="zkfeadrm" name="Hi-hat time">
+      <Element kind="Redirection" from="ClosedHat" enabled="false"/>
+    </Mood>
+    <Mood id="4h7dnm2r" name="Floor tom groove">
+      <Element kind="Redirection" from="ClosedHat" to="FloorTom" whenPowerAbove="0"/>
+      <Element kind="TomRedirect" from="Snare" threshold="0.7"/>
+    </Mood>
+    <Mood id="ss4tyxhv" name="Tom rolls">
+      <Element kind="TomPattern" roll="0.35" amount="0.55">
+        <Step tick="2" piece="HighMidTom"/>
+        <Step tick="6" piece="LowMidTom"/>
+        <Step tick="10" piece="LowTom"/>
+        <Step tick="14" piece="FloorTom"/>
+        <AltPattern name="Cascade">
+          <Step tick="0" piece="HighTom"/>
+          <Step tick="4" piece="HighMidTom"/>
+          <Step tick="8" piece="LowMidTom"/>
+          <Step tick="12" piece="FloorTom"/>
+        </AltPattern>
+        <AltPattern name="Rise">
+          <Step tick="2" piece="FloorTom"/>
+          <Step tick="6" piece="LowTom"/>
+          <Step tick="10" piece="LowMidTom"/>
+          <Step tick="14" piece="HighTom"/>
+        </AltPattern>
+        <AltPattern name="Tribal">
+          <Step tick="0" piece="FloorTom"/>
+          <Step tick="3" piece="FloorTom"/>
+          <Step tick="6" piece="LowMidTom"/>
+          <Step tick="8" piece="FloorTom"/>
+          <Step tick="11" piece="LowMidTom"/>
+          <Step tick="14" piece="HighMidTom"/>
+        </AltPattern>
+      </Element>
+      <Element kind="Accent" trailingToms="0.8"/>
+      <Fill tomRange="1" tomDirection="Down" fillType="BuildTom" densityScale="1.1"/>
+    </Mood>
+    <Mood id="n0cymb4r" name="No cymbals" cymbals="none"/>
+    <Mood id="1agj577g" section="Intro" powerBias="-0.05" densityScale="0.95"/>
+    <Mood id="8jq4z9dt" section="PreChorus" powerBias="0.1" densityScale="1.1"/>
+    <Mood id="jgpjefff" section="Chorus" powerBias="0.2" densityScale="1.1"/>
+    <Mood id="8rt5a1vz" section="Bridge" densityScale="1.1"/>
+    <Mood id="4a843z1x" section="DrumSolo" densityScale="1.2"/>
+  </Moods>
+  <Element kind="Flam" enabled="true" frozen="false" amount="0.3" minVel="95"/>
+  <Element kind="Accent" enabled="true" frozen="false" cymbals="0.1" openHats="0.05" extraKicks="0.1" trailingToms="0.4" minPower="0.4"/>
+</PersonaDef>
