@@ -2410,7 +2410,10 @@ TEST_CASE ("a hit lights the light left of the pad's name, in the theme's hit co
 
         const auto idle = lightAt();
         proc.drums().hitMask_.set (dp::Piece::Kick); // what the audio thread does on a hit
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (60);        // the editor's timer picks it up
+        // The editor's 15 Hz timer picks it up within a tick: poll for it, a
+        // fixed wait races that tick.
+        for (int waited = 0; waited < 1000 && distance (lightAt(), green) > 30; waited += 10)
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (10);
         const auto lit = lightAt();
         CHECK (distance (lit, green) <= 30);                 // lit: the theme's colour
         CHECK (distance (idle, green) > distance (lit, green) + 60); // at rest: clearly dimmer
