@@ -12,6 +12,7 @@
 #include "dp_time/time.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 #include <tuple>
 #include <map>
@@ -83,7 +84,9 @@ std::pair<std::uint64_t, ComposeWorker::Request> ComposeWorker::readRequest() co
         if (reqSeq_.load (std::memory_order_relaxed) == before)
         {
             Request r;
-            std::memcpy (&r, words.data(), sizeof (Request));
+            // Request is trivially copyable (static_assert in the header); the void* is GCC's
+            // documented way to say so to -Wclass-memaccess, which sees its default values.
+            std::memcpy (static_cast<void*> (&r), words.data(), sizeof (Request));
             return { before, r };
         }
     }

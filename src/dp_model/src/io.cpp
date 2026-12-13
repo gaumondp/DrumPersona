@@ -614,7 +614,9 @@ LoadResult<BridgeDef> loadBridge (const Tree& t)
             auto fv = parseUint (*f, 127);
             auto tv = parseUint (*to, 127);
             if (! fv || ! tv) return LoadError{ LoadError::Kind::BadValue, "Note from/to out of range" };
-            b.noteMap[static_cast<std::uint8_t> (*fv)] = static_cast<std::uint8_t> (*tv);
+            // insert_or_assign, not operator[]: GCC 15 sees a false stringop-overflow in the
+            // default-constructed node operator[] makes for this map of bytes.
+            b.noteMap.insert_or_assign (static_cast<std::uint8_t> (*fv), static_cast<std::uint8_t> (*tv));
         }
         else if (c.type == "ChokeGroup")
         {
