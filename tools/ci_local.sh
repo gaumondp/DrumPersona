@@ -36,6 +36,7 @@ lints() {
     python3 tools/manual_lint.py .
     python3 tools/brand_lint.py --self-test > /dev/null
     python3 tools/brand_lint.py .
+    python3 tools/red_flags.py --self-test > /dev/null
 }
 
 clang_format() {

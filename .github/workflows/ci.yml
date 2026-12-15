@@ -130,6 +130,30 @@ jobs:
             echo "::error::no job may get a write permission"; bad=1; fi
           exit "$bad"
 
+  # Pull requests only: list what deserves a line-by-line read (network, processes, file
+  # deletion, build fetches, encoded blobs, binaries, CI and build paths). An annotation on
+  # each flag; the job fails only for a PR from a fork, so an outside change that touches
+  # these shows red until a maintainer has read it. Keep it out of the required checks.
+  red-flags:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Self-test
+        run: python3 tools/red_flags.py --self-test
+      - name: Flag what to read first
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          FROM_FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+        run: |
+          if python3 tools/red_flags.py "$BASE" HEAD; then exit 0; fi
+          if [ "$FROM_FORK" = true ]; then
+            echo "::error::a pull request from a fork touches risky code: read every flagged line"; exit 1; fi
+
   # Repository lints: translation, licence, manual, brand.
   lints:
     runs-on: ubuntu-latest

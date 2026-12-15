@@ -119,6 +119,20 @@ python3 tools/licence_lint.py .
 python3 tools/licence_lint.py --self-test
 ```
 
+## red_flags.py
+
+Red flags (CI job `red-flags`, pull requests only): lists what in a change
+deserves a line-by-line read: added network, process or file-deletion code,
+build fetches, encoded blobs, binaries, files over 1 MB, and changes under
+`.github/`, CMake and `tools/`. It annotates each flag; the job fails only for
+a pull request from a fork. A flag says where to read first, not that the
+change is wrong.
+
+```
+python3 tools/red_flags.py origin/main HEAD
+python3 tools/red_flags.py --self-test
+```
+
 ## manual_lint.py
 
 Manual lint (CI job `lints`): `docs/MANUAL.md`'s sections are numbered

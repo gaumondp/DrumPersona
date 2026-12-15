@@ -1,0 +1,15 @@
+# Dependabot opens a pull request when a pinned action has a new release. It keeps the
+# full commit SHA and updates the version comment beside it. Before merging, check that
+# the new SHA is the official tag's: `git ls-remote https://github.com/<owner>/<action> <tag>`.
+# JUCE, Catch2 and clap-validator are pinned in CMake and the workflows by hand:
+# Dependabot does not read FetchContent.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 2
