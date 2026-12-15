@@ -2044,8 +2044,10 @@ TEST_CASE ("the header is the logo, the title and Prefs; the build stamp lives i
             if (b->getButtonText().startsWith ("build-")) stamp = b;
         REQUIRE (stamp != nullptr);
         juce::SystemClipboard::copyTextToClipboard ({});
-        stamp->triggerClick();
-        juce::MessageManager::getInstance()->runDispatchLoopUntil (20);
+        stamp->triggerClick(); // posts a message (juce_Button.cpp): poll, a loaded runner is slow
+        for (int waited = 0; waited < 3000 && ! juce::SystemClipboard::getTextFromClipboard().startsWith ("build-");
+             waited += 10)
+            juce::MessageManager::getInstance()->runDispatchLoopUntil (10);
         CHECK (juce::SystemClipboard::getTextFromClipboard().startsWith ("build-"));
     });
 }

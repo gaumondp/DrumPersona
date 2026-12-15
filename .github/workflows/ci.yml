@@ -1,13 +1,20 @@
 name: ci
 
+# A push to main, and every pull request. A branch with a pull request runs once,
+# as the pull request; a push to it alone runs nothing.
 on:
   push:
+    branches: [main]
   pull_request:
 
 # Least privilege: the CI token can read the code, nothing else. No job needs
 # to write (no release, no comment, no push). Never add `pull_request_target`:
 # it runs a fork's PR with this repo's secrets (the `workflow-guard` job fails
 # if it appears).
+#
+# Every action is pinned to a full commit SHA (a tag can move), with only its
+# version as the comment (`# v4.4.0`): Dependabot updates the SHA and rewrites
+# that comment; it leaves a longer comment stale.
 permissions:
   contents: read
 
@@ -21,7 +28,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       # Our code's warnings (dp_warnings) are errors on GCC and Clang. MSVC shows its /W4 warnings
@@ -44,7 +51,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install the build dependencies (Linux, as release.yml)
@@ -66,7 +73,7 @@ jobs:
   asan-ubsan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       # As for TSan below: the runner's high-entropy ASLR breaks the sanitizers' memory layout.
@@ -88,7 +95,7 @@ jobs:
   tsan:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Configure (TSan)
@@ -115,7 +122,7 @@ jobs:
   workflow-guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Workflows stay locked down
@@ -138,7 +145,7 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
           fetch-depth: 0
@@ -158,7 +165,7 @@ jobs:
   lints:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Translation lint (every UI string has French and Spanish)
@@ -182,7 +189,7 @@ jobs:
   plugin-validate:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Configure (plugin)
@@ -224,34 +231,47 @@ jobs:
 
   # Code layout: every C++ file must already match .clang-format.
   # Fix locally with: clang-format -i $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
+  # Linux, not macOS: macOS runners are the scarce ones. The LLVM is Homebrew's,
+  # as on the developer's Mac (the image's own clang-format is older and lays
+  # code out differently); Homebrew is on the image, off the PATH.
   clang-format:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Install LLVM
-        run: brew install llvm
+      - name: Install LLVM (Homebrew)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llvm
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
       - name: clang-format --dry-run
         run: |
-          "$(brew --prefix llvm)/bin/clang-format" --dry-run --Werror \
-            $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
+          clang-format --version
+          clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
 
   # Static analysis of the pure core: high-signal bugprone/performance
-  # checks from .clang-tidy, warnings are errors. Same LLVM as local (Homebrew).
+  # checks from .clang-tidy, warnings are errors. Same LLVM as local (Homebrew),
+  # and its clang as the compiler, so compile_commands.json has flags it knows.
   clang-tidy:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0 (pinned: a tag can move)
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Install LLVM
-        run: brew install llvm
+      - name: Install LLVM (Homebrew)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llvm
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
       - name: Configure (compile_commands.json)
-        run: cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: >
+          cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
       - name: clang-tidy
         run: |
-          "$(brew --prefix llvm)/bin/clang-tidy" -p build --quiet \
+          clang-tidy --version
+          clang-tidy -p build --quiet \
             src/dp_time/src/*.cpp src/dp_model/src/*.cpp src/dp_compose/src/*.cpp \
             src/dp_engine/src/*.cpp src/dp_rt/src/*.cpp src/dp_synth/src/*.cpp src/dp_synth/tools/*.cpp \
             src/dp_tools/*.cpp src/dp_*/tests/*.cpp
