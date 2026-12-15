@@ -231,34 +231,47 @@ jobs:
 
   # Code layout: every C++ file must already match .clang-format.
   # Fix locally with: clang-format -i $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
+  # Linux, not macOS: macOS runners are the scarce ones. The LLVM is Homebrew's,
+  # as on the developer's Mac (the image's own clang-format is older and lays
+  # code out differently); Homebrew is on the image, off the PATH.
   clang-format:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Install LLVM
-        run: brew install llvm
+      - name: Install LLVM (Homebrew)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llvm
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
       - name: clang-format --dry-run
         run: |
-          "$(brew --prefix llvm)/bin/clang-format" --dry-run --Werror \
-            $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
+          clang-format --version
+          clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
 
   # Static analysis of the pure core: high-signal bugprone/performance
-  # checks from .clang-tidy, warnings are errors. Same LLVM as local (Homebrew).
+  # checks from .clang-tidy, warnings are errors. Same LLVM as local (Homebrew),
+  # and its clang as the compiler, so compile_commands.json has flags it knows.
   clang-tidy:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Install LLVM
-        run: brew install llvm
+      - name: Install LLVM (Homebrew)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install llvm
+          echo "$(brew --prefix llvm)/bin" >> "$GITHUB_PATH"
       - name: Configure (compile_commands.json)
-        run: cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+        run: >
+          cmake -S src -B build -DDP_BUILD_TESTS=ON -DDP_BUILD_PLUGIN=OFF -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
       - name: clang-tidy
         run: |
-          "$(brew --prefix llvm)/bin/clang-tidy" -p build --quiet \
+          clang-tidy --version
+          clang-tidy -p build --quiet \
             src/dp_time/src/*.cpp src/dp_model/src/*.cpp src/dp_compose/src/*.cpp \
             src/dp_engine/src/*.cpp src/dp_rt/src/*.cpp src/dp_synth/src/*.cpp src/dp_synth/tools/*.cpp \
             src/dp_tools/*.cpp src/dp_*/tests/*.cpp
