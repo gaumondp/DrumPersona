@@ -276,7 +276,9 @@ TEST_CASE ("a state given off the message thread is applied on it, and saved mea
     REQUIRE (pending != nullptr);
     CHECK (pending->getStringAttribute ("dp_structure") == juce::String (dp::serializeStructure (a.structure_)));
 
-    juce::MessageManager::getInstance()->runDispatchLoopUntil (50);
+    // Applied by an async message: poll, as a loaded CI runner may take longer than a desktop.
+    for (int waited = 0; waited < 3000 && b.structure_.at (0)->reps != 7; waited += 10)
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (10);
     CHECK (b.structure_.at (0)->reps == 7); // applied on the message thread
 }
 
