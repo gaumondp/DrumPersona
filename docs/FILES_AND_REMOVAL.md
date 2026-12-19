@@ -56,6 +56,17 @@ a path. Hold **Option** while you open the **Go** menu to reach your `Library`.
 ~/Library/Application Support/DrumPersona/
 ```
 
+### Removing it with the uninstaller
+
+The installer puts an uninstaller beside the plug-ins: open
+`/Library/Application Support/DrumPersona/` in the Finder (**Go > Go to Folder...**) and
+double-click **Uninstall DrumPersona.command**. It opens Terminal and asks for your password,
+removes the three plug-ins (from `/Library` and from your own `~/Library`), forgets the
+installer's receipt and removes itself. Your data folder is kept. If macOS refuses to open
+it because it is from an unidentified developer, use **Open Anyway** as for the installer
+(see below), or run it from Terminal:
+`sudo "/Library/Application Support/DrumPersona/Uninstall DrumPersona.command"`.
+
 ### Removing it by hand
 
 In the Finder, move the three `DrumPersona` items above to the Trash (from both the

@@ -7,6 +7,19 @@
   </picture>
 </div>
 
+<p align="center">
+  <a href="https://github.com/gaumondp/DrumPersona/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/gaumondp/DrumPersona/ci.yml?branch=main&label=CI%20%26%20tests"></a>
+  <a href="https://github.com/gaumondp/DrumPersona/security/code-scanning"><img alt="CodeQL" src="https://img.shields.io/badge/CodeQL-enabled-blue"></a>
+  <a href="https://github.com/gaumondp/DrumPersona/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/gaumondp/DrumPersona?display_name=tag"></a>
+  <a href="https://github.com/gaumondp/DrumPersona/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/gaumondp/DrumPersona/total"></a>
+  <a href="https://github.com/gaumondp/DrumPersona/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/gaumondp/DrumPersona?style=flat"></a>
+  <a href="https://github.com/gaumondp/DrumPersona/issues"><img alt="Issues" src="https://img.shields.io/github/issues/gaumondp/DrumPersona"></a>
+  <a href="https://github.com/gaumondp/DrumPersona/commits/main"><img alt="Last commit" src="https://img.shields.io/github/last-commit/gaumondp/DrumPersona"></a>
+  <a href="#license"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue"></a>
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey">
+  <img alt="Formats" src="https://img.shields.io/badge/formats-CLAP%20%7C%20VST3%20%7C%20AU-lightgrey">
+</p>
+
 A rule-based drum performance engine, shipped as a CLAP / VST3 (and AU)
 instrument plug-in. It generates expressive, non-looping drum performances from
 **styles** (what a genre plays) and **personas** (how a drummer plays it). It
@@ -24,6 +37,7 @@ sampled kit, this is not it (yet).
 ## Table of contents
 
 - [Features](#features)
+- [Download](#download)
 - [This is free, open software](#this-is-free-open-software)
 - [License](#license)
 - [No warranty](#no-warranty)
@@ -83,6 +97,26 @@ sampled kit, this is not it (yet).
 - **Stable, safe data**: your edits live separately from shipped content and are
   never overwritten by an update; every write is atomic (temp file, then
   rename).
+
+## Download
+
+Pick your system on the [latest release page](https://github.com/gaumondp/DrumPersona/releases/latest)
+([all releases](https://github.com/gaumondp/DrumPersona/releases)). Each file name carries the
+version.
+
+| System | File | Installs | Uninstall |
+|---|---|---|---|
+| **macOS** (Apple silicon and Intel) | [`DrumPersona-<version>-macOS-universal.pkg`](https://github.com/gaumondp/DrumPersona/releases/latest) | VST3, CLAP, AU | double-click **Uninstall DrumPersona.command** in `/Library/Application Support/DrumPersona/` |
+| **Windows** (64-bit) | [`DrumPersona-<version>-Windows-x64.exe`](https://github.com/gaumondp/DrumPersona/releases/latest) | VST3, CLAP | Settings > Apps > Installed apps > DrumPersona |
+| **Linux** (x86_64) | [`DrumPersona-<version>-Linux-x86_64.tar.gz`](https://github.com/gaumondp/DrumPersona/releases/latest) | VST3, CLAP | `./uninstall.sh` from the unpacked folder (`install.sh` sets it up) |
+
+- The release also holds `SHA256SUMS.txt`: check your download against it.
+- The installers are **not signed** (no Apple or Windows certificate): macOS asks for **Open Anyway**
+  in System Settings > Privacy & Security, Windows SmartScreen for **More info > Run anyway**.
+  DrumPersona is tested in REAPER; Logic Pro and GarageBand may hide an unsigned Audio Unit.
+  Steps, folders and removal by hand: [`docs/FILES_AND_REMOVAL.md`](docs/FILES_AND_REMOVAL.md).
+- Your own drummers, styles and kits are kept by default when you uninstall.
+- To build it yourself: [`docs/BUILD.md`](docs/BUILD.md).
 
 ## This is free, open software
 

@@ -3,7 +3,9 @@
 # SPDX-FileCopyrightText: 2026 Patrick Gaumond
 #
 # Build the macOS installer: one .pkg that puts the three plug-ins in the
-# "all users" folders (/Library/Audio/Plug-Ins/...), see docs/FILES_AND_REMOVAL.md.
+# "all users" folders (/Library/Audio/Plug-Ins/...) and their uninstaller
+# (macos-uninstall.command) in /Library/Application Support/DrumPersona/,
+# see docs/FILES_AND_REMOVAL.md.
 #
 # Usage: tools/package/macos.sh <artefacts-dir> <version> <out-dir>
 #   <artefacts-dir>  .../plugin/DrumPersona_artefacts/Release (holds VST3/ CLAP/ AU/)
@@ -36,6 +38,11 @@ mkdir -p "$base/VST3" "$base/CLAP" "$base/Components" "$OUT"
 ditto "$VST3" "$base/VST3/DrumPersona.vst3"
 ditto "$CLAP" "$base/CLAP/DrumPersona.clap"
 ditto "$AU" "$base/Components/DrumPersona.component"
+
+# A .pkg cannot uninstall itself: ship the uninstaller with it (docs/FILES_AND_REMOVAL.md).
+uninstall_dir="$stage/Library/Application Support/DrumPersona"
+mkdir -p "$uninstall_dir"
+install -m 755 "$(dirname "$0")/macos-uninstall.command" "$uninstall_dir/Uninstall DrumPersona.command"
 
 for b in "$base/VST3/DrumPersona.vst3" "$base/CLAP/DrumPersona.clap" "$base/Components/DrumPersona.component"; do
     exe="$b/Contents/MacOS/DrumPersona"

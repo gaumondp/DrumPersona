@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(DrumPersona VERSION 0.0.1 LANGUAGES C CXX)
+project(DrumPersona VERSION 0.1.0 LANGUAGES C CXX)
 
 # A single-config build (Ninja/Make) with no type compiles with no -O at all.
 # Default to Release so what is heard in a DAW is what CI builds.
