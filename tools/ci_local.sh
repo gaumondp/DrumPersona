@@ -37,6 +37,7 @@ lints() {
     python3 tools/brand_lint.py --self-test > /dev/null
     python3 tools/brand_lint.py .
     python3 tools/red_flags.py --self-test > /dev/null
+    bash tools/package/test_macos_uninstall.sh > /dev/null
 }
 
 clang_format() {
