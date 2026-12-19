@@ -87,6 +87,11 @@ account). The first time, macOS says it cannot check it. Try to open it, then go
 Apple's own procedure for software it has not notarized). Check the downloaded file against
 `SHA256SUMS.txt` from the same release before you do.
 
+Because of that, the plug-ins carry only an ad-hoc signature. DrumPersona is tested in
+REAPER. Logic Pro and GarageBand (Audio Units only) may refuse or hide a plug-in that has no
+Apple Developer ID signature, and DrumPersona has not been checked in them; for those hosts
+build from source (`docs/BUILD.md`) and sign with your own identity.
+
 ## Windows
 
 ### The plug-in files
