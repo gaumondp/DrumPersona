@@ -84,6 +84,32 @@ TEST_CASE ("a negative offset draws behind the block, in the previous bar when i
     CHECK (dp::positionAt (first, 10.0, -0.4).phase == Approx (0.0));
 }
 
+TEST_CASE ("in a view of bars, the playhead is in one of them with its phase, or outside", "[rt][playclock][view]")
+{
+    using dp::PlayPos;
+    // Three bars from bar 4: bars 4, 5 and 6.
+    const auto in = dp::playheadInView (PlayPos{ 5, 0.25 }, 4, 3);
+    REQUIRE (in.has_value());
+    CHECK (in->view == 1);
+    CHECK (in->phase == Approx (0.25));
+    CHECK (dp::playheadInView (PlayPos{ 4, 0.0 }, 4, 3)->view == 0);
+    CHECK (dp::playheadInView (PlayPos{ 6, 0.99 }, 4, 3)->view == 2);
+    CHECK_FALSE (dp::playheadInView (PlayPos{ 3, 0.9 }, 4, 3).has_value()); // before the view
+    CHECK_FALSE (dp::playheadInView (PlayPos{ 7, 0.0 }, 4, 3).has_value()); // after it
+    CHECK_FALSE (dp::playheadInView (PlayPos{ 4, 0.5 }, 4, 0).has_value()); // nothing shown
+}
+
+TEST_CASE ("a view pages to the playing bar only when the playhead leaves it", "[rt][playclock][view]")
+{
+    CHECK (dp::pageFirstBar (4, 4, 3) == 4); // inside: it stays
+    CHECK (dp::pageFirstBar (5, 4, 3) == 4);
+    CHECK (dp::pageFirstBar (6, 4, 3) == 4); // the last bar of the view is still inside
+    CHECK (dp::pageFirstBar (7, 4, 3) == 7); // it ran past the view: the view starts at the playing bar
+    CHECK (dp::pageFirstBar (2, 4, 3) == 2); // the song looped back
+    CHECK (dp::pageFirstBar (9, 4, 1) == 9); // one bar at a time: it follows every bar
+    CHECK (dp::pageFirstBar (9, 4, 0) == 9); // nothing shown: start at the playing bar
+}
+
 TEST_CASE ("with no tempo the playhead stays where it was published", "[rt][playclock]")
 {
     const PlayPoint p{ 1, 0.4, 0.0, 10.0, 0.010 };

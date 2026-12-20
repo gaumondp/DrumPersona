@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <optional>
 #include <type_traits>
 
 namespace dp
@@ -76,6 +77,38 @@ inline PlayPos positionAt (const PlayPoint& p, double nowSeconds, double leadSec
     const double whole = std::floor (at);
     return PlayPos{ (std::uint64_t) ((std::int64_t) p.bar + (std::int64_t) whole), at - whole };
 }
+
+/** The playhead in a view of consecutive bars: which of them, and where in it. */
+struct ViewPlayhead
+{
+    std::size_t view{ 0 };
+    double phase{ 0.0 }; ///< 0..1
+};
+
+/**
+ * @param at where the playhead is.
+ * @param firstBar the first bar of the view.
+ * @param count how many consecutive bars the view shows.
+ * @return the playhead in the view, or nothing when it is before the view, past it, or the view is empty.
+ */
+inline std::optional<ViewPlayhead> playheadInView (const PlayPos& at, std::uint64_t firstBar,
+                                                   std::size_t count) noexcept
+{
+    if (at.bar < firstBar || at.bar - firstBar >= (std::uint64_t) count) return std::nullopt;
+    return ViewPlayhead{ (std::size_t) (at.bar - firstBar), at.phase };
+}
+
+/**
+ * The first bar of a view that follows the playhead, as a DAW pages: the view stays while the
+ * playing bar is in it, and starts at the playing bar when the playhead leaves it (past the last
+ * bar, or back before the first when the song loops).
+ * @param playingBar the bar that plays.
+ * @param firstBar the first bar shown now.
+ * @param count how many consecutive bars the view shows.
+ * @return the first bar to show.
+ */
+inline std::uint64_t pageFirstBar (std::uint64_t playingBar, std::uint64_t firstBar, std::size_t count) noexcept
+{ return playingBar >= firstBar && playingBar - firstBar < (std::uint64_t) count ? firstBar : playingBar; }
 
 /**
  * One writer (the audio thread), one reader (the screen): a seqlock on atomics (H. Boehm, "Can

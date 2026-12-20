@@ -330,13 +330,14 @@ void DrumPersonaEditor::buildHeaderControls()
 
 void DrumPersonaEditor::buildPartAndBarControls()
 {
+    addPartBtn_.setComponentID ("parts.add");
     addPartBtn_.setButtonText (TRANS ("+ Add part"));
     addPartBtn_.onClick = [this] {
         processor_.addPart (dp::SectionKind::Verse);
         rebuildPartRows();
     };
     canvas_.addAndMakeVisible (addPartBtn_);
-    // A whole song at once, from a shape: beside Add part, since both make parts.
+    // A whole song at once, from a shape: on the line of the Bar Lab, below the two buttons about parts.
     wizardBtn_.setComponentID ("parts.wizard");
     wizardBtn_.setButtonText (TRANS ("Song wizard") + juce::String::fromUTF8 ("\xE2\x80\xA6"));
     wizardBtn_.setTooltip (TRANS ("Build the whole song from a shape: its parts, its style and its drummer"));
@@ -1576,7 +1577,7 @@ void DrumPersonaEditor::layoutContent (int width)
     // A minimum height so the right column stays usable even with few parts.
     const int prH = 32; // a single compact structural line per part
     const int headerH = kSectionTitleH + kColumnHeaderH; // the "Parts" title bar + the column headers
-    const int rowsNeeded = (int) partRows_.size() * prH + 2 * 28 /*+ Add part, the Undo note*/;
+    const int rowsNeeded = (int) partRows_.size() * prH + 2 * 28 /*+ Add part, the Bar Lab line*/ + kPartsButtonGap;
     const int minRightH = 360; // big name + tab bar + a Fill accordion section open
     layoutDotRows_ = dp::ui::dotRowsNeeded (partMarks());
     const int structH = partsFold_.isOpen() ? headerH + juce::jmax (rowsNeeded, minRightH)
@@ -1616,20 +1617,18 @@ void DrumPersonaEditor::layoutContent (int width)
                 getLookAndFeel().getTextButtonFont (newLinkBtn_, addRow.getHeight()), newLinkBtn_.getButtonText())
             + 24;
         newLinkBtn_.setBounds (addRow.removeFromRight (juce::jmin (optionsW, addRow.getWidth() / 3)).reduced (2));
-        const int wizardW =
-            juce::GlyphArrangement::getStringWidthInt (
-                getLookAndFeel().getTextButtonFont (wizardBtn_, addRow.getHeight()), wizardBtn_.getButtonText())
-            + 24;
-        wizardBtn_.setBounds (addRow.removeFromRight (juce::jmin (wizardW, addRow.getWidth() / 2)).reduced (2));
         addPartBtn_.setBounds (addRow.reduced (2));
+        // A gap, then the line of the two windows that build the song: Bar Lab, Song wizard, and the Undo
+        // controls on the right.
+        leftHalf.removeFromTop (kPartsButtonGap);
         auto undoRow = leftHalf.removeFromTop (26);
-        const int labW =
-            juce::GlyphArrangement::getStringWidthInt (
-                getLookAndFeel().getTextButtonFont (barLabBtn_, undoRow.getHeight()), barLabBtn_.getButtonText())
-            + 24;
-        barLabBtn_.setBounds (undoRow.removeFromLeft (labW).reduced (2));
         undoListBtn_.setBounds (undoRow.removeFromRight (28).reduced (2));
         undoPartsBtn_.setBounds (undoRow.removeFromRight (70).reduced (2));
+        // Each as wide as its icon and words (plus the 2 px margin each side that reduced() takes).
+        barLabBtn_.setBounds (
+            undoRow.removeFromLeft (juce::jmin (barLabBtn_.preferredWidth() + 4, undoRow.getWidth() / 2)).reduced (2));
+        wizardBtn_.setBounds (
+            undoRow.removeFromLeft (juce::jmin (wizardBtn_.preferredWidth() + 4, undoRow.getWidth())).reduced (2));
         undoNote_.setBounds (undoRow.reduced (2, 0));
     }
 
