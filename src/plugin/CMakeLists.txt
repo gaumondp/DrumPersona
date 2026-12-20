@@ -158,7 +158,7 @@ if (DP_BUILD_TESTS)
     add_executable(DrumPersonaUiTests tests/main.cpp tests/editor_test.cpp tests/transport_test.cpp tests/rhythm_test.cpp
                                       tests/kit_state_test.cpp tests/sound_test.cpp tests/download_test.cpp
                                       tests/kit_library_test.cpp tests/layers_test.cpp tests/barlab_test.cpp
-                                      tests/style_grid_state_test.cpp)
+                                      tests/style_grid_state_test.cpp tests/grid_loop_test.cpp)
     target_compile_definitions(DrumPersonaUiTests PRIVATE
         $<TARGET_PROPERTY:DrumPersona,COMPILE_DEFINITIONS>
         JUCE_MODAL_LOOPS_PERMITTED=1)
