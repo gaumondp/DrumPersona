@@ -982,6 +982,9 @@ juce::ValueTree DrumPersonaProcessor::currentState()
     // Persist the edited arrangement via the pure, unit-tested
     // serializer in dp_model (keeps the DAW-state format out of the plugin).
     state.setProperty ("dp_structure", juce::String (dp::serializeStructure (structure_)), nullptr);
+    // The styles built from a grid that the song and its parts use and the library does not hold.
+    if (const auto working = workingStylesInUse(); working.isNotEmpty())
+        state.setProperty ("dp_workstyles", working, nullptr);
     state.setProperty ("dp_newPartLink", (int) newPartLink_, nullptr);
     // The user's notes (the Bar Lab), each layer's: by part uid, bar and repeat, pieces by name.
     state.setProperty ("dp_notes", juce::String (dp::serializeBarEdits (drums().barEdits_)), nullptr);
@@ -1026,6 +1029,8 @@ void DrumPersonaProcessor::applyState (const juce::ValueTree& tree)
              || juce::MessageManager::getInstance()->isThisTheMessageThread());
     loadNotices_.clear();
     apvts.replaceState (tree);
+    // The styles the project built from a grid come first: the song's style and its parts name them.
+    restoreWorkingStyles (tree.getProperty ("dp_workstyles", "").toString());
     // Restore the chosen style/drummer if present (empty = keep the default).
     const juce::String style = tree.getProperty ("dp_style", loadedStyle).toString();
     const juce::String persona = tree.getProperty ("dp_persona", drums().loadedPersona).toString();

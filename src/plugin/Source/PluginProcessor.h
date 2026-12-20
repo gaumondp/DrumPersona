@@ -5,6 +5,7 @@
 #include <array>
 
 #include "dp_compose/compose.hpp"
+#include "dp_compose/style_grid.hpp"
 #include "dp_engine/bridge.hpp"
 #include "dp_engine/rhythm_view.hpp"
 #include "dp_rt/play_clock.hpp"
@@ -905,6 +906,39 @@ public:
      */
     juce::String exportBarMidi (std::uint64_t bar, const juce::File& dest, double bpm);
     juce::String importMidiToPart (std::size_t partIndex, const juce::File& midiFile);
+
+    // --- Styles built from a step grid --------------------------------------------------------
+    // A grid is first a WORKING style: only the project holds it (it saves it with the parts that
+    // use it, and registers it again on opening), and the style pickers list it. Writing it makes
+    // it a file of the user's styles, under the same id, so the parts that use it keep it.
+
+    /**
+     * Make a working style from a grid.
+     * @param grid the grid.
+     * @param name its name (a default when empty).
+     * @param suggestedPersona the drummer it is suggested with (id), or empty.
+     * @return the new style's id, or an empty id and why (the message is translated).
+     */
+    static StyleImport workingStyleFromGrid (const dp::StyleGrid& grid, const juce::String& name,
+                                             const juce::String& suggestedPersona);
+    /**
+     * Make a working style the style of a part (its group's). Refused when it is not on the song's grid.
+     * @param id the working style (or any style) id.
+     * @param partIndex the part.
+     * @return the id, or an empty id and why.
+     */
+    StyleImport sendStyleToPart (const juce::String& id, std::size_t partIndex);
+    /**
+     * Write a working style in the user's styles, under its id; it is not a working style any more.
+     * @param id the working style.
+     * @param name its name; a name another style carries gets a number.
+     * @return the id, or an empty id and why.
+     */
+    static StyleImport writeWorkingStyle (const juce::String& id, const juce::String& name);
+    /** @return the working styles this project uses (the song's and its parts'), as the state saves them. */
+    juce::String workingStylesInUse() const;
+    /** Register the working styles a saved project carries (an id the library already has is left). */
+    static void restoreWorkingStyles (const juce::String& saved);
 
 
     /** One bar as the Bar Lab shows it: what plays there, and the grid it plays on. */
