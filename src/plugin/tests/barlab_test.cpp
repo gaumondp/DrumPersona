@@ -153,6 +153,58 @@ TEST_CASE ("the Bar Lab draws the playhead line over two bars (PNG when DP_UI_SN
     CHECK ((out.openedOk() && png.writeImageToStream (img, out)));
 }
 
+TEST_CASE ("the song strip lights the part that plays and its playing bar brighter still, and nothing else",
+           "[ui][barlab][playhead][strip]")
+{
+    DrumPersonaProcessor proc;
+    BarLabPanel panel (proc, nameOf);
+    panel.setSize (1100, 620);
+    auto& strip = panel.strip();
+    const std::uint64_t join = *proc.structure_.barStartOf (1); // the first bar of the second part
+    REQUIRE (join >= 2);
+    const std::uint64_t playing = join + 1;
+    const auto sample = [&] (const juce::Image& img, juce::Rectangle<int> r) {
+        return img.getPixelAt (r.getCentreX(), r.getY() + 4).getPerceivedBrightness(); // clear of the dots and the lock
+    };
+
+    const auto before = strip.createComponentSnapshot (strip.getLocalBounds(), false, 1.0f);
+    strip.setPlaying (playing);
+    CHECK (strip.playing() == std::optional<std::uint64_t> (playing));
+    const auto after = strip.createComponentSnapshot (strip.getLocalBounds(), false, 1.0f);
+
+    // The playing bar is lit; another bar of its part is lit less; a bar of another part is untouched.
+    const float playingGain = sample (after, strip.barBox (playing)) - sample (before, strip.barBox (playing));
+    const float partGain = sample (after, strip.barBox (playing + 1)) - sample (before, strip.barBox (playing + 1));
+    CHECK (playingGain > 0.08f);
+    CHECK (partGain >= 0.0f);
+    CHECK (partGain < playingGain);
+    CHECK (sample (after, strip.barBox (0)) == Approx (sample (before, strip.barBox (0))).margin (1e-6));
+    // The part's band: lit; another part's band: untouched.
+    CHECK (sample (after, strip.partBand (1)) > sample (before, strip.partBand (1)));
+    CHECK (sample (after, strip.partBand (0)) == Approx (sample (before, strip.partBand (0))).margin (1e-6));
+
+    strip.setPlaying (std::nullopt);
+    const auto cleared = strip.createComponentSnapshot (strip.getLocalBounds(), false, 1.0f);
+    CHECK (sample (cleared, strip.barBox (playing)) == Approx (sample (before, strip.barBox (playing))).margin (1e-6));
+}
+
+TEST_CASE ("the Bar Lab tells its strip which bar plays, and clears it when stopped", "[ui][barlab][playhead][strip]")
+{
+    DrumPersonaProcessor proc;
+    BarLabPanel panel (proc, nameOf);
+    panel.setSize (1100, 620);
+    playAt (proc, 4, 0.5);
+    panel.followStep();
+    CHECK (panel.strip().playing() == std::optional<std::uint64_t> (4));
+    playAt (proc, 5, 0.1);
+    panel.setFollowing (false); // lit even when the view does not follow
+    panel.followStep();
+    CHECK (panel.strip().playing() == std::optional<std::uint64_t> (5));
+    proc.playing_.store (false);
+    panel.followStep();
+    CHECK_FALSE (panel.strip().playing().has_value());
+}
+
 TEST_CASE ("not following, the view stays; the line shows only while the playing bar is in it, and not when stopped",
            "[ui][barlab][playhead]")
 {

@@ -613,11 +613,7 @@ public:
         const auto& song = proc_->structure_;
         const auto total = song.totalBars();
         if (total == 0) return;
-        const auto area = getLocalBounds().reduced (8, 6);
-        const float w = (float) area.getWidth() / (float) total;
-        const auto xOf = [&] (std::uint64_t b) {
-            return area.getX() + juce::roundToInt (w * (float) b);
-        };
+        const auto litPart = playing_ ? song.partAtNoLoop ((std::uint32_t) *playing_) : std::nullopt;
         g.setFont (dp::theme::font (11.0f));
         for (std::size_t i = 0; i < song.size(); ++i)
         {
@@ -626,16 +622,26 @@ public:
             const auto bars = (std::uint64_t) part->bars * part->reps;
             const auto [tint, picked] = PartRow::tintOf (*proc_, theme, i);
             juce::ignoreUnused (picked);
-            const auto band = juce::Rectangle<int> (xOf (first), area.getY(), xOf (first + bars) - xOf (first) - 2, 16);
-            g.setColour (tint);
+            const bool lit = litPart && *litPart == i; // the part that plays
+            // A part that plays is lit: its band and its bars take the text's colour, the bar that plays most.
+            const auto bandTint = lit ? tint.interpolatedWith (c.text, 0.4f) : tint;
+            const auto band = partBand (i);
+            g.setColour (bandTint);
             g.fillRect (band);
-            g.setColour (dp::theme::readableOn (tint));
+            if (lit)
+            {
+                g.setColour (c.text);
+                g.fillRect (band.withTop (band.getBottom() - 2));
+            }
+            g.setColour (dp::theme::readableOn (bandTint));
             g.drawText (PartRow::kindLabel (part->kind), band.reduced (4, 0), juce::Justification::centredLeft, true);
             for (std::uint64_t b = first; b < first + bars; ++b)
             {
-                const auto box = juce::Rectangle<int> (xOf (b), area.getY() + 18,
-                                                       std::max (1, xOf (b + 1) - xOf (b) - 2), area.getHeight() - 18);
-                g.setColour (c.back.interpolatedWith (tint, (b - first) % 2 == 0 ? 0.70f : 0.55f));
+                const auto box = barBox (b);
+                const auto cell = c.back.interpolatedWith (tint, (b - first) % 2 == 0 ? 0.70f : 0.55f);
+                g.setColour (playing_ && *playing_ == b ? cell.interpolatedWith (c.text, 0.5f)
+                                 : lit                  ? cell.interpolatedWith (c.text, 0.15f)
+                                                        : cell);
                 g.fillRect (box);
                 if (b < edited_.size() && edited_[(std::size_t) b])
                 {
@@ -659,6 +665,44 @@ public:
                 }
             }
         }
+    }
+
+    /** Light the bar that plays and its part (nothing: none); only the strip is redrawn when it changes. */
+    void setPlaying (std::optional<std::uint64_t> bar)
+    {
+        if (bar == playing_) return;
+        playing_ = bar;
+        repaint();
+    }
+
+    /** @return the bar that is lit, if any. */
+    std::optional<std::uint64_t> playing() const noexcept { return playing_; }
+
+    /** @return the x where a bar starts: the song's bars share the strip's width. */
+    int xOf (std::uint64_t b) const
+    {
+        const auto total = proc_ != nullptr ? proc_->structure_.totalBars() : 0;
+        const auto area = getLocalBounds().reduced (8, 6);
+        return area.getX()
+            + juce::roundToInt ((float) area.getWidth() / (float) std::max<std::uint32_t> (1, total) * (float) b);
+    }
+
+    /** @return the box of a bar (under its part's band). */
+    juce::Rectangle<int> barBox (std::uint64_t b) const
+    {
+        const auto area = getLocalBounds().reduced (8, 6);
+        return { xOf (b), area.getY() + 18, std::max (1, xOf (b + 1) - xOf (b) - 2), area.getHeight() - 18 };
+    }
+
+    /** @return the band that names a part, over its bars. */
+    juce::Rectangle<int> partBand (std::size_t i) const
+    {
+        if (proc_ == nullptr || i >= proc_->structure_.size()) return {};
+        const auto area = getLocalBounds().reduced (8, 6);
+        const std::uint64_t first = proc_->structure_.barStartOf (i).value_or (0);
+        const auto* part = proc_->structure_.at (i);
+        const auto bars = (std::uint64_t) part->bars * part->reps;
+        return { xOf (first), area.getY(), xOf (first + bars) - xOf (first) - 2, 16 };
     }
 
     void mouseDown (const juce::MouseEvent& e) override { dragFrom_ = barAt (e.x); }
@@ -706,6 +750,7 @@ private:
     std::uint64_t shown_{ 0 };
     std::size_t count_{ 1 };
     std::vector<bool> edited_; // per bar: it holds an edit
+    std::optional<std::uint64_t> playing_; // the bar that plays, lit with its part
     std::optional<std::uint64_t> dragFrom_;
 };
 
@@ -1004,7 +1049,7 @@ public:
     }
 
     NoteControls note{ "barlab.note" }; // in the Selection card
-    BarControls barCtl;                 // in the Bar card
+    BarControls barCtl; // in the Bar card
 
     std::function<void (bool)> onOpenChanged;
 
@@ -1366,6 +1411,7 @@ public:
         if (! proc_.playing_.load (std::memory_order_relaxed))
         {
             grid_.setPlayhead (std::nullopt);
+            strip_.setPlaying (std::nullopt);
             return;
         }
         const auto clock = proc_.playClock_.read();
@@ -1379,6 +1425,7 @@ public:
             if (first != bar_) showBar (first);
         }
         grid_.setPlayhead (dp::playheadInView (at, bar_, grid_.bars().size()));
+        strip_.setPlaying (at.bar);
     }
 
     /** Compose the bars shown again and redraw (the song, its settings or the bar changed). */
