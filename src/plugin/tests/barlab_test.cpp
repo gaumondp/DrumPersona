@@ -6,8 +6,10 @@
 #include "BarLab.h"
 #include "PluginProcessor.h"
 
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+using Catch::Approx;
 using dp::plug::LayerId;
 using dp::ui::BarLabColours;
 using dp::ui::BarLabPanel;
@@ -52,6 +54,125 @@ TEST_CASE ("the Bar Lab opens on the song's first bar and steps from bar to bar"
     CHECK (panel.shownBar() == 5);
     const auto total = proc.structure_.totalBars();
     CHECK (panel.strip().barAt (panel.strip().getWidth() - 9) == std::optional<std::uint64_t> (total - 1));
+}
+
+namespace
+{
+/** The clock as the audio thread leaves it at the start of a block `phase` of the way into `bar`. */
+void playAt (DrumPersonaProcessor& proc, std::uint64_t bar, double phase)
+{
+    proc.playing_.store (true);
+    proc.currentBar_.store (bar);
+    proc.playClock_.publish (dp::PlayPoint{ bar, phase, 0.0, juce::Time::getMillisecondCounterHiRes() * 0.001, 0.01 });
+}
+} // namespace
+
+TEST_CASE ("the Bar Lab's playhead line sits where the bar's phase says, across the bars of the view",
+           "[ui][barlab][playhead]")
+{
+    DrumPersonaProcessor proc;
+    BarLabPanel panel (proc, nameOf);
+    panel.setSize (1100, 620);
+    panel.strip().onPickBars (8, 2);
+    auto& grid = panel.grid();
+    REQUIRE (grid.bars().size() == 2);
+    const int left = grid.playheadX ({ 0, 0.0 });
+    const int mid = grid.playheadX ({ 0, 0.5 });
+    const int second = grid.playheadX ({ 1, 0.0 });
+    const int end = grid.playheadX ({ 1, 1.0 });
+    CHECK (left == dp::ui::BarLabGrid::kLabelW);
+    CHECK (left < mid);
+    CHECK (mid < second);
+    CHECK (second < end);
+    CHECK (std::abs ((second - mid) - (mid - left)) <= 2);   // the bar's width is shared evenly
+    CHECK (std::abs ((second - left) - (end - second)) <= 2); // two bars of the same length
+    CHECK (std::abs (end - (grid.getWidth() - dp::ui::BarLabGrid::kLandingW)) <= 1);
+}
+
+TEST_CASE ("following: the view pages from bar to bar, across parts, the playhead line moving in it",
+           "[ui][barlab][playhead]")
+{
+    DrumPersonaProcessor proc;
+    BarLabPanel panel (proc, nameOf);
+    panel.setSize (1100, 620);
+    REQUIRE (panel.following());
+
+    // One bar at a time: the view follows every bar, the line inside it.
+    playAt (proc, 3, 0.5);
+    panel.followStep();
+    CHECK (panel.shownBar() == 3);
+    REQUIRE (panel.grid().playhead().has_value());
+    CHECK (panel.grid().playhead()->view == 0);
+    CHECK (panel.grid().playhead()->phase == Approx (0.5).margin (0.05));
+
+    // Two bars over the join of two parts: the view stays while the line crosses it, then pages.
+    const std::uint64_t join = *proc.structure_.barStartOf (1);
+    REQUIRE (join >= 1);
+    panel.strip().onPickBars (join - 1, 2); // a range chosen by hand: Follow goes off
+    panel.setFollowing (true);
+    playAt (proc, join - 1, 0.9);
+    panel.followStep();
+    CHECK (panel.shownBar() == join - 1);
+    CHECK (panel.grid().playhead()->view == 0);
+    playAt (proc, join, 0.1); // the first bar of the next part
+    panel.followStep();
+    CHECK (panel.shownBar() == join - 1);
+    REQUIRE (panel.grid().playhead().has_value());
+    CHECK (panel.grid().playhead()->view == 1);
+    playAt (proc, join + 1, 0.0); // past the view: it pages
+    panel.followStep();
+    CHECK (panel.shownBar() == join + 1);
+    CHECK (panel.grid().playhead()->view == 0);
+    playAt (proc, 0, 0.2); // the song loops back
+    panel.followStep();
+    CHECK (panel.shownBar() == 0);
+}
+
+TEST_CASE ("the Bar Lab draws the playhead line over two bars (PNG when DP_UI_SNAPSHOT_DIR is set)",
+           "[ui][barlab][playhead][snapshot]")
+{
+    const auto outDir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
+    if (outDir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
+    DrumPersonaProcessor proc;
+    BarLabPanel panel (proc, nameOf);
+    panel.setSize (1280, 680);
+    panel.setFollowing (true);
+    playAt (proc, 8, 0.6);
+    panel.followStep();
+    panel.strip().onPickBars (8, 2);
+    panel.setFollowing (true);
+    playAt (proc, 9, 0.35); // the second of the two bars
+    panel.followStep();
+    const auto img = panel.createComponentSnapshot (panel.getLocalBounds(), true, 1.0f);
+    REQUIRE (img.isValid());
+    juce::File (outDir).createDirectory();
+    const auto file = juce::File (outDir).getChildFile ("bar-lab-playhead.png");
+    file.deleteFile();
+    juce::FileOutputStream out (file);
+    juce::PNGImageFormat png;
+    CHECK ((out.openedOk() && png.writeImageToStream (img, out)));
+}
+
+TEST_CASE ("not following, the view stays; the line shows only while the playing bar is in it, and not when stopped",
+           "[ui][barlab][playhead]")
+{
+    DrumPersonaProcessor proc;
+    BarLabPanel panel (proc, nameOf);
+    panel.setSize (1100, 620);
+    panel.setFollowing (false);
+    panel.showBar (5);
+    playAt (proc, 5, 0.3);
+    panel.followStep();
+    CHECK (panel.shownBar() == 5);
+    REQUIRE (panel.grid().playhead().has_value());
+    playAt (proc, 6, 0.3);
+    panel.followStep();
+    CHECK (panel.shownBar() == 5); // it does not page
+    CHECK_FALSE (panel.grid().playhead().has_value());
+    playAt (proc, 5, 0.3);
+    proc.playing_.store (false);
+    panel.followStep();
+    CHECK_FALSE (panel.grid().playhead().has_value()); // stopped: no line
 }
 
 TEST_CASE ("the Bar Lab's rows hold the everyday pieces and what plays; a click picks a note", "[ui][barlab]")

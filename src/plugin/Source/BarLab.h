@@ -13,6 +13,7 @@
 #include "Theme.h"
 #include "dp_model/bar_edits.hpp"
 #include "dp_model/bar_rows.hpp"
+#include "dp_rt/play_clock.hpp"
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -377,7 +378,42 @@ public:
             g.setColour (c.select);
             g.drawRect (band_, 1);
         }
+        // The playhead, as a DAW draws it: a line down the rows with a marker in the header.
+        if (playhead_)
+        {
+            const int x = playheadX (*playhead_);
+            g.setColour (c.text.withAlpha (0.9f));
+            g.fillRect (x - 1, 0, 2, getHeight());
+            juce::Path marker;
+            marker.addTriangle ((float) x - 5.0f, 0.0f, (float) x + 5.0f, 0.0f, (float) x, 7.0f);
+            g.fillPath (marker);
+        }
     }
+
+    /**
+     * @param p a place in one of the bars shown.
+     * @return the x of that place: the bars share the width between the labels and the landing,
+     * each as wide as its steps.
+     */
+    int playheadX (const dp::ViewPlayhead& p) const
+    {
+        if (p.view >= bars_.size() || bars_[p.view].ticksPerBar <= 0) return kLabelW;
+        const int left = columnOf (p.view, 0).getX();
+        const int right = columnOf (p.view, (int) bars_[p.view].ticksPerBar - 1).getRight();
+        return left + juce::roundToInt ((double) (right - left) * std::clamp (p.phase, 0.0, 1.0));
+    }
+
+    /** Move the playhead line (nothing: no line); only the strips it leaves and reaches are redrawn. */
+    void setPlayhead (std::optional<dp::ViewPlayhead> p)
+    {
+        const auto old = playhead_;
+        playhead_ = p;
+        for (const auto& ph : { old, playhead_ })
+            if (ph) repaint (playheadX (*ph) - 6, 0, 12, getHeight());
+    }
+
+    /** @return where the playhead line is, if it is in the bars shown. */
+    std::optional<dp::ViewPlayhead> playhead() const noexcept { return playhead_; }
 
     void mouseDown (const juce::MouseEvent& e) override
     {
@@ -527,6 +563,7 @@ private:
     }
 
     std::vector<DrumPersonaProcessor::ViewBar> bars_;
+    std::optional<dp::ViewPlayhead> playhead_;
     std::vector<dp::Piece> rows_;
     std::vector<juce::String> labels_;
     std::vector<std::vector<dp::NoteEdit>> edits_;
@@ -1268,7 +1305,7 @@ public:
         applyTexts();
         const auto playing = proc.currentBar_.load (std::memory_order_relaxed);
         showBar (proc.playing_.load (std::memory_order_relaxed) ? playing : 0);
-        startTimerHz (10);
+        startTimerHz (kTimerHz);
     }
 
     ~BarLabPanel() override { stopTimer(); }
@@ -1316,6 +1353,33 @@ public:
     juce::String chipText() const { return chip_.getText(); }
     /** @return whether the view follows the bar that plays. */
     bool following() const { return followBtn_.getToggleState(); }
+    /** @param on whether the view follows the bar that plays (the Follow button). */
+    void setFollowing (bool on) { followBtn_.setToggleState (on, juce::dontSendNotification); }
+
+    /**
+     * One step of the playhead (the timer's): where it is now, moved on from the last audio block
+     * by the clock; the line in the bars shown (none when stopped or when it is in another bar);
+     * and, when Follow is on, the view paged to the playing bar once the playhead leaves it.
+     */
+    void followStep()
+    {
+        if (! proc_.playing_.load (std::memory_order_relaxed))
+        {
+            grid_.setPlayhead (std::nullopt);
+            return;
+        }
+        const auto clock = proc_.playClock_.read();
+        const double now = (double) juce::Time::getMillisecondCounterHiRes() * 0.001;
+        const double lead = 2.0 / kTimerHz + proc_.visualOffsetMs() * 0.001; // as the rhythm visualizer's
+        auto at = dp::positionAt (clock, now, lead);
+        if (clock.bar == 0) at.bar = proc_.currentBar_.load (std::memory_order_relaxed); // before the first block
+        if (followBtn_.getToggleState())
+        {
+            const auto first = dp::pageFirstBar (at.bar, bar_, grid_.bars().size());
+            if (first != bar_) showBar (first);
+        }
+        grid_.setPlayhead (dp::playheadInView (at, bar_, grid_.bars().size()));
+    }
 
     /** Compose the bars shown again and redraw (the song, its settings or the bar changed). */
     void refresh()
@@ -1828,24 +1892,24 @@ private:
 
     void timerCallback() override
     {
-        // Follow the bar that plays; and every half second, compose the view again (a setting,
-        // the song or the take may have changed: about a millisecond for a bar).
-        if (followBtn_.getToggleState() && proc_.playing_.load (std::memory_order_relaxed))
+        // The playhead line, and the view paged when it follows; and every half second, compose
+        // the view again (a setting, the song or the take may have changed: about a millisecond
+        // for a bar).
+        const auto before = bar_;
+        followStep();
+        if (bar_ != before)
         {
-            const auto playing = proc_.currentBar_.load (std::memory_order_relaxed);
-            if (playing != bar_)
-            {
-                showBar (playing);
-                ticks_ = 0;
-                return;
-            }
+            ticks_ = 0; // the view was just composed
+            return;
         }
-        if (++ticks_ >= 5)
+        if (++ticks_ >= kTimerHz / 2)
         {
             ticks_ = 0;
             refresh();
         }
     }
+
+    static constexpr int kTimerHz = 30; // a playhead that moves smoothly, as the rhythm visualizer's
 
     /** @return `text` with %1, %2... replaced. */
     static juce::String fillIn (juce::String text, std::initializer_list<juce::String> args)
