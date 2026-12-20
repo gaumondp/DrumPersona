@@ -19,6 +19,7 @@
 #include "MixerPanel.h"
 #include "LayerPanels.h"
 #include "GroupedPicker.h"
+#include "IconTextButton.h"
 #include "dp_model/kit_edit.hpp"
 #include <juce_audio_utils/juce_audio_utils.h>
 #include <array>
@@ -64,6 +65,7 @@ public:
      */
     static int structureLeftWidth (int structureWidth);
     static constexpr int kColumnHeaderH = 16; // the column header band over the part rows
+    static constexpr int kPartsButtonGap = 8; // between Add part's line and the Bar Lab / Song wizard line
     void padClicked (juce::Point<int> pos); // hit-test the pad grid, audition + flash
 
     /**
@@ -305,9 +307,13 @@ private:
     juce::OwnedArray<class PartRow> partRows_;
     juce::TextButton addPartBtn_;
     juce::TextButton newLinkBtn_;  // ▾ beside Add part: how new parts link
-    juce::TextButton wizardBtn_;   // Song wizard...: a whole song from a shape
+    dp::ui::IconTextButton wizardBtn_{
+        dp::ui::IconTextButton::sparkleIcon()
+    }; // Song wizard...: a whole song from a shape
     void openSongWizard();         // the Song wizard, in its own window
-    juce::TextButton barLabBtn_;   // Bar Lab: the song's bars, note by note, in its own window
+    dp::ui::IconTextButton barLabBtn_{
+        dp::ui::IconTextButton::notesIcon()
+    }; // Bar Lab: the song's bars, note by note, in its own window
     std::unique_ptr<dp::ui::BarLabWindow> barLabWin_;
     void openBarLab();
     /** @return a pad's name on a layer's kit (its label, else the piece's name). */

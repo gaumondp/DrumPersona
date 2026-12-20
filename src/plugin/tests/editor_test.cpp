@@ -4622,7 +4622,72 @@ void clearShapes()
 }
 } // namespace
 
-TEST_CASE ("Song wizard: the button sits on the add-part row, greyed while the host plays, and opens the wizard",
+TEST_CASE ("under the parts: Add part and its options on the first line; Bar Lab and Song wizard, each with "
+           "an icon, on the next, a gap between",
+           "[ui][parts][toolbar]")
+{
+    withEditor ([] (Proc&, juce::AudioProcessorEditor& editor) {
+        auto* add = partsButton (editor, "parts.add");
+        auto* options = partsButton (editor, "parts.newLink");
+        auto* lab = dynamic_cast<dp::ui::IconTextButton*> (partsButton (editor, "parts.barLab"));
+        auto* wizard = dynamic_cast<dp::ui::IconTextButton*> (partsButton (editor, "parts.wizard"));
+        auto* undo = partsButton (editor, "parts.undo");
+        REQUIRE (add != nullptr);
+        REQUIRE (options != nullptr);
+        REQUIRE (lab != nullptr);
+        REQUIRE (wizard != nullptr);
+        REQUIRE (undo != nullptr);
+
+        // First line: the two buttons about parts, side by side.
+        CHECK (add->getY() == options->getY());
+        CHECK (add->getRight() <= options->getX());
+        // Next line: Bar Lab, then Song wizard, then the Undo controls on the right.
+        CHECK (lab->getY() == wizard->getY());
+        CHECK (lab->getRight() <= wizard->getX());
+        CHECK (wizard->getRight() <= undo->getX());
+        // A gap between the two lines, wider than the rows' own margins.
+        CHECK (lab->getY() - add->getBottom() >= 10);
+        // Each has its icon, and is wide enough for icon and words.
+        CHECK (lab->hasIcon());
+        CHECK (wizard->hasIcon());
+        CHECK (lab->getWidth() >= lab->preferredWidth());
+        CHECK (wizard->getWidth() >= wizard->preferredWidth());
+    });
+}
+
+TEST_CASE ("snapshot: the buttons under the parts in each theme (written only when asked)",
+           "[ui][themes][snapshot][toolbar]")
+{
+    const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
+    if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
+    for (const char* themeName : { "Dark", "Graphite", "Aluminum", "Cyber Analog" })
+    {
+        Proc proc;
+        proc.themeName_ = themeName;
+        auto* editor = proc.createEditorAndMakeActive();
+        REQUIRE (editor != nullptr);
+        editor->setSize (1060, 1600); // tall: the viewport clips a snapshot to what is visible
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (150);
+        auto* add = partsButton (*editor, "parts.add");
+        auto* wizard = partsButton (*editor, "parts.wizard");
+        REQUIRE (add != nullptr);
+        REQUIRE (wizard != nullptr);
+        const auto area =
+            editor->getLocalArea (add->getParentComponent(), add->getBounds().getUnion (wizard->getBounds()))
+                .expanded (14, 10)
+                .withTrimmedTop (-90)
+                .withRight (780);
+        const auto img = editor->createComponentSnapshot (area, true, 2.0f);
+        juce::PNGImageFormat png;
+        juce::FileOutputStream out (juce::File (dir).getChildFile (juce::String ("toolbar-") + themeName + ".png"));
+        if (out.openedOk()) png.writeImageToStream (img, out);
+        editor->removeFromDesktop();
+        proc.editorBeingDeleted (editor);
+        delete editor;
+    }
+}
+
+TEST_CASE ("Song wizard: the button sits beside Bar Lab, greyed while the host plays, and opens the wizard",
            "[ui][wizard]")
 {
     clearShapes();
