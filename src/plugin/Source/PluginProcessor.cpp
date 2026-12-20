@@ -513,6 +513,7 @@ void DrumPersonaProcessor::scheduleBlock (int numSamples, juce::MidiBuffer& midi
 
     blockCount_.fetch_add (1, std::memory_order_relaxed); // the heartbeat: no block = the host stopped us
     playing_.store (false, std::memory_order_relaxed);
+    if (scheduleGridLoop (numSamples, midi)) return; // a grid on its own clock takes the place of the song
     auto* ph = getPlayHead();
     if (ph == nullptr) return;
     const auto pos = ph->getPosition();

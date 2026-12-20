@@ -18,6 +18,23 @@ namespace
 juce::String gridName (std::uint16_t subdivision)
 { return subdivision == 12 ? TRANS ("triplets") : TRANS ("straight sixteenths"); }
 
+/** @return why a grid is no style (translated). */
+juce::String gridErrorText (dp::GridError e)
+{
+    switch (e)
+    {
+        case dp::GridError::Silent:       return TRANS ("The grid has no note, so there is no style to write.");
+        case dp::GridError::None:
+        case dp::GridError::BadMeter:
+        case dp::GridError::WrongLength:
+        case dp::GridError::DuplicateRow: break;
+    }
+    return TRANS ("The grid does not fit its time signature.");
+}
+
+// The Grid drummer's id (frozen in its file): a quantised machine, no feel, no fills, no accents.
+constexpr const char* kGridPersonaId = "3rssqg75";
+
 /** @return whether another style than `exceptId` carries `name` (case apart). */
 bool styleNameTaken (const juce::String& name, const juce::String& exceptId)
 {
@@ -42,16 +59,74 @@ DrumPersonaProcessor::StyleImport DrumPersonaProcessor::workingStyleFromGrid (co
     std::vector<std::string> personas;
     if (suggestedPersona.isNotEmpty()) personas.push_back (suggestedPersona.toStdString());
     const auto made = dp::styleFromGrid (grid, id.toStdString(), shown.toStdString(), personas);
-    switch (made.error)
-    {
-        case dp::GridError::None:         break;
-        case dp::GridError::Silent:       return { {}, TRANS ("The grid has no note, so there is no style to write.") };
-        case dp::GridError::BadMeter:
-        case dp::GridError::WrongLength:
-        case dp::GridError::DuplicateRow: return { {}, TRANS ("The grid does not fit its time signature.") };
-    }
+    if (made.error != dp::GridError::None) return { {}, gridErrorText (made.error) };
     setWorkingStyle (id, dp::styleToXml (made.style));
     return { id, {} };
+}
+
+juce::String DrumPersonaProcessor::startGridLoop (const dp::StyleGrid& grid, double bpm, const juce::String& personaId)
+{
+    if (! (bpm >= 20.0 && bpm <= 400.0)) return TRANS ("The tempo must be between 20 and 400.");
+    const auto made = dp::styleFromGrid (grid, "gridloop", "Grid loop", {});
+    if (made.error != dp::GridError::None) return gridErrorText (made.error);
+    const auto persona = loadPersonaDef (personaId.isEmpty() ? juce::String (kGridPersonaId) : personaId);
+    if (! persona) return TRANS ("No such drummer.");
+
+    // One bar, the grid as the drummer plays it at full power; the audio thread loops it.
+    GridLoop loop;
+    loop.bar = dp::composeBar (made.style, *persona, 1.0f, 1u);
+    loop.bpm = bpm;
+    loop.ticksPerBar = dp::gridSteps (grid.timeSignature, grid.subdivision);
+    loop.sigNum = grid.timeSignature.first;
+    loop.sigDen = grid.timeSignature.second;
+    loop.serial = ++gridLoopSerial_;
+    gridLoop_.publish (std::make_shared<const GridLoop> (std::move (loop)));
+    gridLoopOn_.store (true, std::memory_order_release);
+    return {};
+}
+
+bool DrumPersonaProcessor::scheduleGridLoop (int numSamples, juce::MidiBuffer& midi) noexcept
+{
+    if (! gridLoopOn_.load (std::memory_order_acquire))
+    {
+        if (gridRunning_)
+        {
+            gridRunning_ = false;
+            nextPpq_ = -1.0e9; // the host's transport starts over: its next play is a start
+        }
+        return false;
+    }
+    auto& drums = layers_[(std::size_t) LayerId::Drums];
+    const GridLoopSnapshot::RealtimeRead loop (gridLoop_);
+    const KitSnapshot::RealtimeRead kit (drums.kit_);
+    const BridgeSnapshot::RealtimeRead bridge (drums.bridge_);
+    if (! loop || ! kit || ! bridge) return true; // on, but nothing to play yet: the song stays silent
+    if (gridSeen_ != loop->serial) // a new grid: from its first bar
+    {
+        gridSeen_ = loop->serial;
+        gridPpq_ = 0.0;
+        gridRunning_ = false;
+    }
+    const double quartersPerBar = (double) loop->sigNum * 4.0 / (double) loop->sigDen;
+    const double samplesPerQuarter = 60.0 / loop->bpm * sampleRate_;
+    dp::BlockWindow w;
+    w.ppqStart = gridPpq_;
+    w.ppqEnd = gridPpq_ + (double) numSamples / samplesPerQuarter;
+    w.samplesPerQuarter = samplesPerQuarter;
+    w.msPerQuarter = 60000.0 / loop->bpm;
+    w.ticksPerQuarter = (double) loop->ticksPerBar / quartersPerBar;
+    w.ticksPerBar = loop->ticksPerBar;
+    w.numSamples = numSamples;
+    w.continuous = gridRunning_;
+    if (layerHeard (LayerId::Drums)) // muted: the clock runs, nothing sounds
+        dp::forEachHitInBlock (
+            w, [&loop] (std::uint64_t) { return &loop->bar; }, // the same bar, on every pass
+            [&] (const dp::Event& ev, int sampleOffset) {
+                emitHit (drums, ev, sampleOffset, numSamples, *kit, *bridge, midi);
+            });
+    gridPpq_ = w.ppqEnd;
+    gridRunning_ = true;
+    return true;
 }
 
 DrumPersonaProcessor::StyleImport DrumPersonaProcessor::sendStyleToPart (const juce::String& id, std::size_t partIndex)

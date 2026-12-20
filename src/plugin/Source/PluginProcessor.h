@@ -935,6 +935,21 @@ public:
      * @return the id, or an empty id and why.
      */
     static StyleImport writeWorkingStyle (const juce::String& id, const juce::String& name);
+    /**
+     * Audition a grid in a loop, on its own clock: its own tempo and signature, the host's transport
+     * (stopped, or playing a song) neither followed nor heard. The drums layer plays it, composed
+     * by the drummer given (the Grid drummer by default: exactly the grid, no feel, no fills). The
+     * loop starts at its first bar on the next block; another grid replaces it. Message thread.
+     * @param grid the grid.
+     * @param bpm the loop's tempo.
+     * @param personaId the drummer's id, or empty for the Grid drummer.
+     * @return empty when it started, else why not (translated).
+     */
+    juce::String startGridLoop (const dp::StyleGrid& grid, double bpm, const juce::String& personaId);
+    /** Stop the loop: the host's transport is followed again. */
+    void stopGridLoop() noexcept { gridLoopOn_.store (false, std::memory_order_release); }
+    /** @return whether a grid loops now. */
+    bool gridLoopActive() const noexcept { return gridLoopOn_.load (std::memory_order_acquire); }
     /** @return the working styles this project uses (the song's and its parts'), as the state saves them. */
     juce::String workingStylesInUse() const;
     /** Register the working styles a saved project carries (an id the library already has is left). */
@@ -1470,6 +1485,31 @@ private:
     // a mismatch means start / locate / loop wrap. Audio thread only.
     double nextPpq_{ -1.0e9 };
     std::int64_t lastBarOffset_{ 0 }; // trigger offset of the previous block
+
+    // The grid loop: one composed bar and the clock it plays on, published by the message thread;
+    // the audio thread keeps its own position in it (never the host's).
+    struct GridLoop
+    {
+        dp::Bar bar;
+        double bpm{ 120.0 };
+        std::uint16_t ticksPerBar{ 16 };
+        std::uint8_t sigNum{ 4 }, sigDen{ 4 };
+        std::uint64_t serial{ 0 }; // each start has its own: the clock goes back to the first bar
+    };
+    using GridLoopSnapshot = dp::RtSnapshot<GridLoop>;
+    GridLoopSnapshot gridLoop_;
+    std::atomic<bool> gridLoopOn_{ false };
+    std::uint64_t gridLoopSerial_{ 0 }; // message thread: the last serial given
+    double gridPpq_{ 0.0 };             // audio thread: where the loop is, in quarters since its start
+    std::uint64_t gridSeen_{ 0 };       // audio thread: the serial it plays
+    bool gridRunning_{ false };         // audio thread: the loop played the block before
+    /**
+     * The grid loop's block, if it is on: its hits, on its own clock. Audio thread; allocation-free.
+     * @param numSamples the block's length.
+     * @param midi the block's MIDI out.
+     * @return true when the loop took the block (the host's transport is then not followed).
+     */
+    bool scheduleGridLoop (int numSamples, juce::MidiBuffer& midi) noexcept;
     std::int64_t stoppedBar_{ -1 }; // the bar last requested while stopped. Audio thread only.
     /** Stopped: request the window under the playhead once per bar (audio thread, wait-free). */
     void prepareWindowWhileStopped (const juce::AudioPlayHead::PositionInfo& pos) noexcept;
