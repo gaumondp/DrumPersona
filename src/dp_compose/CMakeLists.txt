@@ -8,6 +8,8 @@ add_library(dp_compose STATIC
     src/fill.cpp
     src/grid.cpp
     src/import.cpp
+    src/style_grid.cpp
+    src/style_generate.cpp
     src/persona_from_midi.cpp
     src/intro.cpp
     src/simplify.cpp
@@ -30,6 +32,8 @@ if (DP_BUILD_TESTS)
         tests/fill_test.cpp
         tests/grid_test.cpp
         tests/import_test.cpp
+        tests/style_grid_test.cpp
+        tests/style_generate_test.cpp
         tests/persona_from_midi_test.cpp
         tests/intro_test.cpp
         tests/simplify_test.cpp
