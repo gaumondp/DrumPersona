@@ -264,7 +264,56 @@ inline AssetList assetList (const char* category)
 }
 
 /**
- * XML for an asset id, user file first, then the embedded library.
+ * The styles a project carries without having written them in the user's library (built from a
+ * grid): by id, for the whole process (two instances may use one) until they are written or the
+ * process ends. A project saves the ones its parts use and registers them again when it opens.
+ * Mutex-guarded; message thread only in practice.
+ */
+inline std::map<std::string, std::string>& workingStyles()
+{
+    static std::map<std::string, std::string> styles;
+    return styles;
+}
+inline std::mutex& workingStylesMutex()
+{
+    static std::mutex mutex;
+    return mutex;
+}
+
+/** Keep a style (its XML) as a working style. */
+inline void setWorkingStyle (const juce::String& id, std::string xml)
+{
+    const std::lock_guard<std::mutex> lock (workingStylesMutex());
+    workingStyles()[id.toStdString()] = std::move (xml);
+}
+
+/** Forget a working style (it was written in the library, or is gone). */
+inline void dropWorkingStyle (const juce::String& id)
+{
+    const std::lock_guard<std::mutex> lock (workingStylesMutex());
+    workingStyles().erase (id.toStdString());
+}
+
+/** @return a working style's XML, or empty. */
+inline std::string workingStyleXml (const juce::String& id)
+{
+    const std::lock_guard<std::mutex> lock (workingStylesMutex());
+    const auto it = workingStyles().find (id.toStdString());
+    return it == workingStyles().end() ? std::string() : it->second;
+}
+
+/** @return the ids of the working styles. */
+inline juce::StringArray workingStyleIds()
+{
+    const std::lock_guard<std::mutex> lock (workingStylesMutex());
+    juce::StringArray out;
+    for (const auto& [id, xml] : workingStyles()) out.add (juce::String (id));
+    return out;
+}
+
+/**
+ * XML for an asset id, user file first, then the embedded library; for a style, then the working
+ * styles (a style written in the library wins over its working copy).
  * @param id the asset's internal id.
  * @param category styles / personas / kits / bridges / patches.
  * @return its XML, or empty when no asset carries that id.
@@ -273,11 +322,20 @@ inline std::string assetXml (const juce::String& id, const char* category)
 {
     for (const auto& e : *assetList (category))
         if (e.id == id) return e.xml;
+    if (std::strcmp (category, "styles") == 0) return workingStyleXml (id);
     return {};
 }
 
+/** @return whether `id` is a style only the project holds: a working style no file of the library carries. */
+inline bool isWorkingStyle (const juce::String& id)
+{
+    for (const auto& e : *assetList ("styles"))
+        if (e.id == id) return false;
+    return ! workingStyleXml (id).empty();
+}
+
 /**
- * The internal ids of a category (embedded + user), in id order.
+ * The internal ids of a category (embedded + user, and for the styles the working ones), in id order.
  * @param category styles / personas / kits / bridges / patches.
  * @return the ids.
  */
@@ -285,6 +343,8 @@ inline juce::StringArray assetIds (const char* category)
 {
     juce::StringArray out;
     for (const auto& e : *assetList (category)) out.addIfNotAlreadyThere (e.id);
+    if (std::strcmp (category, "styles") == 0)
+        for (const auto& id : workingStyleIds()) out.addIfNotAlreadyThere (id);
     out.sort (true);
     return out;
 }
