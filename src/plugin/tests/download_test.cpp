@@ -136,6 +136,43 @@ TEST_CASE ("no connection is said as such, and a file already there is not touch
     CHECK (t.file().loadFileAsString() == "old");
 }
 
+/** A server whose first answers are cut short (a stalled Windows connection), then good. */
+struct FlakyHttp final : HttpClient
+{
+    int cutAnswers = 0; // how many first GETs are cut short
+    int calls = 0;
+    juce::MemoryBlock body;
+    HttpReply get (const juce::URL&) override
+    {
+        HttpReply r;
+        r.status = 200;
+        const bool cut = calls++ < cutAnswers;
+        juce::MemoryBlock b (body.getData(), cut ? body.getSize() * 64 / 100 : body.getSize());
+        r.body = std::make_unique<juce::MemoryInputStream> (b, true);
+        return r;
+    }
+};
+
+TEST_CASE ("a download cut short at 64% is retried and then kept (Windows stall, issue 5)", "[download]")
+{
+    FlakyHttp http;
+    http.body = bytes (5000);
+    TempDir t;
+    DownloadProgress p;
+
+    http.cutAnswers = 2; // two cuts, then a whole file: the third try wins
+    CHECK (downloadKitFile (http, kAsset, 5000, shaOf (http.body), t.file(), p).error == DownloadError::None);
+    CHECK (http.calls == 3);
+    CHECK (t.file().getSize() == 5000);
+
+    http.calls = 0;
+    http.cutAnswers = 99; // never whole: gives up after 3 tries, with the reason, and no file
+    t.file().deleteFile();
+    CHECK (downloadKitFile (http, kAsset, 5000, shaOf (http.body), t.file(), p).error == DownloadError::Truncated);
+    CHECK (http.calls == 3);
+    CHECK (t.count() == 0);
+}
+
 TEST_CASE ("the online index is read as text, bounded", "[download]")
 {
     FakeHttp http;

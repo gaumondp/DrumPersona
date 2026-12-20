@@ -196,20 +196,11 @@ inline DownloadResult getFollowing (HttpClient& http, juce::String address, juce
         return r;
     }
 }
-} // namespace detail
 
-/**
- * Download a catalogue kit to target, verified.
- * @param http the network.
- * @param url the catalogue's url for the kit.
- * @param size the catalogue's size, in bytes.
- * @param sha256 the catalogue's SHA-256, lowercase hex.
- * @param target the file to create or replace; untouched unless the download is good.
- * @param progress bytes received, and the cancel request.
- * @return the result.
- */
-inline DownloadResult downloadKitFile (HttpClient& http, const juce::String& url, juce::int64 size,
-                                       const juce::String& sha256, const juce::File& target, DownloadProgress& progress)
+/** One try: download to a ".part", keep it only if whole and verified. */
+inline DownloadResult downloadKitFileOnce (HttpClient& http, const juce::String& url, juce::int64 size,
+                                           const juce::String& sha256, const juce::File& target,
+                                           DownloadProgress& progress)
 {
     const auto part = target.getSiblingFile (target.getFileName() + ".part");
     DownloadResult r;
@@ -226,6 +217,32 @@ inline DownloadResult downloadKitFile (HttpClient& http, const juce::String& url
         r.error = DownloadError::ChecksumMismatch;
     if (r.error == DownloadError::None && ! part.moveFileTo (target)) r.error = DownloadError::CannotWrite;
     part.deleteFile();
+    return r;
+}
+} // namespace detail
+
+/**
+ * Download a catalogue kit to target, verified. A connection that drops or stalls part-way
+ * (the import froze at 64% on Windows, issue 5) is tried again, 3 tries in all; a refusal, a
+ * wrong checksum, a write error or Cancel is not.
+ * @param http the network.
+ * @param url the catalogue's url for the kit.
+ * @param size the catalogue's size, in bytes.
+ * @param sha256 the catalogue's SHA-256, lowercase hex.
+ * @param target the file to create or replace; untouched unless the download is good.
+ * @param progress bytes received, and the cancel request.
+ * @return the result.
+ */
+inline DownloadResult downloadKitFile (HttpClient& http, const juce::String& url, juce::int64 size,
+                                       const juce::String& sha256, const juce::File& target, DownloadProgress& progress)
+{
+    DownloadResult r;
+    for (int attempt = 0; attempt < 3; ++attempt)
+    {
+        r = detail::downloadKitFileOnce (http, url, size, sha256, target, progress);
+        const bool transient = r.error == DownloadError::Truncated || r.error == DownloadError::CannotConnect;
+        if (! transient || progress.cancel) break;
+    }
     return r;
 }
 
