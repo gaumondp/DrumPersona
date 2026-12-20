@@ -120,6 +120,15 @@ public:
                     .withAssociatedComponent (this),
                 [answer] (int r) { answer (r == 1); });
         };
+        warnMixed = [this] (const juce::String& text) {
+            dp::theme::showAlert (juce::MessageBoxOptions()
+                                      .withIconType (juce::MessageBoxIconType::WarningIcon)
+                                      .withTitle (TRANS ("Install or uninstall?"))
+                                      .withMessage (text)
+                                      .withButton (TRANS ("OK"))
+                                      .withAssociatedComponent (this),
+                                  [] (int) {});
+        };
         rebuildRows();
         setSize (720, 520);
     }
@@ -144,10 +153,16 @@ public:
     std::function<void (const std::vector<dp::CatalogKit>&, std::function<void (bool)>)> confirmLicences;
     /** Asks before uninstalling `count` kits and answers true to go on; a test replaces it. */
     std::function<void (int, std::function<void (bool)>)> confirmUninstall;
+    /** Warns that kits to install and installed kits are both checked; a test replaces it. */
+    std::function<void (const juce::String&)> warnMixed;
     /** @return the status shown under the list. */
     juce::String statusText() const { return status_.getText(); }
-    /** The bar of an install that made kits: green, readable in light and dark themes (its text contrasts). */
-    static inline const juce::Colour kDoneColour{ 0xff22a05a };
+    /** The bar of an install that made kits, once everything is written to the disk: dark green. */
+    static inline const juce::Colour kDoneColour{ 0xff15652f };
+    /** The bar while an install runs: pale green. */
+    static inline const juce::Colour kBusyColour{ 0xff9ad6ae };
+    /** The height of the bar. */
+    static constexpr int kBarHeight = 36;
     /** Close: the window hides (set by the window). */
     std::function<void()> onClose;
 
@@ -163,7 +178,7 @@ public:
         r.removeFromBottom (8);
         status_.setBounds (r.removeFromBottom (90));
         r.removeFromBottom (6);
-        progressBar_.setBounds (r.removeFromBottom (20));
+        progressBar_.setBounds (r.removeFromBottom (kBarHeight));
         r.removeFromBottom (6);
         view_.setBounds (r);
         layoutRows();
@@ -228,9 +243,9 @@ private:
             return r.state == dp::KitInstallState::Installed || r.kit.withdrawn;
         };
         const std::pair<const char*, std::function<bool (const KitLibrary::Row&)>> sections[] = {
-            { NEEDS_TRANS ("Drum kits"),
+            { NEEDS_TRANS ("Available drum kits"),
               [&] (const KitLibrary::Row& r) { return ! installed (r) && ! r.kit.percussion; } },
-            { NEEDS_TRANS ("Percussion"),
+            { NEEDS_TRANS ("Available percussion"),
               [&] (const KitLibrary::Row& r) { return ! installed (r) && r.kit.percussion; } },
             { NEEDS_TRANS ("Installed"), installed },
         };
@@ -313,11 +328,8 @@ private:
         for (const auto& o : library_.outcomes())
             failed = failed || (! o.ok() && o.download.error != DownloadError::Cancelled);
         reportBtn_.setEnabled (! busy && failed);
-        if (busy && finished_) // a new job: the bar is the theme's again
-        {
-            finished_ = false;
-            progressBar_.removeColour (juce::ProgressBar::foregroundColourId);
-        }
+        if (busy && finished_) finished_ = false; // a new job: the bar is pale again
+        if (busy) progressBar_.setColour (juce::ProgressBar::foregroundColourId, kBusyColour);
         progressBar_.setVisible (busy || finished_);
         if (busy)
             startTimerHz (10);
@@ -334,6 +346,7 @@ private:
             library_.setStatus (TRANS ("Kits to install and installed kits are both checked: install and uninstall one "
                                        "after the other. Uncheck one group, then click again."));
             showStatus();
+            if (warnMixed) warnMixed (library_.statusText()); // a sentence under the list is easy to miss
             return;
         }
         juce::Component::SafePointer<KitLibraryPanel> self (this);
@@ -342,20 +355,29 @@ private:
             if (! confirmUninstall) return;
             confirmUninstall ((int) remove.size(), [self, remove] (bool yes) {
                 if (self == nullptr || ! yes) return;
-                self->library_.uninstall (remove);
-                self->rebuildRows();
-                self->showStatus();
-                if (self->onInstalled_) self->onInstalled_(); // the kit picker lists them no more
+                self->library_.uninstallAsync (remove, [self] { self->uninstallDone(); });
+                self->updateControls(); // the pale bar shows at once, before the first kit goes
             });
             return;
         }
         if (kits.empty() || ! confirmLicences) return;
         confirmLicences (kits, [self, kits] (bool yes) {
             if (self == nullptr || ! yes) return;
-            self->library_.install (kits, [self] {
-                if (self != nullptr) self->jobDone (true);
+            // The pale bar paints first: install() reads the installed kits on this thread before
+            // it hands the downloads to the worker, and that must not freeze a bar-less window.
+            self->progress_ = -1.0; // JUCE's "busy" bar
+            self->installBtn_.setEnabled (false);
+            self->checkBtn_.setEnabled (false);
+            self->progressBar_.setColour (juce::ProgressBar::foregroundColourId, kBusyColour);
+            self->progressBar_.setVisible (true);
+            self->status_.setText (TRANS ("Preparing the install..."), false);
+            juce::MessageManager::callAsync ([self, kits] {
+                if (self == nullptr) return;
+                self->library_.install (kits, [self] {
+                    if (self != nullptr) self->jobDone (true);
+                });
+                self->updateControls();
             });
-            self->updateControls();
         });
     }
 
@@ -408,6 +430,19 @@ private:
         if (installed && made && onInstalled_) onInstalled_();
     }
 
+    /** The uninstall is over: the bar is full and dark green, the rows and the kit picker follow. */
+    void uninstallDone()
+    {
+        finished_ = true;
+        progress_ = 1.0;
+        progressBar_.setColour (juce::ProgressBar::foregroundColourId, kDoneColour);
+        progressBar_.setVisible (true);
+        stopTimer();
+        rebuildRows();
+        showStatus();
+        if (onInstalled_) onInstalled_(); // the kit picker lists them no more
+    }
+
     bool finished_ = false; // the last install made kits: its full bar shows
 
     void showStatus() { status_.setText (library_.statusText(), false); }
@@ -416,8 +451,9 @@ private:
     {
         progress_ = library_.fraction();
         const auto name = library_.currentName();
-        status_.setText (name.isNotEmpty() ? dp::plug::fillIn (TRANS ("Downloading %1..."), { name })
-                                           : TRANS ("Reading the kit list on GitHub..."),
+        status_.setText (library_.uninstalling() ? dp::plug::fillIn (TRANS ("Uninstalling %1..."), { name })
+                             : name.isNotEmpty() ? dp::plug::fillIn (TRANS ("Downloading %1..."), { name })
+                                                 : TRANS ("Reading the kit list on GitHub..."),
                          false);
         if (! library_.busy()) updateControls();
     }

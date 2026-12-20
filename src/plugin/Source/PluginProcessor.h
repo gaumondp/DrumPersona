@@ -1359,9 +1359,11 @@ private:
     /**
      * Write a user patch to the user library (its file is <id>.xml, or the file already carrying its id).
      * @param patch the patch.
+     * @param isNew true for a patch just given a fresh id: no other file can carry it, so the
+     *        folder is not searched (an import writes hundreds).
      * @return false when it could not be written.
      */
-    static bool writeUserPatch (const dp::PatchDef& patch);
+    static bool writeUserPatch (const dp::PatchDef& patch, bool isNew = false);
     // What the audio thread needs from the loaded style: its meter and its
     // subdivision, packed (num << 24 | den << 16 | subdivision) so setStyle can
     // change them without a data race. Updated by publishStyleGrid().

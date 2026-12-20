@@ -491,6 +491,118 @@ TEST_CASE ("a finished install leaves the progress bar full and green until the 
     CHECK (panel.statusText().contains ("1 kit installed"));
     CHECK (bar->isVisible()); // done: it stays, full
     CHECK (bar->findColour (juce::ProgressBar::foregroundColourId) == ui::KitLibraryPanel::kDoneColour);
+    CHECK (bar->getHeight() >= ui::KitLibraryPanel::kBarHeight);
     CHECK (proc.uninstallCatalogKit ("gr33nbar") == 1);
+    clearCatalogState();
+}
+
+TEST_CASE ("the install bar reaches 100% only when the last kit is written, not at its last byte", "[kitlib][progress]")
+{
+    using L = dp::ui::KitLibrary;
+    CHECK (L::jobFraction (0, 1, 0, 100) == 0.0);
+    CHECK (L::jobFraction (0, 1, 100, 100) < 1.0); // every byte received: still verifying and writing
+    CHECK (L::jobFraction (1, 2, 100, 100) < 1.0);
+    CHECK (L::jobFraction (1, 2, 100, 100) > L::jobFraction (0, 2, 100, 100));
+    CHECK (ui::KitLibraryPanel::kBusyColour != ui::KitLibraryPanel::kDoneColour);
+}
+
+TEST_CASE ("uninstalling shows a busy bar that moves kit by kit and leaves the message loop free", "[kitlib][progress]")
+{
+    clearCatalogState();
+    const auto bytes = dp::synth::test::testSoundFont();
+    juce::MemoryBlock body (bytes.data(), bytes.size());
+    auto fake = std::make_shared<Fake>();
+    fake->answers[juce::String (kAsset)] = { 200, body };
+    DrumPersonaProcessor proc;
+    proc.prepareToPlay (48000.0, 512);
+    ui::KitLibrary lib (fake, proc);
+    CatalogKit a;
+    a.id = "aaaaaaa2";
+    a.name = "Kit A";
+    a.licence = "CC0-1.0";
+    a.url = kAsset;
+    a.size = body.getSize();
+    a.sha256 = juce::SHA256 (body).toHexString().toStdString();
+    auto b = a;
+    b.id = "bbbbbbb2";
+    b.name = "Kit B";
+    lib.install ({ a, b }, [] {});
+    settle (lib);
+    REQUIRE (lib.outcomes().size() == 2);
+    REQUIRE (lib.outcomes()[0].ok());
+    REQUIRE (lib.outcomes()[1].ok());
+    const auto kitA = lib.outcomes()[0].kitIds[0];
+
+    bool done = false;
+    REQUIRE (lib.uninstallAsync ({ a, b }, [&done] { done = true; }));
+    CHECK (lib.busy()); // the bar can show at once: nothing is removed yet
+    CHECK (userFileForId (kitA, "kits").existsAsFile());
+    CHECK (lib.currentName() == "Kit A");
+    CHECK (lib.fraction() == 0.0);
+    double last = 0.0;
+    for (int i = 0; i < 300 && ! done; ++i)
+    {
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (5);
+        if (! done) CHECK (lib.fraction() < 1.0); // full only once the job is over
+        if (! done) CHECK (lib.fraction() >= last);
+        if (! done) last = lib.fraction();
+    }
+    REQUIRE (done);
+    CHECK_FALSE (lib.busy());
+    CHECK (lib.statusText().contains ("2 kits uninstalled"));
+    CHECK_FALSE (userFileForId (kitA, "kits").existsAsFile());
+    clearCatalogState();
+}
+
+TEST_CASE ("uninstalling a kit reads each sound file a few times, not once per pad", "[kitlib][progress]")
+{
+    clearCatalogState();
+    const auto bytes = dp::synth::test::testSoundFont();
+    juce::MemoryBlock body (bytes.data(), bytes.size());
+    auto fake = std::make_shared<Fake>();
+    fake->answers[juce::String (kAsset)] = { 200, body };
+    DrumPersonaProcessor proc;
+    proc.prepareToPlay (48000.0, 512);
+    ui::KitLibrary lib (fake, proc);
+    CatalogKit a;
+    a.id = "aaaaaaa3";
+    a.name = "Kit A";
+    a.licence = "CC0-1.0";
+    a.url = kAsset;
+    a.size = body.getSize();
+    a.sha256 = juce::SHA256 (body).toHexString().toStdString();
+    lib.install ({ a }, [] {});
+    settle (lib);
+    REQUIRE (lib.outcomes().size() == 1);
+    REQUIRE (lib.outcomes()[0].ok());
+    const auto files = (long) (userAssetDir ("patches").getNumberOfChildFiles (juce::File::findFiles)
+                               + userAssetDir ("kits").getNumberOfChildFiles (juce::File::findFiles));
+    REQUIRE (files > 3);
+    const auto before = userFileReads.load();
+    CHECK (proc.uninstallCatalogKit (a.id) == 1);
+    const auto reads = userFileReads.load() - before;
+    std::cout << "uninstall: " << reads << " reads for " << files << " user files\n";
+    CHECK (reads <= 4 * files); // a pass over the folders, not one per pad (the freeze of 730 sounds)
+    clearCatalogState();
+}
+
+TEST_CASE ("importing a SoundFont reads the sound folder a few times, not once per new sound", "[kitlib][progress]")
+{
+    clearCatalogState();
+    const auto bytes = dp::synth::test::testSoundFont();
+    juce::TemporaryFile tmp (".sf2");
+    REQUIRE (tmp.getFile().replaceWithData (bytes.data(), bytes.size()));
+    DrumPersonaProcessor proc;
+    const auto first = proc.importSoundFont (tmp.getFile(), nullptr); // a library with sounds in it
+    REQUIRE (first.error.isEmpty());
+    const auto patchesBefore = (long) userAssetDir ("patches").getNumberOfChildFiles (juce::File::findFiles);
+    REQUIRE (patchesBefore > 3);
+    const auto before = userFileReads.load();
+    const auto second = proc.importSoundFont (tmp.getFile(), nullptr);
+    REQUIRE (second.error.isEmpty());
+    const auto reads = userFileReads.load() - before;
+    const auto made = (long) userAssetDir ("patches").getNumberOfChildFiles (juce::File::findFiles) - patchesBefore;
+    std::cout << "import: " << reads << " reads for " << made << " new sounds over " << patchesBefore << "\n";
+    CHECK (reads <= 2 * (patchesBefore + made)); // GeneralUser GS made ~500 sounds over 730: it froze
     clearCatalogState();
 }

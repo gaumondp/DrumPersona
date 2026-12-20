@@ -327,8 +327,8 @@ so check it before you share or sell anything made with it.
 **The Kit Library.** **Kit Library…** (in the kit toolbar, with **Edit kit**
 on) or **Install ready-to-go kits from GitHub…** (near the end of the kit picker, before
 **Import .sf2 or .sfz from your disk…**) opens the list of the free kits of the
-DrumPersona catalogue, by name and size, in three parts: *Drum kits*,
-*Percussion*, and *Installed* (a kit whose file changed since you installed it
+DrumPersona catalogue, by name and size, in three parts: *Available drum kits*,
+*Available percussion*, and *Installed* (a kit whose file changed since you installed it
 shows *New version* and can be installed again). Check the kits you want, then
 **Install selected**: DrumPersona shows each licence once, with its author and
 the author's page, and installs nothing until you accept. Each file is downloaded, checked against the

@@ -123,8 +123,12 @@ inline juce::String fillIn (juce::String text, std::initializer_list<juce::Strin
  * @param f the file.
  * @return its text, or empty when it is missing, unreadable or too big.
  */
+/** User files read so far by readUserFile, for the tests that bound a job's disk reads. */
+inline std::atomic<long> userFileReads{ 0 };
+
 inline std::string readUserFile (const juce::File& f)
 {
+    ++userFileReads;
     if (! f.existsAsFile() || ! dp::withinSizeLimit ((std::size_t) std::max<juce::int64> (0, f.getSize()))) return {};
     return f.loadFileAsString().toStdString();
 }
