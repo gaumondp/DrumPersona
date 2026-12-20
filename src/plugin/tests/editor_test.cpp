@@ -2870,8 +2870,8 @@ TEST_CASE ("the kit library opens from the kit picker with no network, a box per
         juce::StringArray titles;
         for (auto* l : descendants<juce::Label> (panel))
             if (l->getFont().isBold()) titles.add (l->getText());
-        CHECK (titles.contains (TRANS ("Drum kits")));
-        CHECK (titles.contains (TRANS ("Percussion"))); // Buskmans Holiday, World Percussion
+        CHECK (titles.contains (TRANS ("Available drum kits")));
+        CHECK (titles.contains (TRANS ("Available percussion"))); // Buskmans Holiday, World Percussion
         auto* box = panel.toggleFor ("nemfgz5n");
         REQUIRE (box != nullptr);
         CHECK (box->getButtonText().contains ("Black Pearl"));
@@ -2952,8 +2952,13 @@ TEST_CASE ("the kit library uninstalls the installed kits checked, and refuses a
             asked = true;
             answer (true);
         };
+        juce::String warned;
+        panel.warnMixed = [&warned] (const juce::String& text) {
+            warned = text;
+        };
         action->triggerClick();
         pumpUntil ([&] { return panel.statusText().contains (TRANS ("one after the other")); });
+        CHECK (warned.contains (TRANS ("one after the other"))); // an alert, not only the status line
         CHECK_FALSE (asked); // refused: one after the other
         CHECK (panel.statusText().contains (TRANS ("one after the other")));
         CHECK (dp::plug::userFileForId ("instk001", "kits").existsAsFile());

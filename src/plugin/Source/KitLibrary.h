@@ -128,14 +128,29 @@ public:
         http_->abort();
     }
 
+    /** Share of a kit's slot that the download fills; the rest is verifying and writing it to the disk. */
+    static constexpr double kDownloadShare = 0.9;
+
+    /**
+     * @param i the kit being installed (0-based).
+     * @param n the kits in the job.
+     * @param received bytes downloaded of that kit.
+     * @param size its total.
+     * @return 0 to 1 over the whole job. Reaches 1 only once the last kit is written to the disk
+     *         (the job is over), never when its last byte arrives.
+     */
+    static double jobFraction (int i, int n, double received, double size)
+    { return ((double) i + kDownloadShare * juce::jlimit (0.0, 1.0, received / size)) / (double) n; }
+
     /** @return 0 to 1 over the whole job, for the progress bar. */
     double fraction() const
     {
         const auto n = (int) queue_.size();
         const int i = current_;
+        if (uninstalling_) return n == 0 ? 0.0 : juce::jmin ((double) i, (double) n - 0.01) / (double) n;
         if (n == 0 || i < 0 || i >= n) return busy_ ? -1.0 : 0.0; // -1: JUCE's "busy" bar
         const auto size = (double) juce::jmax<std::uint64_t> (1, queue_[(std::size_t) i].size);
-        return ((double) i + juce::jlimit (0.0, 1.0, (double) progress_.received / size)) / (double) n;
+        return jobFraction (i, n, (double) progress_.received, size);
     }
 
     /** @return the name of the kit being downloaded, or empty. */
@@ -174,6 +189,33 @@ public:
                                 { juce::String (removed) });
         return true;
     }
+
+    /**
+     * Uninstall kits one per turn of the message loop, so the window paints its bar and answers
+     * between two kits instead of freezing (the kits and the processor's layers are the message
+     * thread's: the work stays on it, in small steps).
+     * @param kits the catalogue kits to uninstall.
+     * @param done called on the message thread at the end.
+     * @return false while a check, an install or an uninstall runs (nothing is done).
+     */
+    bool uninstallAsync (std::vector<dp::CatalogKit> kits, std::function<void()> done)
+    {
+        if (busy_ || isThreadRunning() || kits.empty()) return false;
+        busy_ = true;
+        uninstalling_ = true;
+        queue_ = std::move (kits);
+        current_ = 0;
+        removed_ = 0;
+        done_ = std::move (done);
+        status_.clear();
+        juce::MessageManager::callAsync ([this, alive = alive_] {
+            if (*alive) uninstallStep();
+        });
+        return true;
+    }
+
+    /** @return true while an uninstall runs. */
+    bool uninstalling() const { return uninstalling_; }
 
     /**
      * What went wrong, then what to do, in one or two plain sentences, translated.
@@ -377,6 +419,28 @@ private:
         for (const auto& f : failed) status_ << "\n" << f;
     }
 
+    /** One kit of the uninstall, then the next turn of the message loop. */
+    void uninstallStep()
+    {
+        const int i = current_;
+        if (i < (int) queue_.size())
+        {
+            removed_ += proc_.uninstallCatalogKit (queue_[(std::size_t) i].id) > 0 ? 1 : 0;
+            current_ = i + 1;
+            juce::MessageManager::callAsync ([this, alive = alive_] {
+                if (*alive) uninstallStep();
+            });
+            return;
+        }
+        status_ = removed_ == 1
+            ? TRANS ("1 kit uninstalled. Its kits are in the trash of your user folder.")
+            : dp::plug::fillIn (TRANS ("%1 kits uninstalled. Their kits are in the trash of your user folder."),
+                                { juce::String (removed_) });
+        busy_ = false;
+        uninstalling_ = false;
+        if (done_) done_();
+    }
+
     void finishCheck()
     {
         if (onlineResult_.error != DownloadError::None)
@@ -413,6 +477,8 @@ private:
     DownloadProgress progress_;
     std::atomic<bool> busy_{ false };
     std::atomic<int> current_{ -1 };
+    bool uninstalling_ = false; // message thread
+    int removed_ = 0;           // the uninstall's kits removed so far (message thread)
     std::shared_ptr<std::atomic<bool>> alive_ = std::make_shared<std::atomic<bool>> (true);
     std::function<void()> job_, finish_, done_;
     // Written by the worker while busy, read on the message thread once done.

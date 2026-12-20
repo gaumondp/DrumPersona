@@ -205,9 +205,14 @@ std::optional<dp::PatchDef> loadPatchById (const juce::String& id)
 /** @return a fresh patch id no patch carries. */
 juce::String freshPatchId()
 {
-    const auto taken = assetIds ("patches");
+    // shortcut: a random id whose <id>.xml is free, without listing the library: asking assetIds
+    // re-read every sound after each write (an import of 500 sounds over 730 froze the window).
+    // A file saved under another name, or a shipped sound, with the same random id is not seen
+    // (odds near 1e-12);
+    // upgrade to a cached id set if ids ever stop being random.
+    const auto dir = userAssetDir ("patches");
     juce::String id;
-    do { id = juce::String (dp::shortUuid()); } while (taken.contains (id));
+    do { id = juce::String (dp::shortUuid()); } while (dir.getChildFile (id + ".xml").existsAsFile());
     return id;
 }
 } // namespace
@@ -223,7 +228,7 @@ std::optional<dp::PatchDef> DrumPersonaProcessor::padPatch (dp::Piece piece) con
 bool DrumPersonaProcessor::isUserPatch (const juce::String& patchId)
 { return patchId.isNotEmpty() && userFileForId (patchId, "patches").existsAsFile(); }
 
-bool DrumPersonaProcessor::writeUserPatch (const dp::PatchDef& patch)
+bool DrumPersonaProcessor::writeUserPatch (const dp::PatchDef& patch, bool isNew)
 {
     const std::string file = patch.id + ".xml";
     if (! dp::isSafeRelative (file)) return false; // the id must be a safe stem
@@ -231,7 +236,7 @@ bool DrumPersonaProcessor::writeUserPatch (const dp::PatchDef& patch)
     if (! dp::withinSizeLimit (xml.size())) return false;
     // <id>.xml first: no scan of the folder on every slider move.
     auto target = userAssetDir ("patches").getChildFile (file);
-    if (! target.existsAsFile())
+    if (! isNew && ! target.existsAsFile())
         if (const auto other = userFileForId (juce::String (patch.id), "patches"); other.existsAsFile()) target = other;
     return writeUserFile (target, xml);
 }
@@ -541,7 +546,7 @@ DrumPersonaProcessor::SoundFontImport DrumPersonaProcessor::importSoundFont (con
             patch.params = { { "bank", (float) preset.bank },
                              { "preset", (float) preset.preset },
                              { "key", (float) key } };
-            return writeUserPatch (patch) ? patch.id : std::string();
+            return writeUserPatch (patch, true) ? patch.id : std::string();
         };
         int voiced = 0;
         for (auto& pad : kit.pieces)
@@ -758,7 +763,7 @@ DrumPersonaProcessor::SoundFontImport DrumPersonaProcessor::importSfz (const juc
         if (fromCatalog != nullptr) patch.license = fromCatalog->licence;
         patch.params = { { "key", (float) key } };
         for (const auto& [n, v] : cc) patch.params.emplace_back ("cc" + std::to_string (n), (float) v);
-        return writeUserPatch (patch) ? patch.id : std::string();
+        return writeUserPatch (patch, true) ? patch.id : std::string();
     };
     for (auto& pad : kit.pieces)
     {
@@ -867,7 +872,7 @@ int DrumPersonaProcessor::refreshCatalogKitMap (const dp::CatalogKit& from)
             if (sf2) patch.params = { { "bank", (float) paramOf ("bank") }, { "preset", (float) paramOf ("preset") } };
             patch.params.emplace_back ("key", (float) key);
             for (const auto& [n, v] : cc) patch.params.emplace_back ("cc" + std::to_string (n), (float) v);
-            return writeUserPatch (patch) ? patch.id : std::string();
+            return writeUserPatch (patch, true) ? patch.id : std::string();
         };
         // Only what the new map adds, on pads the user has not decided about: a pad present, muted,
         // redirected or taken out (an entry of the old map) is left as it is.
@@ -926,11 +931,24 @@ int DrumPersonaProcessor::uninstallCatalogKit (const std::string& catalogId)
     // The kits made from it, their sounds, and the SoundFont files and SFZ folders those sounds play.
     juce::StringArray kits, patches;
     std::set<std::string> fonts, sfzFolders;
+    // Each user folder read once, by id: asking userFileForId per pad read every sound file once
+    // per pad (730 sounds by 500 pads froze the window, beachball on uninstall).
+    const auto userFiles = [] (const char* category) {
+        std::map<juce::String, juce::File> out;
+        if (auto dir = userAssetDir (category); dir.isDirectory())
+            for (const auto& f : dir.findChildFiles (juce::File::findFiles, false, "*.xml"))
+                if (auto id = assetIdAs (readUserFile (f), category); id.isNotEmpty()) out.emplace (id, f);
+        return out;
+    };
+    const auto kitFiles = userFiles ("kits");
+    const auto patchFiles = userFiles ("patches");
+    std::map<juce::String, std::string> patchXml; // every patch's text, user files first
+    for (const auto& e : *assetList ("patches")) patchXml.emplace (e.id, e.xml);
     for (const auto& e : *assetList ("kits"))
     {
         auto r = dp::loadKitXml (e.xml);
         const auto* k = std::get_if<dp::KitDef> (&r);
-        if (k == nullptr || k->origin.catalogId != catalogId || ! userFileForId (e.id, "kits").existsAsFile()) continue;
+        if (k == nullptr || k->origin.catalogId != catalogId || kitFiles.count (e.id) == 0) continue;
         kits.add (e.id);
         std::vector<std::string> ids; // each pad's sound, and its brush and mallet sounds
         for (const auto& pad : k->pieces)
@@ -939,9 +957,13 @@ int DrumPersonaProcessor::uninstallCatalogKit (const std::string& catalogId)
             for (const auto& a : pad.articulations) ids.push_back (a.voicePatch);
         }
         for (const auto& id : ids)
-            if (const auto p = loadPatchById (juce::String (id)); p
-                && (p->engine == dp::EngineKind::SoundFont || p->engine == dp::EngineKind::Sfz)
-                && isUserPatch (juce::String (p->id)))
+        {
+            const auto x = patchXml.find (juce::String (id));
+            if (x == patchXml.end()) continue;
+            auto pr = dp::loadPatchXml (x->second);
+            const auto* p = std::get_if<dp::PatchDef> (&pr);
+            if (p != nullptr && (p->engine == dp::EngineKind::SoundFont || p->engine == dp::EngineKind::Sfz)
+                && patchFiles.count (juce::String (p->id)) > 0)
             {
                 patches.addIfNotAlreadyThere (juce::String (p->id));
                 (p->engine == dp::EngineKind::SoundFont ? fonts : sfzFolders)
@@ -949,12 +971,13 @@ int DrumPersonaProcessor::uninstallCatalogKit (const std::string& catalogId)
                                  ? p->model
                                  : sfzFolderOf (p->model).getFileName().toStdString());
             }
+        }
     }
     const auto userRoot = dataRoot().getFullPathName().toStdString(); // the one trash is under the data folder
     int removed = 0;
     for (const auto& id : kits)
         if (deleteUserKit (id)) ++removed;
-    for (const auto& id : patches) dp::trash (userRoot, userFileForId (id, "patches").getFullPathName().toStdString());
+    for (const auto& id : patches) dp::trash (userRoot, patchFiles.at (id).getFullPathName().toStdString());
     // A file another sound still plays (a kit made by hand from the same file) stays.
     for (const auto& e : *assetList ("patches"))
         if (auto r = dp::loadPatchXml (e.xml); auto* p = std::get_if<dp::PatchDef> (&r))
