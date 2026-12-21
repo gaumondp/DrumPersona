@@ -235,7 +235,7 @@ files that share ONE groove (same meter, same feel); measure them first with
 
 ## The song-structure editor (per-part settings)
 
-The song structure is edited **in the plug-in**, under *Song structure*. Each
+The song structure is edited **in the plug-in**, in the *Parts* section. Each
 row carries the part's structure — kind, bars, repeats, link, lock, order — and
 the Part panel (its tabs Part setup, Pocket, Habits, Fill) carry the rest of
 the selected part; the user manual (sections 6 to 12) describes them. All of it

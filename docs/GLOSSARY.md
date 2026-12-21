@@ -92,7 +92,7 @@ label is shown in **bold** next to its full name.
 
 ## Structure-editor columns
 
-The column headers above the *Song structure* rows, left to right; the other per-part settings are in the **Part panel**:
+The column headers above the rows of the *Parts* section, left to right; the other per-part settings are in the **Part panel**:
 
 | Label | Full name | Meaning |
 |---|---|---|
@@ -218,5 +218,6 @@ The internal piece names a kit maps to GM notes. **Hat** = hi-hat.
 | **schema_version** | An asset file's data-stability version, used to migrate older files safely on load. |
 | **Atomic write** | Save via a temporary file + rename, so a crash mid-save never corrupts the existing file. |
 | **Bar Lab** | The window that shows each bar of the song note by note, as it plays (see *The Bar Lab* in the user manual). |
+| **Playhead line** | The line that moves over the bars of the Bar Lab while the host plays. With *Follow* on, the view turns the page when the line leaves the bars it shows. |
 | **Note edit** | A note set in the Bar Lab (or a step kept silent there), played over the composed bar and kept through every recompose. It belongs to its bar, to that bar on every repeat, or to every bar of its part (its *scope*), and follows its part when the song changes around it. |
 | **Freeze bar** | Turn a bar's notes as it plays now into note edits, so recomposing no longer changes it. |
