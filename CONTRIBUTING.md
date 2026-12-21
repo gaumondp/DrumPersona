@@ -18,10 +18,20 @@ ctest --test-dir src/build --output-on-failure
 clang-format --dry-run --Werror $(git ls-files 'src/*.cpp' 'src/*.hpp' 'src/*.h')
 ```
 
-All must pass before a PR is merged. CI also runs `clang-tidy` on the pure core
-and validates the plug-in with `pluginval` and `clap-validator`; the core builds
-and tests on Linux, macOS and Windows. For compiling, bundling the plug-in and
-installing it in a DAW, see `docs/BUILD.md`.
+All must pass before a PR is merged. `tools/ci_local.sh` runs on a Mac what the CI
+runs there (the lints, `clang-format`, `clang-tidy` on the pure core, the core
+tests); `--full` adds the render and plug-in tests and `pluginval`. The CI builds
+and tests the core on Linux, macOS and Windows, builds the plug-in on Linux and
+Windows, validates it on macOS with `pluginval` and `clap-validator`, and runs the
+core under the address, undefined-behaviour and thread sanitizers. For compiling,
+bundling the plug-in and installing it in a DAW, see `docs/BUILD.md`.
+
+**Pull requests.** `main` takes changes only through a pull request from a branch,
+with every CI job green and the branch up to date. The pull request template asks
+what changes, which test proves it, and whether it touches the network, files, the
+build, the CI or the audio thread. The `red-flags` job lists what a reviewer reads
+first: network, process and file-deletion code, build fetches, encoded blobs,
+binaries and files over 1 MB.
 
 **Supply chain.** Every GitHub Action and every fetched dependency is pinned to a
 full commit SHA (a tag can be moved), and the CI token is read-only; the

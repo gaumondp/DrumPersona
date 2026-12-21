@@ -20,11 +20,12 @@
   <img alt="Formats" src="https://img.shields.io/badge/formats-CLAP%20%7C%20VST3%20%7C%20AU-lightgrey">
 </p>
 
-A rule-based drum performance engine, shipped as a CLAP / VST3 (and AU)
-instrument plug-in. It generates expressive, non-looping drum performances from
-**styles** (what a genre plays) and **personas** (how a drummer plays it). It
-**emits MIDI** that you route to the sampler of your choice, and four kits also
-play an internal FM sound (a DX7-compatible engine, the core of Dexed), with the
+A rule-based drum performance engine, shipped as a CLAP / VST3 / AU instrument
+plug-in that a DAW (digital audio workstation, such as REAPER) loads on a track. It
+generates expressive, non-looping drum performances from **styles** (what a genre
+plays) and **personas** (how a drummer plays it). It **emits MIDI** (the notes) that
+you route to the sampler of your choice, and four kits also play an internal FM
+(frequency modulation) sound, a DX7-compatible engine, the core of Dexed, with the
 import of DX7 sound banks (`.syx`) and of SoundFont and SFZ drum kits (`.sf2`,
 `.sfz`).
 
@@ -69,7 +70,8 @@ sampled kit, this is not it (yet).
   drummer could not play). A **Power** dial drives the drummer's decisions, not
   only the volume; parts, fills, intros, endings and linked sections in a song
   structure editor, or a whole song at once from the Song wizard.
-- **Bar Lab**: each bar of the song note by note, as it plays; add, silence or
+- **Bar Lab**: each bar of the song note by note, as it plays, with a playhead
+  line that moves over the bars and the part that plays lit; add, silence or
   re-weight notes on a bar, its repeats or its whole part, copy and paste
   notes, rows and bars, with undo. Your notes survive every recompose.
 - **Any style in any meter**, with every drummer and percussionist — simple,
@@ -150,10 +152,11 @@ full terms.
 
 ## Getting started
 
-Load DrumPersona on an instrument track in your DAW, route its MIDI output to a
-drum sampler (e.g. Steven Slate Drums, Superior Drummer, or any
-General-MIDI-compatible kit) or pick one of its own sound kits, pick a style
-and a drummer, and play. See [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
+Install it from the [Download](#download) section, then load DrumPersona on an
+instrument track in your DAW, route its MIDI output to a drum sampler (e.g. Steven
+Slate Drums, Superior Drummer, or any General-MIDI-compatible kit) or pick one of
+its own sound kits, pick a style and a drummer, and play. See
+[`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 
 ## Documentation
 
@@ -171,6 +174,8 @@ and a drummer, and play. See [`docs/TUTORIAL.md`](docs/TUTORIAL.md).
 - **Developer guide** — create your own styles, drummers, kits and bridges by
   editing XML (structured text files).
   [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md)
+- **Asset XML formats** — every field of those files.
+  [`docs/ASSET_XML_FORMATS.md`](docs/ASSET_XML_FORMATS.md)
 - **Themes** — the built-in themes (flat and Metal), and how to make your own
   with a theme file. [`docs/THEME.md`](docs/THEME.md)
 - **Files and removal** — where DrumPersona's files are on macOS, Windows and

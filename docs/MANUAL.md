@@ -9,9 +9,11 @@ DrumPersona is a **rule-based drum performance engine**. You do not arrange
 loops — you choose *what* genre plays (a **style**) and *how* a drummer plays it
 (a **persona**), and the engine composes a non-repeating, human-feeling
 performance. It **emits MIDI** (Musical Instrument Digital Interface) that you
-route to your own drum sampler for sound; two kits also play an **internal FM
+route to your own drum sampler for sound; four kits also play an **internal FM
 sound**, and a SoundFont you import plays its own samples (section 1,
-[The internal sound](#the-internal-sound-fm)).
+[The internal sound](#the-internal-sound-fm)). To install or remove DrumPersona,
+see the **Download** section of the [`README`](../README.md) and
+[`FILES_AND_REMOVAL.md`](FILES_AND_REMOVAL.md).
 
 > **No samples shipped.** DrumPersona ships **no audio samples**. For a realistic
 > acoustic kit, import a SoundFont (`.sf2`) you have, or hear it through a
@@ -59,6 +61,8 @@ sound**, and a SoundFont you import plays its own samples (section 1,
 - **Rule-based composition**, never a loop library: grooves are generated with
   a human 1/f micro-timing feel and a limb-playability resolver (no part a real
   drummer could not play).
+- **Bar Lab**: each bar of the song note by note as it plays, with a playhead
+  line, and your own notes kept over every recompose (section 15).
 - **Any style in any meter** — simple, compound and asymmetric (5/4, 7/8, 9/8,
   15/16…), x/2 and x/4 up to 16 beats, x/8 and x/16 up to 32; every style
   re-laid on the bar's groups, following the host's meter changes bar by bar.
@@ -73,6 +77,9 @@ sound**, and a SoundFont you import plays its own samples (section 1,
 - **16 stereo outputs** for the internal sound, each with its compressor, reverb,
   volume and MIDI channel, and **7 output layouts** that spread a kit over them.
 - **Editable drummer personas** (drummer editor, or measured from your MIDI).
+- **A kit library**: free sampled kits to install, on a click (section 1, *The
+  Kit Library*).
+- **An English, French and Spanish interface.**
 - **Stable, safe data**: your edits live separately from shipped content and are
   never overwritten by an update; writes are atomic; a deleted file goes to a
   trash folder.
@@ -749,8 +756,8 @@ kept to its structure; the columns are named above the rows:
   does, in [section 7](#7-linked-parts-shared-groups)). The list offers only
   the earlier parts of the part's kind. Every member of a group shows the
   group's letter: the first one reads *A (lead)*, the others *A — with 2*.
-  Same-kind parts link by default; the **▾** beside **+ Add part** chooses
-  how new parts link: *linked, same settings* (the default), *linked, same
+  Same-kind parts link by default; **New part options ▾**, beside **+ Add
+  part**, chooses how new parts link: *linked, same settings* (the default), *linked, same
   settings and notes*, or *independent*. The choice is kept with the project.
 - **Lock** — the padlock keeps the part's notes as they are now
   ([section 8](#8-locking-a-part)).
@@ -770,8 +777,9 @@ kept to its structure; the columns are named above the rows:
     only its settings;
   - **Unlink from part N**, and **Remove this part**.
 - **Undo** — after you add, remove, move, retype or link a part, or pick a
-  take, a note under **+ Add part** says when and what changed, with an
-  **Undo** button that brings the song back as it was just before. The **▾**
+  take, a note on the line under **+ Add part** (beside **Bar Lab** and **Song
+  wizard…**) says when and what changed, with an **Undo** button that brings the
+  song back as it was just before. The **▾**
   beside it lists the last five such edits, newest first: picking one goes
   back to the song as it was before it, taking it back with every edit after
   it. A setting you change in the meantime (a part power, Half time…) empties
@@ -845,8 +853,8 @@ parts (the first member left in a group becomes its head).
 
 ### The Song wizard
 
-**Song wizard…**, on the row of **+ Add part**, builds the whole song at once
-in its own window. It is greyed while the host plays. Nothing changes in the
+**Song wizard…**, on the line under the part rows, beside **Bar Lab**, builds the
+whole song at once in its own window. It is greyed while the host plays. Nothing changes in the
 project until you click **Create the song**; Cancel (or Escape) leaves it as
 it was.
 
@@ -1271,9 +1279,10 @@ or one you made. Select it in the **Drummer** picker, then **Drummer ▾ › Ren
 
 ## 15. The Bar Lab
 
-The **Bar Lab** button, under the part rows, opens a window that shows each bar
-of the song note by note, exactly as it plays (the same notes a `.mid` export
-writes).
+The **Bar Lab** button, on the line under the part rows (beside **Song wizard…**),
+opens a window that shows each bar of the song note by note, exactly as it plays
+(the same notes a `.mid` export writes). While the host plays, a **playhead
+line** moves over the bars, as in a DAW (digital audio workstation).
 
 - **The grid** has one row per piece: the everyday pieces (crash, hi-hat, hi-hat
   foot, snare, kick), the kit's toms, and every piece the bar plays. *More
@@ -1287,11 +1296,16 @@ writes).
   open, a ring open; the foot is a triangle on its own row.
 - **The strip at the bottom** is the whole song, one box per bar, under its
   part's name and in its part's colour. Click a bar to see it; a padlock marks
-  a locked part.
+  a locked part. While the host plays, the part that plays is lit (its name
+  band and its bars) and its playing bar is lit most.
 - **The top bar**: ◀ ▶ (or the arrow keys) step from bar to bar; the chip says
   the part, the bar in the part and the bar in the song; *Drums* and
   *Percussion* choose the player; *Recompose* gives the bar's part a new take;
-  *Follow* keeps the view on the bar that plays (choosing a bar turns it off).
+  *Follow* turns the page as the song plays: the view stays while the playhead
+  is in the bars it shows (one bar, or the 2 to 4 you chose), and moves to the
+  bar that plays when the playhead leaves them, from part to part, and back to
+  the start when the song loops (choosing a bar turns it off; the playhead line
+  and the lit parts show with Follow off too).
 - **The inspector** on the right has three cards that fold: *Selection* (the
   note you clicked: its piece, velocity and where it comes from), *Bar* (its
   meter, whether it is a fill bar, a repeat, a locked part) and *Legend*. The
@@ -1342,7 +1356,8 @@ A note on a piece the kit does not have plays its stand-in.
 
 ## 16. The pad strip and the kit editor
 
-The strip at the bottom of the window shows one pad per piece (44), laid out in a
+The strip at the bottom of the window shows one pad per piece (43; the pads of the
+percussion slots join them with *Show percussion*, section 4), laid out in a
 fixed order: a given drum always sits in the same slot, so switching kits only
 changes which pads are live — nothing shifts. A pad the kit does not play (e.g.
 Kick 2 on the Standard kit) is drawn pale. **Snare2** is a second
@@ -1668,8 +1683,11 @@ The rest of the documentation set:
 - [`GLOSSARY.md`](GLOSSARY.md) — every acronym and interface term defined.
 - [`DRUMMERS_AND_STYLES.md`](DRUMMERS_AND_STYLES.md) — the shipped drummers and
   styles catalogue.
+- [`POLYRHYTHMS.md`](POLYRHYTHMS.md) — the polyrhythm styles, the drummers who
+  play them, and what a DAW can and cannot do.
 - [`DEVELOPER_GUIDE.md`](DEVELOPER_GUIDE.md) — author your own styles, drummers,
   kits and bridges by editing XML.
+- [`ASSET_XML_FORMATS.md`](ASSET_XML_FORMATS.md) — every field of those XML files.
 - [`THEME.md`](THEME.md) — the built-in themes, and how to make your own.
 - [`FILES_AND_REMOVAL.md`](FILES_AND_REMOVAL.md) — where the files are, per system, and how to remove DrumPersona by hand.
 - [`BUILD.md`](BUILD.md) — compile, bundle and install for a DAW.

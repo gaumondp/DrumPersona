@@ -150,6 +150,15 @@ python3 tools/manual_lint.py --self-test
 
 Local plugin build helper.
 
+## package/ (the installers)
+
+`macos.sh`, `windows.sh` (with `windows.nsi`) and `linux.sh` each take
+`<artefacts-dir> <version> <out-dir>` and build one installer: the macOS `.pkg`, the
+Windows `.exe` and the Linux `.tar.gz`. The `release` workflow runs them (see
+`docs/BUILD.md`, *Releasing*). `macos-uninstall.command` is the macOS uninstaller the
+`.pkg` installs; `test_macos_uninstall.sh` tests it on a fake disk (it runs in the
+`lints` CI job and in `ci_local.sh`).
+
 ## make_brand_assets.py and brand_lint.py
 
 `make_brand_assets.py` makes every logo and icon from the one source drawing
@@ -242,8 +251,8 @@ dp_kit_build --pack <folder> --sfz <path of the .sfz in the folder> --name "<kit
   `Key` for each piece moved off its General MIDI key (`none="true"` when the key plays another
   piece of this kit).
 
-Pack scripts and key maps for the published kits live in drumpersona-kits
-(`tools/pack_sfz_kits.sh`, the `sfz-keys*.json` of each collection). To check a packed kit
+Pack scripts and key maps for the published kits live in the drumpersona-kits
+repository (`pack_sfz_kits.sh`, the `sfz-keys*.json` of each collection). To check a packed kit
 end-to-end, as the plug-in installs it, run the hidden UI test with the archive and the index:
 
 ```

@@ -1,9 +1,11 @@
 # DrumPersona — Tutorial
 
-A five-minute first run, then **two complete worked examples**. (v1 emits MIDI
-— Musical Instrument Digital Interface; you route it to a sampler.) For what any
-control or abbreviation means, see [`GLOSSARY.md`](GLOSSARY.md); for the full
-reference, see [`MANUAL.md`](MANUAL.md).
+A five-minute first run, then **two complete worked examples**. DrumPersona
+composes the drums as MIDI (Musical Instrument Digital Interface: the notes)
+that you route to a drum sampler; four of its kits also make a sound of their
+own, so you can hear it at once. To install it, see the **Download** section of
+the [`README`](../README.md). For what any control or abbreviation means, see
+[`GLOSSARY.md`](GLOSSARY.md); for the full reference, see [`MANUAL.md`](MANUAL.md).
 
 ## 1. Load it and route the MIDI
 
@@ -14,6 +16,10 @@ reference, see [`MANUAL.md`](MANUAL.md).
    Reaper: set the sampler track's input to the DrumPersona track's MIDI output.
 3. Leave the **MIDI map** on **General MIDI (channel 10)** unless your sampler
    needs a specific one (several sampler presets are shipped).
+
+To listen without a sampler, pick the **eKit-Persona-1** kit instead: it plays
+its own FM sound (frequency modulation, as a Yamaha DX7 makes it), no routing
+needed.
 
 ## 2. Pick a style and a drummer
 
@@ -35,17 +41,21 @@ drummers that suit it: a **★** leads their names in the drummer menu.
 
 ## 4. Build a song by parts
 
-In *Song structure*, add **parts** (Intro, Verse, Chorus, Bridge, Outro…). Each
-row holds the part's **Bars**, **Repeats**, **Link** and **Lock**; click a row
-to show its settings in the **Part panel** on the right (tabs *Part setup*,
-*Pocket*, *Habits*, *Fill*). The parts play top to bottom; the song ends after the last
-one.
+In the *Parts* section, add **parts** (Intro, Verse, Chorus, Bridge, Outro…) with
+**+ Add part**, or build a whole song at once with **Song wizard…**: pick a
+shape such as *Pop song*, then **Create the song**. Each row holds the part's
+**Bars**, **Repeats**, **Link** and **Lock**; click a row to show its settings in
+the **Part panel** on the right (tabs *Part setup*, *Pocket*, *Habits*, *Fill*).
+The parts play top to bottom; the song ends after the last one.
 
 ## 5. Shape it
 
 - The **drummer editor** (**Drummer ▾ › Edit custom drummer…**) tweaks feel, ghosts,
   redirection and rudiments, and saves your own drummer — an update never
   overwrites it.
+- The **Bar Lab** button, under the part rows, opens each bar of the song note
+  by note as it plays, with a line that follows the playhead and the part that
+  plays lit; double-click a cell to add or silence a note.
 - The **padlock** on a row keeps a part exactly as it plays now, whatever you
   change elsewhere.
 - **MIDI and reports › Export .mid…** hands the performance to any sequencer.
@@ -61,7 +71,7 @@ Goal: an intro, a verse and a chorus that lifts.
 1. **Route and select.** Load DrumPersona, route its MIDI to your sampler
    (section 1). Set **Style = Basic Rock**, **Drummer = Marge** (laid-back),
    **Kit = Rock Big**, **MIDI map = General MIDI (channel 10)**.
-2. **Build the structure.** In *Song structure*, make three parts:
+2. **Build the structure.** In the *Parts* section, make three parts:
    - `Intro` — 2 bars, 1 repeat
    - `Verse` — 4 bars, 2 repeats
    - `Chorus` — 4 bars, 1 repeat
