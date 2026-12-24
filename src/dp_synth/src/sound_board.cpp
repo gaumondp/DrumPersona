@@ -292,11 +292,12 @@ void SoundBoard::renderInternal (const Voicing& voicing, bool internalOn, dp::Pi
         if (shared && used[shared_.output])
         {
             sharedReverb_.process (sharedL_.data(), sharedR_.data(), sharedWetL_.data(), sharedWetR_.data(), len);
-            for (int i = 0; i < len; ++i)
-            {
-                dl[shared_.output][i] += shared_.level * sharedWetL_[(std::size_t) i];
-                dr[shared_.output][i] += shared_.level * sharedWetR_[(std::size_t) i];
-            }
+            if (! sharedReverb_.silent())
+                for (int i = 0; i < len; ++i)
+                {
+                    dl[shared_.output][i] += shared_.level * sharedWetL_[(std::size_t) i];
+                    dr[shared_.output][i] += shared_.level * sharedWetR_[(std::size_t) i];
+                }
         }
         for (int o = 0; o < outputs; ++o)
         {

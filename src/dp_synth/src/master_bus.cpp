@@ -60,7 +60,7 @@ MasterSettings parseMasterSettings (const std::string& text)
     if (f.size() != 6) return s;
     s.noEffect = f[0] == "1";
     if (const auto v = dp::parseNumber (f[1])) s.compressor = clampf (*v, 0.0f, 1.0f);
-    if (const auto t = dp::parseInt (f[2]); t && *t >= 0 && *t <= 2) s.reverbType = (ReverbType) *t;
+    if (const auto t = dp::parseInt (f[2]); t && *t >= 0 && *t <= 3) s.reverbType = (ReverbType) *t;
     if (const auto v = dp::parseNumber (f[3])) s.reverbSize = clampf (*v, 0.0f, 1.0f);
     if (const auto v = dp::parseNumber (f[4])) s.reverbLevel = clampf (*v, 0.0f, 1.0f);
     if (const auto v = dp::parseNumber (f[5])) s.volumeDb = clampf (*v, kMinMasterDb, kMaxMasterDb);
@@ -115,11 +115,12 @@ void MasterBus::process (float* left, float* right, float* sendL, float* sendR, 
         if (effects && s_.reverbLevel > 0.0f)
         {
             reverb_.process (sendL + at, sendR + at, wetL_.data(), wetR_.data(), len);
-            for (int i = 0; i < len; ++i)
-            {
-                l[i] += s_.reverbLevel * wetL_[(std::size_t) i];
-                r[i] += s_.reverbLevel * wetR_[(std::size_t) i];
-            }
+            if (! reverb_.silent()) // nothing left in the reverb: nothing to add
+                for (int i = 0; i < len; ++i)
+                {
+                    l[i] += s_.reverbLevel * wetL_[(std::size_t) i];
+                    r[i] += s_.reverbLevel * wetR_[(std::size_t) i];
+                }
         }
         for (int i = 0; i < len; ++i)
         {

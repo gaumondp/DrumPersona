@@ -82,6 +82,7 @@ target_sources(DrumPersonaShared INTERFACE
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/ProcessorOutputs.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/ProcessorRhythm.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/ProcessorPrefs.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/Source/Surfaces.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/ProcessorMidiIO.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/ProcessorStyleGrid.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/Source/ProcessorThemes.cpp
@@ -97,6 +98,12 @@ juce_add_binary_data(DrumPersonaAssets SOURCES ${DP_ASSET_XML})
 # colour). Its own namespace, so the asset loader never sees it as XML.
 juce_add_binary_data(DrumPersonaArt NAMESPACE DrumPersonaArt HEADER_NAME DrumPersonaArt.h
     SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/Resources/logo_mark.png")
+
+# The shipped textures (grey, tileable pictures a theme names with <Surface id="..."/>; the id is the
+# file name without its extension). Their own namespace, so the asset loader never sees them.
+file(GLOB DP_SURFACE_IMAGES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Resources/surfaces/*.jpg")
+juce_add_binary_data(DrumPersonaSurfaces NAMESPACE DrumPersonaSurfaces HEADER_NAME DrumPersonaSurfaces.h
+    SOURCES ${DP_SURFACE_IMAGES})
 
 # Build stamp: a human-readable New-York-time timestamp shown at the top of the
 # editor so a stale/cached binary is instantly obvious (copyable text).
@@ -123,6 +130,7 @@ target_compile_definitions(DrumPersonaShared INTERFACE
 target_link_libraries(DrumPersonaShared INTERFACE
     DrumPersonaAssets
     DrumPersonaArt
+    DrumPersonaSurfaces
     dp_rt dp_engine dp_compose dp_synth dp_model dp_time
     juce::juce_audio_utils
     juce::juce_cryptography
@@ -158,7 +166,8 @@ if (DP_BUILD_TESTS)
     add_executable(DrumPersonaUiTests tests/main.cpp tests/editor_test.cpp tests/transport_test.cpp tests/rhythm_test.cpp
                                       tests/kit_state_test.cpp tests/sound_test.cpp tests/download_test.cpp
                                       tests/kit_library_test.cpp tests/layers_test.cpp tests/barlab_test.cpp
-                                      tests/style_grid_state_test.cpp tests/grid_loop_test.cpp)
+                                      tests/style_grid_state_test.cpp tests/grid_loop_test.cpp
+                                      tests/surface_ui_test.cpp)
     target_compile_definitions(DrumPersonaUiTests PRIVATE
         $<TARGET_PROPERTY:DrumPersona,COMPILE_DEFINITIONS>
         JUCE_MODAL_LOOPS_PERMITTED=1)

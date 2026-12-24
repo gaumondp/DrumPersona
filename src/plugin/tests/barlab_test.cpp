@@ -273,7 +273,7 @@ TEST_CASE ("the Bar Lab shows a fill bar as the fill, and says so", "[ui][barlab
 
 TEST_CASE ("the Bar Lab's notes stand 3:1 on their cell in every built-in theme", "[ui][barlab][contrast]")
 {
-    for (const auto& theme : { dp::ThemeDef{}, dp::ThemeDef::lightTheme() })
+    for (const auto& theme : dp::ThemeDef::builtIns())
     {
         const auto c = BarLabColours::of (theme);
         for (auto colour : { c.composed, c.edited, c.accent, c.fill, c.silent })

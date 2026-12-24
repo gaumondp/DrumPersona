@@ -120,3 +120,19 @@ TEST_CASE ("every shipped layout loads, and every kit of the shipped catalogue h
         }
     }
 }
+
+TEST_CASE ("the gated reverb is a reverb an output and the shared room can have, and it is saved by name", "[layout]")
+{
+    auto r = loadOutputLayoutXml (kStudio);
+    REQUIRE (std::holds_alternative<OutputLayoutDef> (r));
+    auto l = std::get<OutputLayoutDef> (r);
+    l.shared->type = LayoutReverb::Gated;
+    l.outputs[1].reverbType = LayoutReverb::Gated;
+    const auto xml = outputLayoutToXml (l);
+    CHECK (xml.find ("\"Gated\"") != std::string::npos);
+    const auto again = loadOutputLayoutXml (xml);
+    REQUIRE (std::holds_alternative<OutputLayoutDef> (again));
+    const auto& b = std::get<OutputLayoutDef> (again);
+    CHECK (b.shared->type == LayoutReverb::Gated);
+    CHECK (b.outputs[1].reverbType == LayoutReverb::Gated);
+}

@@ -2,7 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Patrick Gaumond
 #include "dp_model/theme.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <utility>
+#include <vector>
 
 namespace dp
 {
@@ -31,18 +34,6 @@ std::map<SectionKind, std::string> darkSectionColors()
         { SectionKind::Transition, "#8a7a5c" }, // khaki
         { SectionKind::StopTime, "#9a5c96" }, // plum
         { SectionKind::Generic, "#5a5a68" }, // neutral
-    };
-}
-
-std::map<SectionKind, std::string> lightSectionColors()
-{
-    return {
-        { SectionKind::Intro, "#5fc2bf" },     { SectionKind::Verse, "#7fc08a" },
-        { SectionKind::PreChorus, "#d4bf72" }, { SectionKind::Chorus, "#e090b4" },
-        { SectionKind::Bridge, "#a596dd" },    { SectionKind::Outro, "#b0b0bc" },
-        { SectionKind::DrumSolo, "#e0a878" },  { SectionKind::Breakdown, "#d08a8a" },
-        { SectionKind::Interlude, "#9fc0ae" }, { SectionKind::Transition, "#c4b48e" },
-        { SectionKind::StopTime, "#c890c4" },  { SectionKind::Generic, "#c2c2cc" },
     };
 }
 } // namespace
@@ -83,84 +74,68 @@ std::optional<Rgba> parseHexRgba (const std::string& s)
     return out;
 }
 
-ThemeDef ThemeDef::defaultDark()
+bool isSurfaceId (const std::string& id)
+{
+    if (id.empty() || id.size() > 48) return false;
+    for (const char c : id)
+        if (! ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '-' || c == '_'))
+            return false;
+    return true;
+}
+
+namespace
+{
+/**
+ * One of the three colours: the fields' defaults (a dark, flat console), with an accent and a glow.
+ * The percussion layer takes the same accent: its column is told apart by its frame.
+ * @param name the theme's name.
+ * @param accent the colour of everything lit.
+ * @param glow the colour of the readouts and of the halo round the lit parts.
+ * @return the theme, flat.
+ */
+ThemeDef colour (const char* name, const char* accent, const char* glow)
 {
     ThemeDef t;
-    t.name = "Dark";
+    t.name = name;
     t.sectionColors = darkSectionColors();
-    t.percussionAccent = "#14b8a6"; // teal beside the blue
-    t.light = false;
-    return t; // other fields keep their dark defaults from the struct
-}
-
-ThemeDef ThemeDef::graphite()
-{
-    // Dark graphite, a blue ring: the Metal material in a dark colour.
-    ThemeDef t = defaultDark();
-    t.name = "Graphite";
-    t.style = "Metal";
-    t.accent = "#4aa3ff";
-    t.windowBg = "#16181b";
-    t.panelBg = "#262a2f";
-    t.text = "#e6e9ed";
-    t.widgetBg = "#363b42";
-    t.widgetHovered = "#464c55";
-    t.widgetActive = "#5a626d";
+    t.accent = accent;
+    t.percussionAccent = accent;
+    t.glow = glow;
     return t;
 }
 
-ThemeDef ThemeDef::aluminum()
+/**
+ * A colour under the Marble texture, on the frame only: the window sheet, the header and the gaps
+ * between the cards. The cards stay flat.
+ * @param t the flat theme.
+ * @param name the new name.
+ * @return the theme, with its frame textured.
+ */
+ThemeDef marble (ThemeDef t, const char* name)
 {
-    // Light brushed aluminium, a blue ring: the Metal material in a light colour.
-    ThemeDef t = lightTheme();
-    t.name = "Aluminum";
-    t.style = "Metal";
-    t.accent = "#1f6fd0";
-    t.windowBg = "#c3c9d0";
-    t.panelBg = "#dde1e6";
-    t.text = "#1b1f24";
-    t.widgetBg = "#b4bbc3";
-    t.widgetHovered = "#a5adb6";
-    t.widgetActive = "#7f8993";
+    t.name = name;
+    t.surfaces = { { "surface-imperfections", 0.65f, 0.0f } };
+    t.textureCards = false;
+    return t;
+}
+} // namespace
+
+ThemeDef ThemeDef::green() { return colour ("Green", "#35d07f", "#4be28f"); }
+ThemeDef ThemeDef::amber() { return colour ("Amber", "#f59e0b", "#ffb340"); }
+ThemeDef ThemeDef::blue() { return colour ("Blue", "#3b9cff", "#6cb8ff"); }
+ThemeDef ThemeDef::marbleGreen() { return marble (green(), "Marble Green"); }
+ThemeDef ThemeDef::marbleBlue() { return marble (blue(), "Marble Blue"); }
+ThemeDef ThemeDef::marbleAmber() { return marble (amber(), "Marble Amber"); }
+
+ThemeDef ThemeDef::marbleBlue45()
+{
+    ThemeDef t = marble (blue(), "Marble Blue 45");
+    t.surfaces[0].angle = 45.0f; // the picture turned
     return t;
 }
 
-ThemeDef ThemeDef::cyberAnalog()
-{
-    // Dark brown metal with an orange glow on everything lit.
-    ThemeDef t = defaultDark();
-    t.name = "Cyber Analog";
-    t.style = "Metal";
-    t.accent = "#ff7a1a";
-    t.glow = "#ff7a1a";
-    t.windowBg = "#1a1210";
-    t.panelBg = "#2a1d17";
-    t.text = "#f2e3d3";
-    t.widgetBg = "#3b2a21";
-    t.widgetHovered = "#4b362a";
-    t.widgetActive = "#7a5640";
-    t.padColorOn = "#ff9a3c";
-    t.percussionAccent = "#facc15"; // yellow beside the orange
-    return t;
-}
-
-ThemeDef ThemeDef::lightTheme()
-{
-    ThemeDef t;
-    t.name = "Light";
-    t.sectionColors = lightSectionColors();
-    t.percussionAccent = "#0f766e"; // a darker teal: 3:1 on a light panel
-    t.defaultPartColor = "#c2c2cc";
-    t.accent = "#3b82f6";
-    t.windowBg = "#f8fafc"; // slate-50
-    t.panelBg = "#e2e8f0";  // slate-200
-    t.text = "#0f172a";     // slate-900
-    t.widgetBg = "#cbd5e1"; // slate-300
-    t.widgetHovered = "#94a3b8";
-    t.widgetActive = "#64748b";
-    t.light = true;
-    return t;
-}
+std::vector<ThemeDef> ThemeDef::builtIns()
+{ return { green(), amber(), blue(), marbleGreen(), marbleBlue(), marbleAmber(), marbleBlue45() }; }
 
 Rgba ThemeDef::sectionRgba (SectionKind s) const
 {

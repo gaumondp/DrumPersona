@@ -143,7 +143,8 @@ outputs* below), output 1 included:
 - **No effect** leaves the effects to your host: no compressor and no reverb on
   the internal sound. The volume and the velocities stay.
 - **Compressor** evens out the loud hits of the internal sound (0 for none);
-  **Reverb** (Plate, Room, Hall), its **Size** (how long it rings) and its
+  **Reverb** (Plate, Room, Hall, Gated), its **Size** (how long it rings; for
+  Gated, how long its gate stays open after a hit, 80 ms to 0.5 s) and its
   **Reverb level** (each pad's *Rev* says how much of it the pad sends);
   **Volume**, the level of the internal sound (double-click for 0 dB).
 - **Velocity min** and **Velocity max** (0–100%, defaults 0 and 100) bound how
@@ -185,7 +186,7 @@ Mixer, beside *Reset all…*) opens it.
     other projects. A shipped layout is never overwritten.
   - **Shared room**: a reverb all the layer's outputs can send to, its sound
     returning on one output (a "room" track in the host). Turn it on, pick its
-    type (Plate, Room, Hall), the output it returns on, its **Size** (how long
+    type (Plate, Room, Hall, Gated), the output it returns on, its **Size** (how long
     it rings) and its **Level**.
 - **Mix all to output 1** (on by default, kept with the project): every output
   is summed on output 1. Turn it off to have each output on its own plug-in
@@ -404,7 +405,7 @@ still see where you are:
   such as Bridge B and Breakdown Br), in the order of the arrangement. Under
   each letter, a dot per repeat. While the song plays, the letter of the part
   that plays and the dot of the repeat it is on light up in the theme's accent
-  colour (with a glow in a Metal theme); the repeats already played are a little
+  colour (with a glow); the repeats already played are a little
   brighter than those to come. Dots wrap in rows of eight, three rows in view at
   most: with more repeats the rows scroll with the playback, keeping the lit dot
   in view, and a small **+9** says how many are out of sight below. The bar is as
@@ -1449,10 +1450,11 @@ menu).
 not part of the music:
 
 - **Language** — English, French or Spanish.
-- **Theme** — one of the five built-in themes, or one of your own (section 21).
-  The list reads "name - material": **Simple** themes (Dark, Light) are flat;
-  **Metal** themes (Graphite, Aluminum, Cyber Analog) draw brushed cards, bevelled
-  dials, inset number wells and raised fold arrows.
+- **Theme** — one of the seven built-in themes, or one of your own (section 21).
+  Green, Amber and Blue are flat dark consoles; Marble Green, Marble Blue and Marble
+  Amber put a worn texture on the frame round the cards (Marble Blue 45 turns its
+  streaks on the diagonal). All of them have machined dials with a shadow, number
+  displays, shaded card edges and raised fold arrows, in one accent colour.
 - **Middle C** and **Note names** — how MIDI notes are named in the note list:
   which octave number note 60 gets (C3 or C4), and letters (C D E), solfege
   (Do Re Mi), both, or automatic (follows the language).
@@ -1601,10 +1603,10 @@ remix) a DrumPersona asset. (The syntax tips, when you hand-edit one, are in
   restart). A kit that came with DrumPersona is embedded in the plug-in and can
   not be overwritten from it; do not replace shipped files by hand either — copy
   one and give the copy its own id.
-- **Themes** — five come with the plug-in (Dark and Light, flat; Graphite,
-  Aluminum and Cyber Analog, in the Metal material). Your own are `.xml` files
-  in the `themes` folder, chosen in **Prefs...** with the built-in ones. See
-  [`THEME.md`](THEME.md).
+- **Themes** — seven come with the plug-in (Green, Amber and Blue, flat; the same
+  three in Marble, with a texture on the frame, and Marble Blue 45). Your own are `.xml` files in the `themes` folder, chosen in
+  **Prefs...** with the built-in ones; your own texture pictures go in
+  `themes/surfaces`. See [`THEME.md`](THEME.md).
 - **Language** — chosen in **Prefs...**: English, French or Spanish, applied at
   once to the open window.
 - **Drummer names** — the names you gave with **Rename…** (section 14) live in

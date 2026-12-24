@@ -1112,14 +1112,7 @@ void DrumPersonaEditor::paintPads (juce::Graphics& g)
             const auto padFill =
                 dp::theme::toColour (theme_.padColorRgba())
                     .interpolatedWith (dp::theme::toColour (theme_.padColorOnRgba()), padFlash_[(std::size_t) i]);
-            if (theme_.style == "Metal")
-                dp::theme::paintBrushed (g, cellF, padFill, 4.0f, dp::theme::kBrushAngle,
-                                         juce::Point<float> (0.0f, 0.0f));
-            else
-            {
-                g.setColour (padFill);
-                g.fillRoundedRectangle (cellF, 4.0f);
-            }
+            dp::theme::paintSurface (g, cellF, padFill, 4.0f, theme_, juce::Point<float> (0.0f, 0.0f));
             g.setColour (textCol);
             if (! pad->label.empty()) text += "\n" + pieceName (piece); // the label, then its own name
         }

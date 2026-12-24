@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0 OR MIT
 # SPDX-FileCopyrightText: 2026 Patrick Gaumond
 #
-# Build the Linux archive: the VST3 and CLAP plug-ins, an install.sh and an
+# Build the Linux archive: the VST3 and CLAP plug-ins, an install.sh (it installs the formats you choose) and an
 # uninstall.sh (see docs/FILES_AND_REMOVAL.md).
 #
 # Usage: tools/package/linux.sh <artefacts-dir> <version> <out-dir>
@@ -32,40 +32,8 @@ cp -R "$ART/VST3/DrumPersona.vst3" "$dir/DrumPersona.vst3"
 cp "$ART/CLAP/DrumPersona.clap" "$dir/DrumPersona.clap"
 cp "$ROOT/LICENSE" "$ROOT/LICENSE-AGPL-3.0" "$ROOT/NOTICE" "$dir/"
 
-cat > "$dir/install.sh" <<'EOF'
-#!/bin/sh
-# Install DrumPersona for you only (default) or system-wide (--system, run as root).
-set -eu
-here="$(cd "$(dirname "$0")" && pwd)"
-if [ "${1:-}" = "--system" ]; then
-    vst3=/usr/lib/vst3
-    clap=/usr/lib/clap
-else
-    vst3="$HOME/.vst3"
-    clap="$HOME/.clap"
-fi
-mkdir -p "$vst3" "$clap"
-rm -rf "$vst3/DrumPersona.vst3"
-cp -R "$here/DrumPersona.vst3" "$vst3/DrumPersona.vst3"
-cp "$here/DrumPersona.clap" "$clap/DrumPersona.clap"
-echo "Installed in $vst3 and $clap. Rescan plug-ins in your DAW."
-EOF
-
-cat > "$dir/uninstall.sh" <<'EOF'
-#!/bin/sh
-# Remove what install.sh wrote (same option). Your data folder is left alone.
-set -eu
-if [ "${1:-}" = "--system" ]; then
-    vst3=/usr/lib/vst3
-    clap=/usr/lib/clap
-else
-    vst3="$HOME/.vst3"
-    clap="$HOME/.clap"
-fi
-rm -rf "$vst3/DrumPersona.vst3" "$clap/DrumPersona.clap"
-echo "Removed. Your data is in ${XDG_DATA_HOME:-$HOME/.local/share}/DrumPersona (kept)."
-EOF
-chmod 755 "$dir/install.sh" "$dir/uninstall.sh"
+install -m 755 "$(dirname "$0")/linux-install.sh" "$dir/install.sh"
+install -m 755 "$(dirname "$0")/linux-uninstall.sh" "$dir/uninstall.sh"
 
 tar -C "$work" -czf "$OUT/$name.tar.gz" "$name"
 echo "$OUT/$name.tar.gz"

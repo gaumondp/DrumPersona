@@ -13,7 +13,7 @@ namespace dp
 namespace
 {
 constexpr const char* kFamilies[] = { "Kick", "Snare", "Toms", "HiHat", "Cymbals", "HandDrums", "Percussion", "Other" };
-constexpr const char* kReverbs[] = { "Plate", "Room", "Hall" };
+constexpr const char* kReverbs[] = { "Plate", "Room", "Hall", "Gated" };
 
 std::optional<PieceFamily> familyFrom (const std::string& s)
 {

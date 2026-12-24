@@ -763,14 +763,15 @@ namespace
 std::optional<dp::PercussionStyleDef> loadPercussionStyle (const juce::String& id)
 {
     if (id.isEmpty()) return std::nullopt;
-    auto r = dp::loadPercussionStyleXml (assetXml (id, "percussion"));
-    if (auto* s = std::get_if<dp::PercussionStyleDef> (&r)) return *s;
+    const auto r = percussionAsset (id);
+    if (const auto* s = std::get_if<dp::PercussionStyleDef> (r.get())) return *s;
     return std::nullopt;
 }
 } // namespace
 
 std::vector<std::pair<juce::String, juce::StringArray>> DrumPersonaProcessor::percussionStyleGroups()
 {
+    const AssetScanScope scope; // the folders are listed once for the whole grouping
     std::map<juce::String, juce::StringArray> byFamily;
     for (const auto& id : sortedByLabel (assetIds ("percussion"), &DrumPersonaProcessor::percussionStyleLabel))
         if (const auto s = loadPercussionStyle (id)) byFamily[juce::String (s->family)].add (id);

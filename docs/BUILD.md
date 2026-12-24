@@ -126,6 +126,7 @@ The installers are built by the `release` workflow, which never publishes.
    Windows `.exe` (NSIS, x64) and a Linux `.tar.gz`. Download them, check them, then
    publish: `gh release create vx.y.z --notes-file notes.md <the four files>`.
 
-The scripts are in `tools/package/` (`macos.sh`, `windows.sh` with `windows.nsi`,
-`linux.sh`); each takes `<artefacts-dir> <version> <out-dir>`. None of the installers
+Each installer lets you choose the formats (VST3, CLAP, and Audio Unit on macOS): see
+`docs/FILES_AND_REMOVAL.md`. The scripts are in `tools/package/` (`macos.sh`, `windows.sh` with
+`windows.nsi`, `linux.sh`); each takes `<artefacts-dir> <version> <out-dir>`. None of the installers
 is signed or notarized.

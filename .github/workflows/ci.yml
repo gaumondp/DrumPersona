@@ -184,6 +184,13 @@ jobs:
           python3 tools/brand_lint.py .
       - name: macOS uninstaller (removes the plug-ins, keeps the data, removes itself)
         run: bash tools/package/test_macos_uninstall.sh
+      - name: Linux archive (install.sh installs the formats you choose, uninstall.sh removes them)
+        run: bash tools/package/test_linux_install.sh
+      - name: Windows installer script (compiles, and offers the choice of formats)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends nsis
+          bash tools/package/test_windows_nsi.sh
 
   # Build the JUCE plugin (fetches JUCE) and validate the VST3 with pluginval.
   # Heavier than the core job, so it runs once on macOS. Catches plugin-level
@@ -194,6 +201,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: macOS installer (the formats are a choice, each in a package of its own)
+        run: bash tools/package/test_macos_pkg.sh
       - name: Configure (plugin)
         run: cmake -S src -B build -DDP_BUILD_PLUGIN=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
       - name: Build VST3

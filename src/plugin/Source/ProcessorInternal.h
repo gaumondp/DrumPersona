@@ -21,6 +21,7 @@
 #include <juce_core/juce_core.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstring>
 #include <map>
 #include <memory>
@@ -201,6 +202,13 @@ struct AssetEntry
 };
 using AssetList = std::shared_ptr<const std::vector<AssetEntry>>;
 
+/** @return how many times a folder of assets was listed in this process (the tests count it). */
+inline std::atomic<int>& assetScanCount()
+{
+    static std::atomic<int> count{ 0 };
+    return count;
+}
+
 /**
  * Every asset of a category, user files first (an overlay: same id wins over the
  * embedded one), then the embedded library. The embedded part is parsed once;
@@ -209,8 +217,9 @@ using AssetList = std::shared_ptr<const std::vector<AssetEntry>>;
  * @param category styles / personas / kits / bridges / patches.
  * @return the assets (never null).
  */
-inline AssetList assetList (const char* category)
+inline AssetList scanAssetList (const char* category)
 {
+    assetScanCount().fetch_add (1, std::memory_order_relaxed);
     static std::mutex mutex;
     static std::map<std::string, std::vector<AssetEntry>> embedded;
     struct Cached
@@ -261,6 +270,51 @@ inline AssetList assetList (const char* category)
             list->push_back (e);
     slot = { signature, list };
     return slot.list;
+}
+
+/** What an AssetScanScope keeps on this thread: the lists seen since the scope began. */
+struct AssetScanState
+{
+    int holds{ 0 };
+    std::map<std::string, AssetList> seen;
+};
+inline AssetScanState& assetScanState()
+{
+    thread_local AssetScanState state;
+    return state;
+}
+
+/**
+ * While one is alive, each folder is listed once on this thread: the lists are kept until the scope ends.
+ * For a call that asks for the same folder for every item of a list (a sort by label): nothing changes the
+ * folders while it runs, and the next call looks again. Scopes nest.
+ */
+class AssetScanScope
+{
+public:
+    AssetScanScope() { ++assetScanState().holds; }
+    ~AssetScanScope()
+    {
+        auto& state = assetScanState();
+        if (--state.holds == 0) state.seen.clear();
+    }
+    AssetScanScope (const AssetScanScope&) = delete;
+    AssetScanScope& operator= (const AssetScanScope&) = delete;
+};
+
+/**
+ * Every asset of a category (scanAssetList), listing the folder once per AssetScanScope.
+ * @param category styles / personas / kits / bridges / patches.
+ * @return the assets (never null).
+ */
+inline AssetList assetList (const char* category)
+{
+    auto& state = assetScanState();
+    if (state.holds > 0)
+        if (const auto it = state.seen.find (category); it != state.seen.end()) return it->second;
+    auto list = scanAssetList (category);
+    if (state.holds > 0) state.seen[category] = list;
+    return list;
 }
 
 /**
@@ -326,6 +380,70 @@ inline std::string assetXml (const juce::String& id, const char* category)
     return {};
 }
 
+/** @return how many asset files cachedAsset has parsed in this process (the tests count it: a hit must not parse). */
+inline std::atomic<int>& assetParseCount()
+{
+    static std::atomic<int> count{ 0 };
+    return count;
+}
+
+/**
+ * An asset's file, parsed once: the pickers ask for the label of every style, kit, bridge, drummer and
+ * layout, several times each while a window opens, and parsing a file takes far longer than comparing it
+ * with the text it was parsed from. The answer is kept for as long as the file's text is the same, so a file
+ * edited, replaced or taken out is read again (the same rule for a working style, which has no file).
+ * Safe from any thread.
+ * @param category styles / personas / kits / bridges / percussion / layouts.
+ * @param id the asset's internal id.
+ * @param load the parser of the category (dp::loadStyleXml, ...).
+ * @return the parse (an error when there is no such asset), shared and never changed.
+ */
+template <class Def, class Load>
+std::shared_ptr<const dp::LoadResult<Def>> cachedAsset (const char* category, const juce::String& id, Load load)
+{
+    struct Entry
+    {
+        std::string xml;
+        std::shared_ptr<const dp::LoadResult<Def>> parsed;
+    };
+    static std::mutex mutex;
+    static std::map<std::string, Entry> cache;
+
+    const auto list = assetList (category); // keeps the text alive while it is compared
+    const std::string* xml = nullptr;
+    for (const auto& e : *list)
+        if (e.id == id)
+        {
+            xml = &e.xml;
+            break;
+        }
+    std::string working;
+    if (xml == nullptr)
+    {
+        if (std::strcmp (category, "styles") == 0) working = workingStyleXml (id);
+        xml = &working;
+    }
+    const auto key = std::string (category) + '/' + id.toStdString();
+    const std::lock_guard<std::mutex> lock (mutex);
+    if (const auto it = cache.find (key); it != cache.end() && it->second.xml == *xml) return it->second.parsed;
+    assetParseCount().fetch_add (1, std::memory_order_relaxed);
+    auto parsed = std::make_shared<const dp::LoadResult<Def>> (load (*xml));
+    cache[key] = { *xml, parsed };
+    return parsed;
+}
+
+/** The parse of a style, a drummer, a kit, a bridge, a percussion style or an output layout (cachedAsset). */
+inline auto styleAsset (const juce::String& id) { return cachedAsset<dp::StyleDef> ("styles", id, dp::loadStyleXml); }
+inline auto personaAsset (const juce::String& id)
+{ return cachedAsset<dp::PersonaDef> ("personas", id, dp::loadPersonaXml); }
+inline auto kitAsset (const juce::String& id) { return cachedAsset<dp::KitDef> ("kits", id, dp::loadKitXml); }
+inline auto bridgeAsset (const juce::String& id)
+{ return cachedAsset<dp::BridgeDef> ("bridges", id, dp::loadBridgeXml); }
+inline auto percussionAsset (const juce::String& id)
+{ return cachedAsset<dp::PercussionStyleDef> ("percussion", id, dp::loadPercussionStyleXml); }
+inline auto layoutAsset (const juce::String& id)
+{ return cachedAsset<dp::OutputLayoutDef> ("layouts", id, dp::loadOutputLayoutXml); }
+
 /** @return whether `id` is a style only the project holds: a working style no file of the library carries. */
 inline bool isWorkingStyle (const juce::String& id)
 {
@@ -370,6 +488,7 @@ inline juce::String freshIdIn (const char* category)
  */
 inline juce::StringArray sortedByLabel (const juce::StringArray& ids, juce::String (*label) (const juce::String&))
 {
+    const AssetScanScope scope; // each folder is listed once for the whole sort
     std::vector<std::pair<juce::String, juce::String>> rows; // (label, id)
     rows.reserve ((std::size_t) ids.size());
     for (const auto& id : ids) rows.emplace_back (label (id), id);

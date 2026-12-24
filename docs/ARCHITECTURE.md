@@ -16,6 +16,13 @@ JUCE dependency, so it is unit-tested on its own (Catch2).
 
 `dp_compose` and `dp_model` depend on no framework and build in seconds.
 
+The reverb (`dp_synth/reverb.hpp`) is not run while its input has been exactly zero for the whole of its
+tail (`Reverb::tailSeconds`, under -140 dB: at least three seconds): it writes zeros, `silent()` is true, and the
+master bus and the shared reverb skip mixing it in. Sound coming in starts it again at once.
+The room draws its modulation noise from its own generator, so two instances never disturb each other. The gated type
+runs the room behind a gate that a hit opens (`Reverb::processGated`): the size is how long the gate stays open (80 ms to
+0.5 s), and a hit after it has closed starts from an empty room.
+
 ## Concurrency (realtime)
 
 The audio thread only ever **reads**; a worker thread composes.
@@ -193,19 +200,36 @@ restored on project reload. The preferences kept for every project live in
 system, see `docs/FILES_AND_REMOVAL.md`; created on first launch). One trash, `trash/<time>/`
 in that folder, takes every file the plug-in sets aside (`dp::trash`).
 
+The pickers ask for the label of every style, kit, bridge, drummer and layout, several times while
+the window opens, so reading them is kept cheap (`ProcessorInternal.h`): `cachedAsset` keeps the parse of
+an asset file for as long as the file's text is the same (a file edited, replaced or taken out is read
+again); `personaDerived` (`PluginProcessor.cpp`) keeps a drummer's kit suggestions and menu words until the
+lists of drummers, percussion styles, kits and styles, or the saved catalogue, change; an `AssetScanScope`
+lists each asset folder once for a whole sort or grouping. Tests count the parses and the folder scans
+(`assetParseCount`, `assetScanCount`, `kitSuggestionReads`).
+
 Formats are not migrated on load before v1: they change freely. Every asset keeps
 a `schemaVersion`, unused for now, as the seed of the v1 migration.
 
 ## Theming
 
 A pure `dp::ThemeDef` (hex palette, section tints, accent, surfaces, pad
-colours, font size, a `style` of `Simple` or `Metal`, an optional `glow`) drives a
-JUCE `DpLookAndFeel` that maps the standard colour ids; built-in Dark, Light,
-Graphite, Aluminum and Cyber Analog plus user themes. The Metal material is drawn
-in code (`Theme.h`: a seeded brushed grain tile painted at 0 or -45 degrees, a
-turned-metal dial body, inset value wells, a raised fold arrow; `FramedTabs.h`: the
-rounded tab frame), never from images, and always over a flat colour so text
-contrast is the palette's. The folded section summaries are in `SectionSummary.h`. The theme and the UI language are
+colours, font size, an optional `glow`) drives a
+JUCE `DpLookAndFeel` that maps the standard colour ids; built-in Green, Amber and Blue,
+their three Marble variants and Marble Blue 45, plus user themes (`ThemeDef::builtIns()`). A theme may name up to two textures
+(`<Surface id=...>`, `dp::SurfaceLayer`). A texture is a grey, square, tileable
+picture: `dp::reliefFromGrey` (`dp_model/surface.hpp`) turns it into a signed alpha
+(white above the picture's own average, black below), so painting it over a colour
+keeps that colour's average; `SurfaceLibrary` (`Surfaces.h`) finds the picture by id
+(the user's `themes/surfaces` folder first, then the ones embedded from
+`src/plugin/Resources/surfaces`) and caches the relief. `Theme.h` paints it
+(`paintTexture`), shades the edges (`paintEdges`) and combines both
+(`paintSurface`, `paintPanel`). Every theme draws the turned-metal dial body with its shadow,
+the near-black number displays, the title bars (`paintTitleBar`) and a raised fold arrow
+(`FramedTabs.h`: the rounded tab frame). The texture is on the window sheet; the cards,
+panels and plates carry it only when `ThemeDef::textureCards` is on (`cardSurfaces()`).
+Every texture is painted over a flat colour, under the widgets, so text contrast is
+the palette's (a test measures it for each built-in theme). The folded section summaries are in `SectionSummary.h`. The theme and the UI language are
 preferences (`dp::Prefs`, global `prefs.xml` or the project's `dp_prefs`, the
 project first); the Prefs window applies them live. User files are read through
 `readUserFile`, which refuses one over `dp::kMaxFileBytes`.

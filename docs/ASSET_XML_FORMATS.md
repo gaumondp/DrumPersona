@@ -475,7 +475,7 @@ layout in the same form (`dp_layoutedit_d`, `dp_layoutedit_p`).
   [reverbLevel] [room] [midiChannel]>` — an output's own settings (absent: the
   main output strip's). `number` 1..16 (one line a number, the last wins);
   `volumeDb` −30..+6 (default 0; −30 is silence); `compressor` 0..1 (0);
-  `reverbType` Plate | Room | Hall (Room); `reverbSize` 0..1 (0.4);
+  `reverbType` Plate | Room | Hall | Gated (Room); `reverbSize` 0..1 (0.4);
   `reverbLevel` 0..1 (0, no reverb); `room` 0..1 (1): how much of its pads'
   shared sends reaches the shared reverb; `midiChannel` 1..16, 0 or absent =
   the layer's channel.

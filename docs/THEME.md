@@ -12,27 +12,31 @@ the window opens, and you pick the active one in **Prefs... > Theme**.
 - [Choosing a theme](#choosing-a-theme)
 - [Format](#format)
 - [Fields and defaults](#fields-and-defaults)
-- [The Metal material](#the-metal-material)
+- [What every theme draws](#what-every-theme-draws)
+- [Textures](#textures)
 - [Colour syntax](#colour-syntax)
 - [Writing a readable theme](#writing-a-readable-theme)
 
 ## Built-in themes
 
-Five themes come with the plug-in. A theme is a **palette** and a **material**:
-the picker shows both, as "name - material".
+Seven themes come with the plug-in: three colours, then the same three with a
+texture on the frame.
 
-| Theme | Material | Look |
-|---|---|---|
-| Dark - Simple | Simple | Flat, slate blue-grey. The default. |
-| Light - Simple | Simple | Flat, pale. |
-| Graphite - Metal | Metal | Dark brushed graphite, blue value rings. |
-| Aluminum - Metal | Metal | Light brushed aluminium, blue value rings. |
-| Cyber Analog - Metal | Metal | Dark brown metal, orange glow on everything lit. |
+| Theme | Look |
+|---|---|
+| Green | A dark, flat console with a green accent. The default. |
+| Amber | The same, in amber. |
+| Blue | The same, in blue. |
+| Marble Green | Green, with the marble (worn, streaked) texture on the frame. |
+| Marble Blue | Blue, with the marble texture. |
+| Marble Amber | Amber, with the marble texture. |
+| Marble Blue 45 | Marble Blue with the streaks turned 45 degrees (`angle="45"`). |
 
-**Simple** is flat: plain colours, the lightest to draw and the simplest to read.
-**Metal** draws the controls as if machined (see [The Metal material](#the-metal-material)).
-Both are drawn by the plug-in itself: no image is needed, so a theme file stays
-a few lines of text and the window scales cleanly at any size.
+In every theme the accent is the one colour of everything lit, on the drums and on
+the percussion alike (the percussion column is told apart by its frame). The
+**frame** is the window sheet: the header, the margins and the gaps between the
+cards. In the Marble themes the texture is on the frame only; the cards, the
+panels and the controls stay flat on top of it.
 
 The built-in names are reserved: a file using one of them is skipped. To make
 your own, copy the example below and give it another `name`.
@@ -46,6 +50,7 @@ The plug-in creates its data folder on first launch: macOS
 ```
 DrumPersona/
   themes/            <- drop your *.xml themes here
+    surfaces/        <- and your texture pictures (png or jpg) here
   user/
     styles/ personas/ kits/ bridges/
   README.md
@@ -58,24 +63,24 @@ read.
 
 ## Choosing a theme
 
-**Prefs... > Theme** lists the five built-in themes, then your own
-alphabetically, each as "name - material". The stored choice is the plain name.
+**Prefs... > Theme** lists the seven built-in themes, then your own
+alphabetically, each by its name.
 OK re-themes the window at once; the choice is kept for all your projects or
 only in this one, like the other preferences.
 
 ## Format
 
 A theme is a single `<ThemeDef>` element. Every field is optional: an unset
-field falls back to the built-in dark default, so a partial theme only overrides
-what it names. Surfaces/accent/text are attributes; per-section tints are
-`<SectionColor>` children. A file without `style` is a Simple theme, so a theme
-written before the Metal material existed keeps its flat look.
+field falls back to the Green theme's, so a partial theme only overrides what it
+names. Surfaces, accent and text are attributes; per-section tints are
+`<SectionColor>` children and textures are `<Surface>` children.
 
 ```xml
-<ThemeDef schemaVersion="1" name="My Theme" light="false"
-          windowBg="#0f172a" panelBg="#1e293b" text="#f8fafc"
-          widgetBg="#334155" widgetHovered="#475569" widgetActive="#64748b"
-          padColor="#c98a52" padColorOn="#ffb066" accent="#3b82f6"
+<ThemeDef schemaVersion="1" name="My Theme"
+          windowBg="#17181b" panelBg="#25282c" text="#cfd3d8"
+          widgetBg="#121416" widgetHovered="#23272b" widgetActive="#3a3f46"
+          padColor="#c98a52" padColorOn="#ffb066" accent="#e8732a"
+          percussionAccent="#e8732a" glow="#ffb066"
           defaultPartColor="#4a4a55" fontSize="14.0">
   <SectionColor kind="Intro"     color="#2f9c9c"/>
   <SectionColor kind="Verse"     color="#55915f"/>
@@ -84,65 +89,90 @@ written before the Metal material existed keeps its flat look.
 </ThemeDef>
 ```
 
-For the Metal material, add two attributes to the same element:
-
-```xml
-<ThemeDef schemaVersion="1" name="My Metal" style="Metal" glow="#ff7a1a"
-          accent="#ff7a1a" windowBg="#1a1210" panelBg="#2a1d17" text="#f2e3d3"
-          widgetBg="#3b2a21" widgetHovered="#4b362a" widgetActive="#7a5640"/>
-```
-
 ## Fields and defaults
 
 | Attribute | Meaning | Default |
 |---|---|---|
-| `name` | Label in Prefs > Theme (the built-in names are reserved) | `Dark` |
-| `light` | `true` for a light theme: the section tints default to the light set, and a Metal theme's value wells are drawn only a little darker than the card instead of nearly black | `false` |
-| `style` | The material: `Simple` (flat) or `Metal`. Anything else reads as `Simple` | `Simple` |
-| `glow` | Metal only: the colour of the halo round the dials' value ring, a lit switch, and the lit letter and dot of the folded Parts bar | none (no halo on the ring; the accent on a switch) |
-| `windowBg` | Whole plug-in surface | `#0f172a` (slate-900) |
-| `panelBg` | Menus, combos, tooltips, and the plate under the part tabs | `#1e293b` (slate-800) |
-| `text` | Primary text | `#f8fafc` (slate-50) |
-| `widgetBg` | Button/row background at rest; the body of a Metal dial | `#334155` (slate-700) |
-| `widgetHovered` | (reserved) hovered widget | `#475569` (slate-600) |
-| `widgetActive` | Borders / pressed widget; the empty part of a dial's ring | `#64748b` (slate-500) |
-| `accent` | Playing-row highlight, lit pad, selection, the dials' value ring, the lit letter and repeat dot of the folded Parts bar | `#3b82f6` (blue-500) |
+| `name` | Label in Prefs > Theme (the built-in names are reserved) | `Green` |
+| `glow` | The colour of the numbers under the dials, and of the halo round the dials' value ring, a lit switch, and the lit letter and dot of the folded Parts bar | none: the numbers take the accent, and there is no halo |
+| `windowBg` | Whole plug-in surface | `#17181b` |
+| `panelBg` | Menus, combos, tooltips, and the plate under the part tabs | `#25282c` |
+| `text` | Primary text | `#cfd3d8` |
+| `widgetBg` | Button/row background at rest | `#121416` |
+| `widgetHovered` | (reserved) hovered widget | `#23272b` |
+| `widgetActive` | Borders / pressed widget; the empty part of a dial's ring | `#3a3f46` |
+| `accent` | Playing-row highlight, lit pad, selection, the dials' value ring, Mute and Solo when on, the song tools, the scroll bars, the lit letter and repeat dot of the folded Parts bar | `#35d07f` |
+| `percussionAccent` | The percussion layer's colour (its column, dials, dock) | the accent's hue turned a third of the way round, so the two layers tell apart |
 | `defaultPartColor` | Section tint when a kind has no `<SectionColor>` | `#4a4a55` |
-| `padColor` | Pad background at rest (a Metal mixer card is this colour, a little paler) | falls back to `widgetBg` |
+| `padColor` | Pad background at rest (a mixer card is this colour, a little paler) | falls back to `widgetBg` |
 | `padColorOn` | Pad background when lit/struck | falls back to `accent` |
 | `hitLight` | The light left of a pad's name in the mixer, lit on each hit | `#22c55e` (green-500) |
 | `globalBg`, `partsBg`, `padsBg` | The card behind the Global controls, Parts and Pads sections | between `windowBg` and `panelBg`; `partsBg` nearer `panelBg`, so Parts stands apart |
+| `shade` | How strongly the edges of the cards, panels, pads and plates are shaded (light along the top, dark along the bottom and the right), 0 to 1 | `0.4` |
+| `textureCards` | `true`: the cards, panels and plates carry the textures too. `false`: only the frame round them (the window sheet, header and gaps) is textured; the cards stay one flat colour | `true` |
 | `fontSize` | Base UI font size (points) | `14.0` |
+
+`<Surface id="..." strength="0.7"/>` names a texture (see [Textures](#textures)); a theme
+takes up to two, the first laid down first. `strength`, 0 to 1, is how much of the
+texture shows (default `0.8`).
 
 `<SectionColor kind="..." color="#RRGGBB"/>` sets the per-type row tint. Valid
 `kind` values: `Intro`, `Verse`, `PreChorus`, `Chorus`, `Bridge`, `Outro`,
-`DrumSolo`, `Breakdown`, `Interlude`, `Transition`, `StopTime`, `Generic`.
+`DrumSolo`, `Breakdown`, `Interlude`, `Transition`, `StopTime`, `Generic`. A file
+that names none gets the built-in set.
 
-## The Metal material
+## What every theme draws
 
-`style="Metal"` changes how things are drawn, not where they are. Your colours
-are the palette; the material adds light and grain on top of them.
+The look is drawn by the plug-in itself, so a theme file stays a few lines of text
+and the window scales cleanly at any size. Your colours are the palette; the plug-in
+adds light and relief to the controls. This is true of every theme, yours included.
 
-| Part | Simple | Metal |
-|---|---|---|
-| The three section cards | A flat rounded card | Brushed: a fine horizontal grain, a light edge on top, a dark one below |
-| The plate under the part tabs, the pads and the mixer cards | Flat | Brushed at 45 degrees, rising to the right ("/") |
-| Dials | A flat ring and thumb | A bevelled body of turned metal (fine rings, a fixed sheen), a pointer, and the value ring; with `glow`, a halo on the ring |
-| The numbers under the dials | Plain | An inset well |
-| Part tabs | Tabs side by side | Tabs apart, round at the top, the front one joined to its plate (this is true of every theme) |
-| Section fold arrows | A flat arrow | A small raised plate with the arrow engraved |
-| Switches | A track and a knob | The same, and a lit switch glows |
+- **Dials.** A value ring round a silver knob turned from one piece of metal (fine
+  rings, a fixed sheen), a pointer, and a shadow on the plate under the knob. With
+  `glow`, a halo on the ring.
+- **The numbers under the dials** sit on a near-black display, in the `glow` colour.
+- **Section titles** (Global controls, Parts) are on a plate in relief.
+- **Cards and panels** are raised: their edges are shaded by `shade`.
+- **Fold arrows** are a small raised plate with the arrow engraved.
+- **Part tabs** are apart, round at the top, the front one joined to its plate.
+- **Switches** are a track and a knob; a lit switch glows.
 
-What the material does **not** do:
+It does not change layout or sizes.
 
-- It never puts texture under text. Every word stays on a flat colour, so the
-  contrast you get from your `text` and surface colours is the contrast you see.
-  The grain is a few percent of brightness, seeded: the same on every paint and
-  every machine.
-- It does not need your colours to be metallic. `Graphite`, `Aluminum` and
-  `Cyber Analog` are a palette each; any palette works with the material.
-- It does not change layout or sizes, so a Metal window has the same room as a
-  Simple one.
+## Textures
+
+A texture gives the surfaces of the window (the background, the header, and, with
+`textureCards="true"`, the cards, the panels, the pads and the plates) a material
+look, and one picture serves **every colour**: the picture is only light and
+shade, and the theme's own colour shows through it.
+
+- **Naming one.** `<Surface id="surface-imperfections" strength="0.65" angle="0"/>`
+  inside the `<ThemeDef>`; up to two, laid one over the other. `id` is the picture's
+  file name without its extension. `strength` is 0 to 1 (default 0.8). `angle` turns
+  the picture, in degrees (default 0). Add `shade="0.6"` to the `<ThemeDef>` for
+  stronger shaded edges.
+- **Shipped.** `surface-imperfections` (worn, streaked): the texture of the Marble
+  themes.
+- **Your own.** Put a `.png`, `.jpg` or `.jpeg` in the `surfaces` folder inside
+  `themes/` (see [Where themes live](#where-themes-live)); its file name is its `id`.
+  A file named like a shipped one replaces it. Reopen the plug-in window after
+  adding or changing a picture.
+- **What picture.** Grey (colour is ignored: only the brightness counts), **square**,
+  **tileable** (its left edge continues its right edge, its top its bottom), from 64
+  to 2048 pixels a side, at most 4 MB. 1024 pixels is sharp on a high-density screen
+  (it is laid down 512 points wide). A picture that does not fit is ignored and the
+  surface stays flat; a bad theme never stops the plug-in.
+- **Where to find them.** The *Displacement* and *Roughness* maps of the free
+  materials on [ambientCG](https://ambientcg.com) are made for this: grey, square and
+  tileable, under the CC0 licence (free for any use, no credit needed). The shipped
+  texture comes from there (see `ATTRIBUTION.md`).
+- **How it works.** The picture's average is taken as "no change": pixels lighter than
+  it lighten the colour under them, darker ones darken it. So the average colour of
+  a surface is the colour you gave it, and the picture's contrast adds on top. A picture
+  of strong scratches on a dark surface will pass a bright line through the text: keep
+  `strength` low enough that your `text` colour still reads (the checks below).
+- **Never under the controls.** The texture is the background only; menus, boxes,
+  buttons and dials are drawn on top of it.
 
 ## Colour syntax
 
@@ -156,9 +186,14 @@ colours. Do the same by eye for your own:
 
 - `text` against `windowBg`, `panelBg`, `widgetBg` and each card colour: at
   least **4.5 : 1** (WCAG 2.x, normal text).
+- `glow` (or `accent` when there is no `glow`) against the near-black display: at
+  least **4.5 : 1**, since the numbers under the dials are made of it.
+- With a texture: the shipped themes are tested so that at least 99 % of the pixels
+  of every surface keep 4.5 : 1 with the `text` colour. For your own texture, look at
+  the busiest surface and lower `strength` until the words read.
 - `accent` against `panelBg`: at least **3 : 1**, since the value ring and the
   lit letter of the folded Parts bar are made of it.
-- A **light** Metal theme: set `light="true"`, otherwise the value wells are
-  drawn nearly black and the dark numbers on them cannot be read.
+- The plug-in draws every theme on dark displays and silver knobs, so a **dark**
+  palette is the one that reads: a light one is not supported.
 - Give `partsBg` a different colour from `globalBg`, so the Parts card stands
   apart. Leave both unset to get that from `windowBg` and `panelBg`.

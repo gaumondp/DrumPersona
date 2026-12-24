@@ -157,7 +157,12 @@ Local plugin build helper.
 Windows `.exe` and the Linux `.tar.gz`. The `release` workflow runs them (see
 `docs/BUILD.md`, *Releasing*). `macos-uninstall.command` is the macOS uninstaller the
 `.pkg` installs; `test_macos_uninstall.sh` tests it on a fake disk (it runs in the
-`lints` CI job and in `ci_local.sh`).
+`lints` CI job and in `ci_local.sh`). Each installer lets you choose the formats: the `.pkg` is one
+package per format (VST3, CLAP, Audio Unit) and one for the uninstaller, `windows.nsi` has a
+components page and `/FORMATS=vst3,clap`, `linux-install.sh` (the archive's `install.sh`) takes
+`--formats vst3,clap`. Tests: `test_macos_pkg.sh` (macOS), `test_windows_nsi.sh` (compiles the NSIS
+script, needs `makensis`), `test_linux_install.sh`, and `test_windows_installer.ps1`, which the
+`release` workflow runs on Windows against the installer it has just built.
 
 ## make_brand_assets.py and brand_lint.py
 

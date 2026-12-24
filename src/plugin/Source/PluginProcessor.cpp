@@ -14,7 +14,9 @@
 #include "dp_engine/smf.hpp"
 #include <BinaryData.h>
 #include <functional>
+#include <atomic>
 #include <map>
+#include <mutex>
 #include <algorithm>
 
 using namespace dp::plug;
@@ -1276,8 +1278,8 @@ juce::StringArray DrumPersonaProcessor::personaIds()
 
 std::optional<dp::PersonaDef> DrumPersonaProcessor::loadPersonaDef (const juce::String& id)
 {
-    auto r = dp::loadPersonaXml (assetXml (id, "personas"));
-    if (auto* p = std::get_if<dp::PersonaDef> (&r)) return *p;
+    const auto r = personaAsset (id);
+    if (const auto* p = std::get_if<dp::PersonaDef> (r.get())) return *p;
     return std::nullopt;
 }
 
@@ -1316,15 +1318,72 @@ bool DrumPersonaProcessor::trashUserPersona (const juce::String& id)
     return dp::trash (dataRoot().getFullPathName().toStdString(), f.getFullPathName().toStdString()).has_value();
 }
 
-juce::String DrumPersonaProcessor::suggestedKitOf (const juce::String& id)
+namespace
 {
-    for (const auto& s : kitSuggestionsFor (id))
-        if (s.installed) return s.id;
-    auto r = dp::loadPersonaXml (assetXml (id, "personas"));
-    if (auto* p = std::get_if<dp::PersonaDef> (&r); p != nullptr && p->recommendedKit)
-        return juce::String (*p->recommendedKit);
-    return {};
+/** What a drummer's label and suggested kit read from the library, kept until the library changes. */
+struct PersonaDerived
+{
+    std::vector<DrumPersonaProcessor::KitSuggestion> suggestions;
+    juce::String suggestedKit; // the first installed suggestion, else the kit its file recommends, else empty
+    juce::String menuDesc;     // the words after its name in the picker
+    bool known{ false };       // its file was read
+};
+
+/**
+ * A drummer's suggestions, suggested kit and menu words. Reading them parses the drummer's file and every
+ * percussion style, and the pickers ask for each drummer many times (the editor opens with seven pickers), so
+ * the answers are kept for as long as the lists of drummers, percussion styles, kits and styles, and the
+ * saved catalogue, stay as they are (assetList hands out the same list while its folder is unchanged).
+ * The mutex makes it safe to ask from any thread; the suggestions' own context is for the message thread.
+ * @param id the drummer's id.
+ * @return what the files say (empty and not known for an id that is no drummer).
+ */
+PersonaDerived personaDerived (const juce::String& id)
+{
+    static std::mutex mutex;
+    static std::map<juce::String, PersonaDerived> cache;
+    static AssetList personas, percussion, kits, styles;
+    static std::int64_t catalogTime = -1;
+    auto nowPersonas = assetList ("personas");
+    auto nowPercussion = assetList ("percussion");
+    auto nowKits = assetList ("kits");
+    auto nowStyles = assetList ("styles");
+    const auto nowCatalog = DrumPersonaProcessor::savedCatalogFile().getLastModificationTime().toMilliseconds();
+    const std::lock_guard<std::mutex> lock (mutex);
+    if (nowPersonas != personas || nowPercussion != percussion || nowKits != kits || nowStyles != styles
+        || nowCatalog != catalogTime)
+    {
+        cache.clear();
+        personas = std::move (nowPersonas);
+        percussion = std::move (nowPercussion);
+        kits = std::move (nowKits);
+        styles = std::move (nowStyles);
+        catalogTime = nowCatalog;
+    }
+    if (const auto it = cache.find (id); it != cache.end()) return it->second;
+
+    PersonaDerived d;
+    d.suggestions = DrumPersonaProcessor::computeKitSuggestions (id);
+    std::optional<std::string> recommended;
+    const auto r = personaAsset (id);
+    if (const auto* p = std::get_if<dp::PersonaDef> (r.get()))
+    {
+        d.known = true;
+        d.menuDesc = juce::String (p->menuDesc);
+        recommended = p->recommendedKit;
+    }
+    for (const auto& s : d.suggestions)
+        if (s.installed)
+        {
+            d.suggestedKit = s.id;
+            break;
+        }
+    if (d.suggestedKit.isEmpty() && recommended) d.suggestedKit = juce::String (*recommended);
+    return cache.emplace (id, std::move (d)).first->second;
 }
+} // namespace
+
+juce::String DrumPersonaProcessor::suggestedKitOf (const juce::String& id) { return personaDerived (id).suggestedKit; }
 
 juce::File DrumPersonaProcessor::savedCatalogFile()
 { return userAssetDir ("catalog").getChildFile ("drumpersona-kits-index.xml"); }
@@ -1377,9 +1436,21 @@ const SuggestContext& suggestContext()
 } // namespace
 
 std::vector<DrumPersonaProcessor::KitSuggestion> DrumPersonaProcessor::kitSuggestionsFor (const juce::String& personaId)
+{ return personaDerived (personaId).suggestions; }
+
+namespace
 {
-    auto pr = dp::loadPersonaXml (assetXml (personaId, "personas"));
-    const auto* persona = std::get_if<dp::PersonaDef> (&pr);
+std::atomic<int> suggestionReads{ 0 };
+}
+
+int DrumPersonaProcessor::kitSuggestionReads() noexcept { return suggestionReads.load (std::memory_order_relaxed); }
+
+std::vector<DrumPersonaProcessor::KitSuggestion>
+DrumPersonaProcessor::computeKitSuggestions (const juce::String& personaId)
+{
+    suggestionReads.fetch_add (1, std::memory_order_relaxed);
+    const auto pr = personaAsset (personaId);
+    const auto* persona = std::get_if<dp::PersonaDef> (pr.get());
     if (persona == nullptr) return {};
     const auto& context = suggestContext();
 
@@ -1400,7 +1471,7 @@ std::vector<DrumPersonaProcessor::KitSuggestion> DrumPersonaProcessor::kitSugges
         };
         // The rhythms it is written for: the percussion styles that star it.
         for (const auto& e : *assetList ("percussion"))
-            if (auto r = dp::loadPercussionStyleXml (e.xml); auto* s = std::get_if<dp::PercussionStyleDef> (&r))
+            if (const auto r = percussionAsset (e.id); const auto* s = std::get_if<dp::PercussionStyleDef> (r.get()))
                 if (std::find (s->suggestedPersonas.begin(), s->suggestedPersonas.end(), persona->id)
                     != s->suggestedPersonas.end())
                 {
@@ -1425,7 +1496,7 @@ SuggestContext buildSuggestContext()
     SuggestContext context;
     // Each drummer's families: the family of each style that suggests it, so the one it plays most weighs most.
     for (const auto& styleId : DrumPersonaProcessor::styleIds())
-        if (auto sr = dp::loadStyleXml (assetXml (styleId, "styles")); auto* s = std::get_if<dp::StyleDef> (&sr))
+        if (const auto sr = styleAsset (styleId); const auto* s = std::get_if<dp::StyleDef> (sr.get()))
             if (! s->family.empty())
                 for (const auto& p : s->suggestedPersonas) context.familiesOf[p].push_back (s->family); // once a style
 
@@ -1440,8 +1511,8 @@ SuggestContext buildSuggestContext()
     auto& names = context.names;
     for (const auto& id : DrumPersonaProcessor::kitIds())
     {
-        auto kr = dp::loadKitXml (assetXml (id, "kits"));
-        const auto* k = std::get_if<dp::KitDef> (&kr);
+        const auto kr = kitAsset (id);
+        const auto* k = std::get_if<dp::KitDef> (kr.get());
         if (k == nullptr || ! k->hasSound()) continue;
         dp::KitCandidate c;
         c.id = id.toStdString();
@@ -1487,14 +1558,14 @@ juce::StringArray DrumPersonaProcessor::suggestedPersonasOf (const juce::String&
 
 juce::String DrumPersonaProcessor::personaLabel (const juce::String& id)
 {
-    auto r = dp::loadPersonaXml (assetXml (id, "personas"));
-    if (auto* p = std::get_if<dp::PersonaDef> (&r))
+    const auto derived = personaDerived (id);
+    if (derived.known)
     {
         auto label = personaName (id);
-        if (! p->menuDesc.empty()) label << juce::String::fromUTF8 (" \xE2\x80\x94 ") << juce::String (p->menuDesc);
+        if (derived.menuDesc.isNotEmpty()) label << juce::String::fromUTF8 (" \xE2\x80\x94 ") << derived.menuDesc;
         // The kit it suggests, with the star the kit picker gives it.
-        if (const auto kit = suggestedKitOf (id); kit.isNotEmpty())
-            label << juce::String::fromUTF8 (" \xC2\xB7 \xE2\x98\x85 ") << kitName (kit);
+        if (derived.suggestedKit.isNotEmpty())
+            label << juce::String::fromUTF8 (" \xC2\xB7 \xE2\x98\x85 ") << kitName (derived.suggestedKit);
         return label;
     }
     return id;
@@ -1502,8 +1573,8 @@ juce::String DrumPersonaProcessor::personaLabel (const juce::String& id)
 
 juce::String DrumPersonaProcessor::kitName (const juce::String& id)
 {
-    auto r = dp::loadKitXml (assetXml (id, "kits"));
-    if (auto* k = std::get_if<dp::KitDef> (&r); k != nullptr && ! k->displayName.empty())
+    const auto r = kitAsset (id);
+    if (const auto* k = std::get_if<dp::KitDef> (r.get()); k != nullptr && ! k->displayName.empty())
         return juce::String (k->displayName);
     return id;
 }
@@ -1562,8 +1633,8 @@ DrumPersonaProcessor::RenameResult DrumPersonaProcessor::renamePersona (const ju
 
 juce::String DrumPersonaProcessor::styleLabel (const juce::String& id)
 {
-    auto r = dp::loadStyleXml (assetXml (id, "styles"));
-    if (auto* s = std::get_if<dp::StyleDef> (&r))
+    const auto r = styleAsset (id);
+    if (const auto* s = std::get_if<dp::StyleDef> (r.get()))
     {
         juce::String name = s->displayName.empty() ? id : juce::String (s->displayName);
         return s->family.empty() ? name : name + juce::String::fromUTF8 (" \xE2\x80\x94 ") + juce::String (s->family);
@@ -1573,8 +1644,8 @@ juce::String DrumPersonaProcessor::styleLabel (const juce::String& id)
 
 juce::String DrumPersonaProcessor::kitLabel (const juce::String& id)
 {
-    auto r = dp::loadKitXml (assetXml (id, "kits"));
-    if (auto* k = std::get_if<dp::KitDef> (&r))
+    const auto r = kitAsset (id);
+    if (const auto* k = std::get_if<dp::KitDef> (r.get()))
     {
         juce::String name = k->displayName.empty() ? id : juce::String (k->displayName);
         const char* kind = k->kind == dp::KitKind::DrumOnly ? "Drums only"
@@ -1588,21 +1659,24 @@ juce::String DrumPersonaProcessor::kitLabel (const juce::String& id)
 
 juce::String DrumPersonaProcessor::bridgeLabel (const juce::String& id)
 {
-    auto r = dp::loadBridgeXml (assetXml (id, "bridges"));
-    if (auto* b = std::get_if<dp::BridgeDef> (&r)) return b->displayName.empty() ? id : juce::String (b->displayName);
+    const auto r = bridgeAsset (id);
+    if (const auto* b = std::get_if<dp::BridgeDef> (r.get()))
+        return b->displayName.empty() ? id : juce::String (b->displayName);
     return id;
 }
 
 std::vector<std::pair<juce::String, juce::StringArray>> DrumPersonaProcessor::styleGroups()
 {
+    const AssetScanScope scope; // the folders are listed once for the whole grouping
     // Group every style id by its `family`, families sorted; styleIds() is
     // already in label order, which each group keeps.
     std::map<juce::String, juce::StringArray> byFamily;
     for (const auto& id : styleIds())
     {
-        auto r = dp::loadStyleXml (assetXml (id, "styles"));
+        const auto r = styleAsset (id);
         juce::String fam = "Other";
-        if (auto* s = std::get_if<dp::StyleDef> (&r); s && ! s->family.empty()) fam = juce::String (s->family);
+        if (const auto* s = std::get_if<dp::StyleDef> (r.get()); s && ! s->family.empty())
+            fam = juce::String (s->family);
         byFamily[fam].add (id);
     }
     std::vector<std::pair<juce::String, juce::StringArray>> out;
@@ -1613,6 +1687,7 @@ std::vector<std::pair<juce::String, juce::StringArray>> DrumPersonaProcessor::st
 
 std::vector<std::pair<juce::String, juce::StringArray>> DrumPersonaProcessor::personaGroups()
 {
+    const AssetScanScope scope; // the folders are listed once for the whole grouping
     // Group drummers by category: Inspired (a playing school) vs Generic vs Custom, and the
     // percussionists apart (whatever their category): they play beside a drummer, not instead.
     // (No "by style" grouping -- a drummer has no single genre; our data has only `category`.)

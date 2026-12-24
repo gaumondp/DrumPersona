@@ -1392,12 +1392,10 @@ LoadResult<ThemeDef> loadTheme (const Tree& t)
 {
     if (t.type != "ThemeDef")
         return LoadError{ LoadError::Kind::BadStructure, "expected <ThemeDef>, got <" + t.type + ">" };
-    ThemeDef th = ThemeDef::defaultDark();   // start from defaults; override named fields
+    ThemeDef th = ThemeDef::green();         // start from defaults; override named fields
     th.sectionColors.clear();                // a theme file declares its own set
     if (auto n = t.get ("name")) th.name = *n;
-    if (auto l = t.get ("light")) th.light = (*l == "true" || *l == "1");
-    if (auto s = t.get ("style")) th.style = (*s == "Metal") ? "Metal" : "Simple";
-    if (auto c = t.get ("glow")) th.glow = *c;
+    th.glow = t.get ("glow"); // not set: the readouts take the accent, and the ring has no halo
     if (auto c = t.get ("accent")) th.accent = *c;
     if (auto c = t.get ("windowBg")) th.windowBg = *c;
     if (auto c = t.get ("panelBg")) th.panelBg = *c;
@@ -1420,17 +1418,33 @@ LoadResult<ThemeDef> loadTheme (const Tree& t)
     {
         if (const auto v = parseNumber (*fs)) th.fontSize = *v;
     }
+    if (auto tc = t.get ("textureCards")) th.textureCards = (*tc == "true" || *tc == "1");
+    if (auto sh = t.get ("shade"))
+    {
+        if (const auto v = parseNumber (*sh)) th.shade = std::clamp ((float) *v, 0.0f, 1.0f);
+    }
     for (const auto& c : t.children)
     {
+        if (c.type == "Surface" && th.surfaces.size() < 2)
+        {
+            const auto id = c.get ("id");
+            if (! id || ! isSurfaceId (*id)) continue;
+            SurfaceLayer layer{ *id };
+            if (const auto st = c.get ("strength"))
+                if (const auto v = parseNumber (*st)) layer.strength = std::clamp ((float) *v, 0.0f, 1.0f);
+            if (const auto an = c.get ("angle"))
+                if (const auto v = parseNumber (*an)) layer.angle = std::clamp ((float) *v, -360.0f, 360.0f);
+            th.surfaces.push_back (layer);
+            continue;
+        }
         if (c.type != "SectionColor") continue;
         auto k = c.get ("kind");
         auto col = c.get ("color");
         if (! k || ! col) continue;
         if (auto sk = sectionKindFromString (*k)) th.sectionColors[*sk] = *col;
     }
-    // If the file named no section colours, keep the built-in set for its mode.
-    if (th.sectionColors.empty())
-        th.sectionColors = (th.light ? ThemeDef::lightTheme() : ThemeDef::defaultDark()).sectionColors;
+    // If the file named no section colours, keep the built-in set.
+    if (th.sectionColors.empty()) th.sectionColors = ThemeDef::green().sectionColors;
     return th;
 }
 

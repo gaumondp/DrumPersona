@@ -15,8 +15,8 @@ juce::StringArray DrumPersonaProcessor::layoutIds()
 
 std::optional<dp::OutputLayoutDef> DrumPersonaProcessor::loadLayout (const juce::String& id)
 {
-    auto r = dp::loadOutputLayoutXml (assetXml (id, "layouts"));
-    if (auto* l = std::get_if<dp::OutputLayoutDef> (&r)) return std::move (*l);
+    const auto r = layoutAsset (id);
+    if (const auto* l = std::get_if<dp::OutputLayoutDef> (r.get())) return *l;
     return std::nullopt;
 }
 

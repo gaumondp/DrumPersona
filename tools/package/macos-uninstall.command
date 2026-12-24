@@ -29,7 +29,10 @@ for base in "$root" "$home"; do
 done
 
 if [ -z "$root" ] && command -v pkgutil > /dev/null 2>&1; then
-    pkgutil --forget io.github.gaumondp.drumpersona > /dev/null 2>&1 || true
+    for id in io.github.gaumondp.drumpersona io.github.gaumondp.drumpersona.vst3 \
+              io.github.gaumondp.drumpersona.clap io.github.gaumondp.drumpersona.au; do
+        pkgutil --forget "$id" > /dev/null 2>&1 || true
+    done
 fi
 
 # Remove this script and its folder (only if nothing else is in it).

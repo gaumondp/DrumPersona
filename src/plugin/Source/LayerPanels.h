@@ -95,8 +95,6 @@ public:
         solo_.setButtonText ("S");
         mute_.setComponentID (key + ".mute");
         solo_.setComponentID (key + ".solo");
-        mute_.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xfff97316));
-        solo_.setColour (juce::TextButton::buttonOnColourId, juce::Colour (0xfffacc15));
         for (auto* b : { &mute_, &solo_ }) b->setColour (juce::TextButton::textColourOnId, juce::Colours::black);
         mute_.onClick = [this] {
             proc_.setLayerMuted (id_, mute_.getToggleState());
@@ -164,10 +162,22 @@ public:
     }
     bool isStrip() const { return strip_; }
 
+    /**
+     * Mute and Solo take the theme's colour when on.
+     * @param c the colour.
+     */
+    void tintButtons (juce::Colour c)
+    {
+        mute_.setColour (juce::TextButton::buttonOnColourId, c);
+        solo_.setColour (juce::TextButton::buttonOnColourId, c);
+        repaint();
+    }
+
     void setAccent (juce::Colour c)
     {
         accent_ = c;
         chain_.accent = c;
+        tintButtons (c);
         if (id_ == DrumPersonaProcessor::LayerId::Percussion) name_.setColour (juce::Label::textColourId, c);
         repaint();
     }
@@ -505,8 +515,9 @@ public:
             s.setBounds (col.withSizeKeepingCentre (juce::jmin (col.getWidth(), juce::jmax (90, col.getHeight() - 20)),
                                                     col.getHeight()));
         };
+        dialIn (c1, power_,
+                powerLabel_); // the same geometry as the other dials: the offset sits in the spare band below
         offset_.setBounds (c1.removeFromBottom (24).reduced (2, 2));
-        dialIn (c1, power_, powerLabel_);
         dialIn (c2, density_, densityLabel_);
         dialIn (c3, timing_, timingLabel_);
         dialIn (c4, accents_, accentsLabel_);

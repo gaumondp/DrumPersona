@@ -42,7 +42,8 @@ enum class LayoutReverb
 {
     Plate,
     Room,
-    Hall
+    Hall,
+    Gated
 };
 
 /** One output: its name and effects, its pads' MIDI channel. */

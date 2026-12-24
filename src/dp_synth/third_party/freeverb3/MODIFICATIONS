@@ -6,4 +6,11 @@ Only the files the plate (nrev, nrevb, strev), room (earlyref + progenitor2) and
 
 Changed for DrumPersona:
 - the dynamic exception specifications throw(std::bad_alloc) are removed (not valid C++17);
-- a licence header is added to fv3_config.h, fv3_ns_start.h and fv3_ns_end.h, which have none.
+- a licence header is added to fv3_config.h, fv3_ns_start.h and fv3_ns_end.h, which have none;
+- noisegen_pink_frac (efilter_t.hpp, the room's modulation noise) no longer calls rand(): the global
+  generator was shared by every instance (two rooms disturbed each other, no run was the same as another)
+  and a lock on some systems. It draws from its own xorshift32 state, and makes the next buffer one
+  midpoint per sample instead of the whole 32768 points in one call (250 us on the audio thread). The
+  pattern is the same Midpoint Displacement Method; its mean, deviation and correlations were measured
+  alike before and after (dp_synth/tests/reverb_test.cpp). mute() leaves it running: it is not a sound.
+  The other noise generators of the file still use rand(); no reverb of the plug-in uses them.

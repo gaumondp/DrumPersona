@@ -75,6 +75,11 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: tools/package/windows.sh build/plugin/DrumPersona_artefacts/Release "$VERSION" dist
+      - name: Try the installer (silent: the formats you choose, the uninstaller)
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        shell: pwsh
+        run: tools/package/test_windows_installer.ps1 "dist/DrumPersona-$env:VERSION-Windows-x64.exe"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: installer-windows
