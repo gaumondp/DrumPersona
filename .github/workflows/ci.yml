@@ -84,10 +84,11 @@ jobs:
         shell: bash
         run: |
           exe="$(find build -name DrumPersonaUiTests.exe | head -1)"
-          "$exe" "[state]"
+          "$exe" "[state],[processor]"
       # The release is not immutable: run the binary only if it is the one
       # reviewed (SHA-256 of pluginval v1.0.4's pluginval_Windows.zip).
       - name: Validate VST3 (pluginval)
+        if: success() || failure()
         shell: bash
         run: |
           curl -sL --fail -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip

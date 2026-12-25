@@ -172,6 +172,11 @@ if (DP_BUILD_TESTS)
         $<TARGET_PROPERTY:DrumPersona,COMPILE_DEFINITIONS>
         JUCE_MODAL_LOOPS_PERMITTED=1)
     target_link_libraries(DrumPersonaUiTests PRIVATE DrumPersonaShared Catch2::Catch2)
+    # The tests build processors on the stack (about 0.6 MB each, a host makes them on the heap):
+    # an 8 MB main thread everywhere, as macOS gives (Windows gives 1 MB).
+    if (MSVC)
+        target_link_options(DrumPersonaUiTests PRIVATE /STACK:8388608)
+    endif()
     # Labelled "ui": run serially (ctest -L ui), they share the message loop and real timers; the
     # [tooltip] ones are also RUN_SERIAL. See AGENTS.md, "Before you commit".
     catch_discover_tests(DrumPersonaUiTests DISCOVERY_MODE PRE_TEST TEST_SPEC "~[tooltip]" PROPERTIES LABELS ui)
