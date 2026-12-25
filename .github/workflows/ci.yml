@@ -93,7 +93,7 @@ jobs:
         run: |
           curl -sL --fail -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
           echo "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pv.zip" | sha256sum -c -
-          unzip -oq pv.zip -d pv
+          7z x -y -opv pv.zip > /dev/null
           ./pv/pluginval.exe --strictness-level 10 --validate build/plugin/DrumPersona_artefacts/Release/VST3/DrumPersona.vst3
 
   # AddressSanitizer + UndefinedBehaviorSanitizer on the whole core, in Debug
