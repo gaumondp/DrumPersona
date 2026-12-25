@@ -67,6 +67,35 @@ jobs:
       - name: Build VST3
         run: cmake --build build --config Release --target DrumPersona_VST3 --parallel
 
+  # The plug-in run on Windows, not only built: the processor's state (what a host saves in a
+  # project) and pluginval, as plugin-validate does on macOS. A save that crashes only on Windows
+  # shows here.
+  plugin-validate-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Configure
+        run: cmake -S src -B build -DDP_BUILD_PLUGIN=ON -DDP_BUILD_TESTS=ON -DDP_INSTALL_PLUGIN=OFF
+      - name: Build VST3 + UI tests
+        run: cmake --build build --config Release --target DrumPersona_VST3 DrumPersonaUiTests --parallel
+      - name: UI tests (the project state)
+        shell: bash
+        run: |
+          exe="$(find build -name DrumPersonaUiTests.exe | head -1)"
+          "$exe" "[state],[processor]"
+      # The release is not immutable: run the binary only if it is the one
+      # reviewed (SHA-256 of pluginval v1.0.4's pluginval_Windows.zip).
+      - name: Validate VST3 (pluginval)
+        if: success() || failure()
+        shell: bash
+        run: |
+          curl -sL --fail -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip
+          echo "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab  pv.zip" | sha256sum -c -
+          7z x -y -opv pv.zip > /dev/null
+          ./pv/pluginval.exe --strictness-level 10 --validate build/plugin/DrumPersona_artefacts/Release/VST3/DrumPersona.vst3
+
   # AddressSanitizer + UndefinedBehaviorSanitizer on the whole core, in Debug
   # (asserts on): the parsers of the files a user brings (SFZ, SoundFont, DX7
   # sysex, XML) read past no buffer and overflow no integer.

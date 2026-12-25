@@ -15,6 +15,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <map>
 #include <sstream>
@@ -429,13 +430,26 @@ TEST_CASE ("every drummer's suggested kits, for a person to read", "[.suggest-du
     }
 }
 
+namespace
+{
+/** Point DP_DATA_DIR at another folder (as main.cpp does, on every system). */
+void setDataDirTo (const juce::String& path)
+{
+#if JUCE_WINDOWS
+    _putenv_s ("DP_DATA_DIR", path.toRawUTF8());
+#else
+    setenv ("DP_DATA_DIR", path.toRawUTF8(), 1);
+#endif
+}
+} // namespace
+
 TEST_CASE ("the drummer picker's labels and the kit suggestions, timed on a real data folder", "[.suggest-timing]")
 {
     // Hidden: DP_REAL_DATA_DIR names a data folder to read (nothing is written).
     const auto real = juce::SystemStats::getEnvironmentVariable ("DP_REAL_DATA_DIR", {});
     if (real.isEmpty()) SKIP ("set DP_REAL_DATA_DIR");
     const auto saved = juce::SystemStats::getEnvironmentVariable ("DP_DATA_DIR", {});
-    setenv ("DP_DATA_DIR", real.toRawUTF8(), 1);
+    setDataDirTo (real);
     const auto t0 = juce::Time::getMillisecondCounterHiRes();
     const auto ids = DrumPersonaProcessor::personaIds();
     for (const auto& id : ids) (void) DrumPersonaProcessor::personaLabel (id);
@@ -445,7 +459,7 @@ TEST_CASE ("the drummer picker's labels and the kit suggestions, timed on a real
     std::cout << ids.size() << " drummer labels: " << (t1 - t0) << " ms the first time, " << (t2 - t1) << " ms again\n";
     for (const auto& k : DrumPersonaProcessor::kitSuggestionsFor ("52q5qyq1"))
         std::cout << "  Nour: " << k.name << (k.installed ? "" : " (not installed)") << "\n";
-    setenv ("DP_DATA_DIR", saved.toRawUTF8(), 1);
+    setDataDirTo (saved);
 }
 
 TEST_CASE ("a finished install leaves the progress bar full and green until the next job", "[kitlib][progress]")
