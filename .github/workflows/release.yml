@@ -75,7 +75,7 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: tools/package/windows.sh build/plugin/DrumPersona_artefacts/Release "$VERSION" dist
-      - name: Try the installer (silent: the formats you choose, the uninstaller)
+      - name: "Try the installer (silent: the formats you choose, the uninstaller)"
         env:
           VERSION: ${{ steps.v.outputs.version }}
         shell: pwsh
