@@ -263,8 +263,8 @@ public:
     // The UI theme and language in effect, read by the editor: copies of
     // the preferences in effect (prefs(): the project's, else the global ones),
     // refreshed by setPrefs and a project load. The theme list is the built-ins
-    // (Dark, Light) plus any user themes from the user data dir (loadThemes()).
-    juce::String themeName_{ "Dark" };
+    // (Green first) plus any user themes from the user data dir (loadThemes()).
+    juce::String themeName_{ "Green" };
     juce::String langCode_{ "en" }; // UI language: en (default) / fr / es
     // A project load changed the preferences in effect (theme, language, note
     // names): the open editor re-applies them.
@@ -425,6 +425,14 @@ public:
      * @return the suggestions; empty when none suits.
      */
     static std::vector<KitSuggestion> kitSuggestionsFor (const juce::String& personaId);
+    /**
+     * kitSuggestionsFor read from the files, with no cache: what it answers, and what the tests hold it to.
+     * @param personaId the drummer's id.
+     * @return the suggestions.
+     */
+    static std::vector<KitSuggestion> computeKitSuggestions (const juce::String& personaId);
+    /** @return how many times computeKitSuggestions has run in this process (the tests count it: the cache must spare it). */
+    static int kitSuggestionReads() noexcept;
     /** @return the kit catalogue known without the network: the embedded one, merged with the one last read online. */
     static dp::Catalog knownCatalog();
     /** @return where the catalogue last read online is kept. */
@@ -1534,7 +1542,7 @@ private:
     std::vector<std::uint8_t> renderMidi (std::uint32_t firstBar, std::uint32_t lastBar, double fallbackBpm,
                                           std::size_t& notesOut, MidiLayers which = MidiLayers::Both) const;
 
-    std::vector<dp::ThemeDef> themes_; // Default, Light, then user themes
+    std::vector<dp::ThemeDef> themes_; // the built-ins, then user themes
 
     // Engine inputs (loaded once at construction).
     dp::StyleDef style_;

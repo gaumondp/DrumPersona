@@ -131,6 +131,7 @@ void DrumPersonaEditor::buildGlobalControls()
     canvas_.addAndMakeVisible (drumsHeader_);
     canvas_.addAndMakeVisible (percPanel_);
     percPanel_.setAccent (dp::theme::toColour (theme_.percussionAccentRgba())); // again on a theme change
+    drumsHeader_.tintButtons (dp::theme::toColour (theme_.accentRgba()));
     drumsHeader_.onFold = [this] {
         foldColumn (true);
     };
@@ -588,6 +589,7 @@ DrumPersonaEditor::DrumPersonaEditor (DrumPersonaProcessor& p)
     // The widgets above were built before any look-and-feel change could reach them: a slider's
     // value box, for one, takes its colours when it is made. Let every widget read the theme.
     sendLookAndFeelChange();
+    tintSongTools();
 }
 
 void DrumPersonaEditor::buildSectionFolds()
@@ -733,9 +735,20 @@ void DrumPersonaEditor::applyTheme()
     habitsDock_.refreshTheme();
     fillDock_.refreshTheme();
     percPanel_.setAccent (dp::theme::toColour (theme_.percussionAccentRgba()));
+    drumsHeader_.tintButtons (dp::theme::toColour (theme_.accentRgba()));
+    tintSongTools();
     rebuildPartRows(); // the rows set their text colours when built
     repaint(); // our own painted surfaces (titles, pads, rows)
     canvas_.repaint(); // the scrollable content is on the canvas
+}
+
+void DrumPersonaEditor::tintSongTools()
+{
+    for (auto* b : { &barLabBtn_, &wizardBtn_ })
+    {
+        b->setColour (juce::TextButton::buttonColourId, dp::theme::toColour (theme_.accentRgba()));
+        b->setColour (juce::TextButton::textColourOffId, juce::Colours::black);
+    }
 }
 
 void DrumPersonaEditor::rebuildPartRows()
@@ -1201,16 +1214,15 @@ void DrumPersonaEditor::paintCards (juce::Graphics& g)
                                                                 { partsCard_, theme_.partsBgRgba() },
                                                                 { padsCard_, theme_.padsBgRgba() } };
     for (const auto& [r, c] : cards)
-        if (! r.isEmpty())
-        {
-            if (theme_.style == "Metal")
-            {
-                dp::theme::paintBrushed (g, r.toFloat(), dp::theme::toColour (c), 8.0f);
-                continue;
-            }
-            g.setColour (dp::theme::toColour (c));
-            g.fillRoundedRectangle (r.toFloat(), 8.0f);
-        }
+        if (! r.isEmpty()) dp::theme::paintSurface (g, r.toFloat(), dp::theme::toColour (c), 8.0f, theme_);
+    // The section title bars, in relief.
+    if (! globalTitleArea_.isEmpty()) dp::theme::paintTitleBar (g, globalTitleArea_.toFloat(), theme_);
+    if (! structureArea_.isEmpty())
+        dp::theme::paintTitleBar (g,
+                                  structureArea_.withWidth (structureLeftWidth (structureArea_.getWidth()))
+                                      .removeFromTop (kSectionTitleH)
+                                      .toFloat(),
+                                  theme_);
 }
 
 void DrumPersonaEditor::applySectionVisibility()
@@ -1255,18 +1267,18 @@ void DrumPersonaEditor::applySectionVisibility()
     for (auto* fold : { &globalFold_, &partsFold_, &padsFold_ })
     {
         fold->setColour (dp::theme::toColour (theme_.textRgba()));
-        fold->chevron.setMetal (theme_.style == "Metal", dp::theme::toColour (theme_.panelBgRgba()));
+        fold->chevron.setPlate (dp::theme::toColour (theme_.panelBgRgba()), theme_.cardSurfaces());
     }
 }
 
 void DrumPersonaEditor::paintContent (juce::Graphics& g)
 {
     g.fillAll (getLookAndFeel().findColour (juce::ResizableWindow::backgroundColourId));
-    // In a Metal theme the window is one sheet of brushed metal, behind the header and the cards alike:
-    // the cards' tint and the same "/" grain as the pads and mixer (not the darker mixer wells).
-    if (theme_.style == "Metal")
-        dp::theme::paintBrushed (g, canvas_.getLocalBounds().toFloat(), dp::theme::toColour (theme_.globalBgRgba()),
-                                 0.0f, dp::theme::kBrushAngle);
+    // The window is one sheet behind the header and the cards alike, in the cards' tint (no step
+    // between the header, the margins and the cards), with the theme's texture if it has one. The
+    // sheet has no edges of its own: only the cards are raised.
+    dp::theme::paintTexture (g, canvas_.getLocalBounds().toFloat(), dp::theme::toColour (theme_.globalBgRgba()), 0.0f,
+                             theme_.surfaces);
     paintCards (g);
     if (! drumsColumnArea_.isEmpty()) // the drums' column, framed like the percussion's (lit: the edited layer)
     {
@@ -1311,7 +1323,9 @@ void DrumPersonaEditor::paintContent (juce::Graphics& g)
     g.setColour (dp::theme::toColour (theme_.textRgba()));
     g.setFont (dp::theme::font (kSectionTitlePx, juce::Font::bold));
     auto hdr = structureArea_.withWidth (structureLeftWidth (structureArea_.getWidth()));
-    g.drawText (TRANS ("Parts"), hdr.removeFromTop (kSectionTitleH), juce::Justification::centredLeft);
+    auto partsTitle = hdr.removeFromTop (kSectionTitleH);
+    partsTitle.removeFromLeft (8); // the bar behind it is painted with the cards
+    g.drawText (TRANS ("Parts"), partsTitle, juce::Justification::centredLeft);
     // Column headers, from the rows' own layout so they line up.
     if (partsFold_.isOpen())
     {
@@ -1335,7 +1349,11 @@ void DrumPersonaEditor::paintContent (juce::Graphics& g)
     g.setColour (dp::theme::toColour (theme_.textRgba()));
     g.setFont (dp::theme::font (kSectionTitlePx, juce::Font::bold));
     if (! globalTitleArea_.isEmpty())
-        g.drawText (TRANS ("Global controls"), globalTitleArea_, juce::Justification::centredLeft);
+    {
+        auto globalTitle = globalTitleArea_;
+        globalTitle.removeFromLeft (8);
+        g.drawText (TRANS ("Global controls"), globalTitle, juce::Justification::centredLeft);
+    }
     // Folded: what the card holds, in its title bar (the Parts and Pads cards do the same).
     if (! globalSummaryArea_.isEmpty())
     {
@@ -1577,7 +1595,8 @@ void DrumPersonaEditor::layoutContent (int width)
     // A minimum height so the right column stays usable even with few parts.
     const int prH = 32; // a single compact structural line per part
     const int headerH = kSectionTitleH + kColumnHeaderH; // the "Parts" title bar + the column headers
-    const int rowsNeeded = (int) partRows_.size() * prH + 2 * 28 /*+ Add part, the Bar Lab line*/ + kPartsButtonGap;
+    const int rowsNeeded =
+        (int) partRows_.size() * prH + 28 + kToolLineH + 2 /*Add part, then the Bar Lab line*/ + kPartsButtonGap;
     const int minRightH = 360; // big name + tab bar + a Fill accordion section open
     layoutDotRows_ = dp::ui::dotRowsNeeded (partMarks());
     const int structH = partsFold_.isOpen() ? headerH + juce::jmax (rowsNeeded, minRightH)
@@ -1621,9 +1640,10 @@ void DrumPersonaEditor::layoutContent (int width)
         // A gap, then the line of the two windows that build the song: Bar Lab, Song wizard, and the Undo
         // controls on the right.
         leftHalf.removeFromTop (kPartsButtonGap);
-        auto undoRow = leftHalf.removeFromTop (26);
-        undoListBtn_.setBounds (undoRow.removeFromRight (28).reduced (2));
-        undoPartsBtn_.setBounds (undoRow.removeFromRight (70).reduced (2));
+        auto undoRow = leftHalf.removeFromTop (kToolLineH);
+        // The undo controls keep their own height, centred on the taller line.
+        undoListBtn_.setBounds (undoRow.removeFromRight (28).withSizeKeepingCentre (24, 22));
+        undoPartsBtn_.setBounds (undoRow.removeFromRight (70).withSizeKeepingCentre (66, 22));
         // Each as wide as its icon and words (plus the 2 px margin each side that reduced() takes).
         barLabBtn_.setBounds (
             undoRow.removeFromLeft (juce::jmin (barLabBtn_.preferredWidth() + 4, undoRow.getWidth() / 2)).reduced (2));

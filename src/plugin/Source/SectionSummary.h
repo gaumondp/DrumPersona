@@ -160,7 +160,6 @@ inline void paintPartMarks (juce::Graphics& g, const std::vector<PartMark>& mark
     const auto ink = dp::theme::toColour (theme.textRgba());
     const auto accent = dp::theme::toColour (theme.accentRgba());
     const auto glow = dp::theme::toColour (theme.glowRgba());
-    const bool metal = theme.style == "Metal";
     juce::Graphics::ScopedSaveState state (g);
     g.reduceClipRegion (room.getSmallestIntegerContainer());
     const auto halo = [&g, &glow] (juce::Point<float> c, float radius, float alpha) {
@@ -172,7 +171,7 @@ inline void paintPartMarks (juce::Graphics& g, const std::vector<PartMark>& mark
     {
         const auto& m = marks[i];
         const auto& b = boxes[i];
-        if (m.playing && metal) halo (b.letter.getCentre(), 14.0f, 0.55f);
+        if (m.playing) halo (b.letter.getCentre(), 14.0f, 0.55f);
         g.setColour (m.playing ? accent : ink);
         g.setFont (dp::theme::font (px, m.playing ? juce::Font::bold : juce::Font::plain));
         g.drawText (m.initial, b.letter, juce::Justification::centred, false);
@@ -180,7 +179,7 @@ inline void paintPartMarks (juce::Graphics& g, const std::vector<PartMark>& mark
         {
             const bool lit = m.playing && d.rep == m.rep;
             const bool past = m.playing && d.rep < m.rep;
-            if (lit && metal) halo (d.centre, 7.0f, 0.8f);
+            if (lit) halo (d.centre, 7.0f, 0.8f);
             g.setColour (lit ? accent : ink.withAlpha (past ? 0.65f : 0.3f));
             g.fillEllipse (juce::Rectangle<float> (kDotDiameter, kDotDiameter).withCentre (d.centre));
         }

@@ -19,6 +19,15 @@ public domain). Some styles take the places of their kick and snare from these
 generic patterns (the d-beat, the gallop, the double-time and half-time rock
 beats). No file is shipped.
 
+## Textures
+
+The surface texture shipped in `src/plugin/Resources/surfaces/` come from
+[ambientCG](https://ambientcg.com), licensed under the Creative Commons CC0 1.0
+Universal License (no credit required; given anyway):
+
+- `surface-imperfections.jpg`: the Color map of
+  [Surface Imperfections 003](https://ambientcg.com/a/SurfaceImperfections003).
+
 ## Standards
 
 General MIDI Percussion note numbers (35–81, channel 10) are an open standard.

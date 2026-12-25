@@ -200,6 +200,9 @@ TEST_CASE ("settings round-trip through project text; unreadable text gives the 
     CHECK (back.reverbLevel == Catch::Approx (0.25f));
     CHECK (back.volumeDb == Catch::Approx (-3.0f));
 
+    s.reverbType = ReverbType::Gated;
+    CHECK (parseMasterSettings (masterSettingsToString (s)).reverbType == ReverbType::Gated);
+
     const auto bad = parseMasterSettings ("1:9:7:nan:-4:300");
     CHECK (bad.compressor == 1.0f);                    // held at its limit
     CHECK (bad.reverbType == MasterSettings{}.reverbType); // not a type: the default
@@ -220,7 +223,7 @@ TEST_CASE ("the main output does not allocate, whatever the settings do", "[mast
     {
         MasterSettings s;
         s.compressor = (float) (i % 3) / 2.0f;
-        s.reverbType = (ReverbType) (i % 3);
+        s.reverbType = (ReverbType) (i % 4);
         s.reverbSize = (float) (i % 5) / 4.0f;
         s.reverbLevel = 0.5f;
         s.noEffect = i % 7 == 0;

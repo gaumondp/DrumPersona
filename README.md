@@ -88,7 +88,7 @@ sampled kit, this is not it (yet).
   eKit-Persona-2 Deep). Import DX7 banks (`.syx`), SoundFont (`.sf2`) and SFZ
   drum kits, or install free sampled kits from the **Kit library**.
 - **16 stereo outputs** with output layouts per kit, a mixer per pad and a
-  shared reverb.
+  shared reverb (plate, room, hall or gated).
 - **Bridges** that remap to external samplers: General MIDI channel 10 plus
   seven product presets (Superior Drummer 3, Steven Slate Drums 5.5, Addictive
   Drums 2, BFD, MT-Power DrumKit 2, Decent Sampler and DrumGizmo).
@@ -112,6 +112,7 @@ version.
 | **Windows** (64-bit) | [`DrumPersona-<version>-Windows-x64.exe`](https://github.com/gaumondp/DrumPersona/releases/latest) | VST3, CLAP | Settings > Apps > Installed apps > DrumPersona |
 | **Linux** (x86_64) | [`DrumPersona-<version>-Linux-x86_64.tar.gz`](https://github.com/gaumondp/DrumPersona/releases/latest) | VST3, CLAP | `./uninstall.sh` from the unpacked folder (`install.sh` sets it up) |
 
+- Each installer lets you **choose the formats** to install (VST3, CLAP, and Audio Unit on macOS).
 - The release also holds `SHA256SUMS.txt`: check your download against it.
 - The installers are **not signed** (no Apple or Windows certificate): macOS asks for **Open Anyway**
   in System Settings > Privacy & Security, Windows SmartScreen for **More info > Run anyway**.
@@ -176,7 +177,7 @@ its own sound kits, pick a style and a drummer, and play. See
   [`docs/DEVELOPER_GUIDE.md`](docs/DEVELOPER_GUIDE.md)
 - **Asset XML formats** — every field of those files.
   [`docs/ASSET_XML_FORMATS.md`](docs/ASSET_XML_FORMATS.md)
-- **Themes** — the built-in themes (flat and Metal), and how to make your own
+- **Themes** — the seven built-in themes, and how to make your own
   with a theme file. [`docs/THEME.md`](docs/THEME.md)
 - **Files and removal** — where DrumPersona's files are on macOS, Windows and
   Linux (the plug-ins, and your own drummers, styles and kits), and how to

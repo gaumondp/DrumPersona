@@ -91,8 +91,8 @@ template <typename T> std::vector<T*> descendants (juce::Component& root)
 }
 
 /**
- * Run the message loop until a posted message (a triggerClick) has done its work.
- * A fixed short wait was flaky on a busy machine.
+ * Run the message loop until a posted message (a triggerClick) or the editor's 15 Hz timer has done its
+ * work. A fixed short wait was flaky on a busy machine (a CI runner).
  * @param done whether the work is visible yet.
  * @param ms the longest wait.
  * @return done() at the end.
@@ -1956,7 +1956,7 @@ TEST_CASE ("theme and language live in Prefs only, and Prefs applies them to the
         REQUIRE (language != nullptr);
         REQUIRE (theme != nullptr);
         language->setSelectedId (3, juce::sendNotificationSync);
-        theme->setText ("Light - Simple", juce::sendNotificationSync);
+        theme->setText ("Amber", juce::sendNotificationSync);
         for (auto* t : descendants<juce::ToggleButton> (panel))
             if (t->getButtonText() == TRANS ("Only in this project"))
                 t->setToggleState (true, juce::sendNotificationSync);
@@ -1965,7 +1965,7 @@ TEST_CASE ("theme and language live in Prefs only, and Prefs applies them to the
         pumpUntil ([&] { return proc.langCode_ == "es"; });
 
         CHECK (proc.langCode_ == "es");
-        CHECK (proc.themeName_ == "Light");
+        CHECK (proc.themeName_ == "Amber");
         CHECK (proc.prefsScope() == Proc::PrefsScope::Project);
         bool editKit = false; // the open editor speaks Spanish now
         for (auto* t : descendants<juce::ToggleButton> (editor))
@@ -2523,7 +2523,7 @@ TEST_CASE ("the main output strip writes the processor's main output", "[ui][mix
         }
         auto* type = comboWithId (editor, "master.type");
         REQUIRE (type != nullptr);
-        CHECK (type->getNumItems() == 3);
+        CHECK (type->getNumItems() == 4); // Plate, Room, Hall, Gated
 
         sliderWithId (editor, "master.compressor")->setValue (0.5, juce::sendNotificationSync);
         sliderWithId (editor, "master.size")->setValue (0.8, juce::sendNotificationSync);
@@ -2538,6 +2538,8 @@ TEST_CASE ("the main output strip writes the processor's main output", "[ui][mix
         CHECK (m.reverbLevel == Catch::Approx (0.2f));
         CHECK (m.volumeDb == Catch::Approx (-3.0f));
         CHECK (m.reverbType == dp::synth::ReverbType::Hall);
+        type->setSelectedId (4, juce::sendNotificationSync); // Gated
+        CHECK (proc.master().reverbType == dp::synth::ReverbType::Gated);
         CHECK (proc.padMix().pads[0].reverbSend == Catch::Approx (0.6f));
         CHECK (sliderWithId (editor, "master.volume")->getTextFromValue (-3.0) == "-3 dB");
     });
@@ -3609,8 +3611,7 @@ TEST_CASE ("the three sections fold to their title bar, the next ones move up, a
 TEST_CASE ("each section is a card of its theme's colour, Parts set apart, its text readable",
            "[ui][sections][contrast]")
 {
-    for (const auto& theme : { dp::ThemeDef::defaultDark(), dp::ThemeDef::lightTheme(), dp::ThemeDef::graphite(),
-                               dp::ThemeDef::aluminum(), dp::ThemeDef::cyberAnalog() })
+    for (const auto& theme : dp::ThemeDef::builtIns())
     {
         INFO (theme.name);
         const auto text = dp::theme::toColour (theme.textRgba());
@@ -3625,22 +3626,22 @@ TEST_CASE ("each section is a card of its theme's colour, Parts set apart, its t
 
 TEST_CASE ("a dialog draws in the theme, not in JUCE's default look", "[ui][contrast][dialog]")
 {
-    // A dialog is a window of its own (not a child of the editor): found in Light, the
+    // A dialog is a window of its own (not a child of the editor): found in a light theme, the
     // Preferences had white words and dark menus on a light background.
     Proc proc;
-    const auto light = dp::ThemeDef::lightTheme();
+    const auto theme = dp::ThemeDef::amber();
     auto prefs = std::make_unique<dp::ui::PrefsPanel> (proc, [] {});
     auto* panel = prefs.get();
-    dp::theme::ThemedDialogContent dialog (std::move (prefs), light);
+    dp::theme::ThemedDialogContent dialog (std::move (prefs), theme);
     CHECK (dialog.getWidth() == panel->getWidth());
     const auto combos = descendants<juce::ComboBox> (*panel);
     REQUIRE_FALSE (combos.empty());
     CHECK (combos.front()->findColour (juce::ComboBox::backgroundColourId)
-           == dp::theme::toColour (light.panelBgRgba()));
+           == dp::theme::toColour (theme.panelBgRgba()));
     for (auto* l : descendants<juce::Label> (*panel))
     {
         INFO (l->getText());
-        CHECK (l->findColour (juce::Label::textColourId).withAlpha (1.0f) == dp::theme::toColour (light.textRgba()));
+        CHECK (l->findColour (juce::Label::textColourId).withAlpha (1.0f) == dp::theme::toColour (theme.textRgba()));
     }
 }
 
@@ -3648,10 +3649,10 @@ TEST_CASE ("a text box and an alert window draw in the theme, not in JUCE's defa
 {
     // Found by hand: the About text and the "project not found" notice kept JUCE's own dark colours.
     // An alert is a window of its own: it takes the look-and-feel of the component it is about.
-    const auto light = dp::ThemeDef::lightTheme();
-    const auto panel = dp::theme::toColour (light.panelBgRgba());
-    const auto text = dp::theme::toColour (light.textRgba());
-    dp::theme::DpLookAndFeel lnf (light);
+    const auto theme = dp::ThemeDef::amber();
+    const auto panel = dp::theme::toColour (theme.panelBgRgba());
+    const auto text = dp::theme::toColour (theme.textRgba());
+    dp::theme::DpLookAndFeel lnf (theme);
     juce::Component host;
     host.setLookAndFeel (&lnf);
 
@@ -3675,7 +3676,7 @@ TEST_CASE ("a text box and an alert window draw in the theme, not in JUCE's defa
     const auto snap = alert->createComponentSnapshot (alert->getLocalBounds());
     CHECK (snap.getPixelAt (snap.getWidth() - 12, 12) == panel);
     CHECK (lnf.alertIconColour (juce::MessageBoxIconType::InfoIcon)
-           == dp::theme::toColour (light.accentRgba()).withAlpha (0.4f));
+           == dp::theme::toColour (theme.accentRgba()).withAlpha (0.4f));
 
     // About nothing in particular (no associated component): the default theme, not a crash.
     std::unique_ptr<juce::AlertWindow> plain (
@@ -3684,11 +3685,10 @@ TEST_CASE ("a text box and an alert window draw in the theme, not in JUCE's defa
     host.setLookAndFeel (nullptr);
 }
 
-TEST_CASE (
-    "in a Metal theme the header (logo and title) sits on brushed metal of the cards' tint; a flat theme stays flat",
-    "[ui][themes][metal]")
+TEST_CASE ("in a textured theme the header (logo and title) sits on the texture; a flat theme stays flat",
+           "[ui][themes][metal]")
 {
-    for (const char* themeName : { "Aluminum", "Graphite", "Cyber Analog", "Dark" })
+    for (const char* themeName : { "Green", "Amber", "Blue", "Marble Green", "Marble Amber", "Marble Blue 45" })
     {
         INFO (themeName);
         Proc proc;
@@ -3699,7 +3699,7 @@ TEST_CASE (
         auto* ed = dynamic_cast<DrumPersonaEditor*> (editor);
         REQUIRE (ed != nullptr);
         const auto theme = proc.currentTheme();
-        const bool metal = theme.style == "Metal";
+        const bool metal = ! theme.surfaces.empty(); // textured: the header is not one flat colour
         const auto band = ed->headerAreaForTest();
         CHECK (band.getWidth() >= editor->getWidth() - 20); // across the window (less the scroll bar), edge to edge
         CHECK (band.getY() == 0);
@@ -3719,7 +3719,7 @@ TEST_CASE (
                 varied = varied || c != img.getPixelAt (0, 0);
             }
         const double n = img.getWidth() * img.getHeight();
-        const auto tint = dp::theme::toColour (metal ? theme.globalBgRgba() : theme.windowBgRgba());
+        const auto tint = dp::theme::toColour (theme.globalBgRgba());
         CHECK (std::abs (r / n - tint.getRed()) < 10.0);
         CHECK (std::abs (gr / n - tint.getGreen()) < 10.0);
         CHECK (std::abs (b / n - tint.getBlue()) < 10.0);
@@ -3742,9 +3742,12 @@ TEST_CASE (
         const double mn = margin.getWidth() * margin.getHeight();
         // One surface: in Metal the margins are the header's own tint, with no step between them.
         const auto window = tint;
-        CHECK (std::abs (mr / mn - window.getRed()) < 10.0);
-        CHECK (std::abs (mg / mn - window.getGreen()) < 10.0);
-        CHECK (std::abs (mb / mn - window.getBlue()) < 10.0);
+        // A big-grained texture (the Imperfection streaks are a hand wide) can darken a 9 px strip by
+        // itself: the strip must stay the window colour's neighbour, not match it to the pixel.
+        const double tol = metal ? 30.0 : 10.0;
+        CHECK (std::abs (mr / mn - window.getRed()) < tol);
+        CHECK (std::abs (mg / mn - window.getGreen()) < tol);
+        CHECK (std::abs (mb / mn - window.getBlue()) < tol);
         CHECK (marginVaried == metal);
 
         editor->removeFromDesktop();
@@ -3758,8 +3761,9 @@ TEST_CASE ("the numbers under the dials and the toggles' words read well in a th
 {
     // Found in Light: a theme saved in the preferences is the one the editor is BUILT with, so no
     // look-and-feel change ever reaches the widgets made before it: they kept JUCE's white text.
-    for (const char* themeName : { "Dark", "Light", "Graphite", "Aluminum", "Cyber Analog" })
+    for (const auto& builtIn : dp::ThemeDef::builtIns())
     {
+        const char* themeName = builtIn.name.c_str();
         Proc proc;
         proc.themeName_ = themeName;
         struct Teardown
@@ -3782,8 +3786,20 @@ TEST_CASE ("the numbers under the dials and the toggles' words read well in a th
             editor.setSize (1100, 900);
             const auto img = editor.createComponentSnapshot (editor.getLocalBounds(), true, 1.0f);
             juce::PNGImageFormat png;
-            juce::FileOutputStream out (juce::File (dir).getChildFile (juce::String ("theme-") + themeName + ".png"));
+            const auto file = juce::File (dir).getChildFile (juce::String ("theme-") + themeName + ".png");
+            file.deleteFile(); // a stream appends: a second run would leave the first picture first in the file
+            juce::FileOutputStream out (file);
             if (out.openedOk()) png.writeImageToStream (img, out);
+        }
+        // The two song tools take the theme's colour, in an editor built with the theme.
+        for (const char* id : { "parts.barLab", "parts.wizard" })
+        {
+            juce::Button* tool = nullptr;
+            for (auto* b : descendants<juce::Button> (editor))
+                if (b->getComponentID() == id) tool = b;
+            REQUIRE (tool != nullptr);
+            CHECK (tool->findColour (juce::TextButton::buttonColourId) == dp::theme::toColour (theme.accentRgba()));
+            CHECK (tool->getHeight() >= 48); // twice the height of an ordinary button
         }
         const auto text = dp::theme::toColour (theme.textRgba());
         int dials = 0;
@@ -3825,87 +3841,10 @@ TEST_CASE ("the numbers under the dials and the toggles' words read well in a th
     }
 }
 
-TEST_CASE ("a Metal card is brushed: fine grain, same average colour, and the text on it stays readable",
+TEST_CASE ("the knob is one machined piece: grain on the body, a lit edge, the pointer still reads",
            "[ui][themes][metal]")
 {
-    const auto base = dp::theme::toColour (dp::ThemeDef::graphite().panelBgRgba());
-    juce::Image img (juce::Image::ARGB, 200, 120, true);
-    {
-        juce::Graphics g (img);
-        dp::theme::paintBrushed (g, img.getBounds().toFloat(), base, 8.0f);
-    }
-    // Inside the card (away from the bevel edges and the rounded corners).
-    double sum = 0.0, sumSq = 0.0, worst = 1.0;
-    int n = 0;
-    std::set<juce::uint32> distinct;
-    for (int y = 10; y < 110; ++y)
-        for (int x = 10; x < 190; ++x)
-        {
-            const auto c = img.getPixelAt (x, y);
-            const double v = c.getBrightness();
-            sum += v;
-            sumSq += v * v;
-            ++n;
-            distinct.insert (c.getARGB());
-            worst = juce::jmax (worst, dp::theme::contrastRatio (c.withAlpha (1.0f), juce::Colour (0xffe6e9ed)));
-        }
-    const double mean = sum / n, sd = std::sqrt (juce::jmax (0.0, sumSq / n - mean * mean));
-    CHECK (distinct.size() > 20); // not a flat fill
-    CHECK (sd > 0.002); // there is grain
-    CHECK (sd < 0.05); // but a subtle one
-    CHECK (mean == Catch::Approx (base.getBrightness()).margin (0.03));
-    // The light text colour keeps its contrast on the darkest and lightest grain.
-    double minContrast = 100.0;
-    for (int y = 10; y < 110; ++y)
-        for (int x = 10; x < 190; ++x)
-            minContrast = juce::jmin (
-                minContrast,
-                dp::theme::contrastRatio (img.getPixelAt (x, y).withAlpha (1.0f), juce::Colour (0xffe6e9ed)));
-    CHECK (minContrast >= 7.0);
-    // The same call is repeatable: the grain is seeded, not random per paint.
-    juce::Image again (juce::Image::ARGB, 200, 120, true);
-    {
-        juce::Graphics g (again);
-        dp::theme::paintBrushed (g, again.getBounds().toFloat(), base, 8.0f);
-    }
-    CHECK (again.getPixelAt (77, 55) == img.getPixelAt (77, 55));
-    (void) worst;
-}
-
-TEST_CASE ("brushed grain runs along the angle it is given: flat at 0 degrees, rising to the right at -45",
-           "[ui][themes][metal]")
-{
-    const auto base = dp::theme::toColour (dp::ThemeDef::graphite().panelBgRgba());
-    // Mean brightness difference between a pixel and its neighbour in each direction.
-    auto spread = [&] (float angle, int dx, int dy) {
-        juce::Image img (juce::Image::ARGB, 160, 160, true);
-        {
-            juce::Graphics g (img);
-            dp::theme::paintBrushed (g, img.getBounds().toFloat(), base, 4.0f, angle);
-        }
-        double sum = 0.0;
-        int n = 0;
-        for (int y = 20; y < 130; ++y)
-            for (int x = 20; x < 130; ++x)
-            {
-                sum +=
-                    std::abs (img.getPixelAt (x, y).getBrightness() - img.getPixelAt (x + dx, y + dy).getBrightness());
-                ++n;
-            }
-        return sum / n;
-    };
-    // At 0 degrees the streaks run left to right: moving along x changes little, moving along y a lot.
-    CHECK (spread (0.0f, 1, 0) < spread (0.0f, 0, 1) * 0.7);
-    // At the pads' angle (-45) they run up and to the right, like a "/": along that diagonal changes
-    // little, across it a lot.
-    CHECK (std::abs (dp::theme::kBrushAngle + 45.0f) < 1e-6f);
-    CHECK (spread (dp::theme::kBrushAngle, 1, -1) < spread (dp::theme::kBrushAngle, 1, 1) * 0.7);
-}
-
-TEST_CASE ("the Metal knob is one machined piece: grain on the body, a lit edge, the pointer still reads",
-           "[ui][themes][metal]")
-{
-    const auto theme = dp::ThemeDef::graphite();
+    const auto theme = dp::ThemeDef::blue();
     dp::theme::DpLookAndFeel lnf (theme);
     juce::Slider knob (juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::NoTextBox);
     knob.setLookAndFeel (&lnf);
@@ -3931,18 +3870,18 @@ TEST_CASE ("the Metal knob is one machined piece: grain on the body, a lit edge,
     CHECK (distinct.size() > 60); // grain and a gradient, not a flat disc
     CHECK (maxB - minB > 0.12); // a lit side and a shaded one
     CHECK (maxB < 0.85); // never white: the numbers and the pointer stay the brightest things
-    // The value ring is the accent where the value reaches, and the knob body is darker than the text colour.
-    const auto text = dp::theme::toColour (theme.textRgba());
-    CHECK (dp::theme::contrastRatio (img.getPixelAt (60, 60).withAlpha (1.0f), text) >= 3.0);
+    // The knob body is a silver one, lighter than the dark panel it sits on.
+    const auto panel = dp::theme::toColour (theme.panelBgRgba());
+    CHECK (dp::theme::contrastRatio (img.getPixelAt (60, 60).withAlpha (1.0f), panel) >= 3.0);
 }
 
 TEST_CASE ("tabs sit apart with round top corners, the frame is round, and the bar shows the card behind it",
            "[ui][themes][tabs]")
 {
-    for (const char* themeName : { "Dark", "Graphite" })
+    for (const char* themeName : { "Green", "Blue" })
     {
         INFO (themeName);
-        const auto theme = themeName == std::string ("Dark") ? dp::ThemeDef::defaultDark() : dp::ThemeDef::graphite();
+        const auto theme = themeName == std::string ("Green") ? dp::ThemeDef::green() : dp::ThemeDef::blue();
         dp::theme::DpLookAndFeel lnf (theme);
         dp::ui::FramedTabs tabs;
         tabs.setLookAndFeel (&lnf);
@@ -3980,7 +3919,7 @@ TEST_CASE ("tabs sit apart with round top corners, the frame is round, and the b
     }
 }
 
-TEST_CASE ("a Metal panel and the plate under the part tabs are brushed, a Simple one stays flat",
+TEST_CASE ("a panel and the plate under the part tabs show the texture only when the theme textures its cards",
            "[ui][themes][metal]")
 {
     auto distinctColours = [] (const juce::Image& img, juce::Rectangle<int> inside) {
@@ -3989,10 +3928,12 @@ TEST_CASE ("a Metal panel and the plate under the part tabs are brushed, a Simpl
             for (int x = inside.getX(); x < inside.getRight(); ++x) s.insert (img.getPixelAt (x, y).getARGB());
         return s.size();
     };
-    for (const auto& theme : { dp::ThemeDef::defaultDark(), dp::ThemeDef::graphite() })
+    for (const bool texturedCards : { true, false })
     {
-        const bool metal = theme.style == "Metal";
-        INFO (theme.name);
+        auto theme = dp::ThemeDef::marbleBlue();
+        theme.textureCards = texturedCards;
+        const bool metal = texturedCards;
+        INFO ("textureCards " << texturedCards);
         juce::Image panel (juce::Image::ARGB, 200, 120, true);
         {
             juce::Graphics g (panel);
@@ -4017,22 +3958,18 @@ TEST_CASE ("a Metal panel and the plate under the part tabs are brushed, a Simpl
     }
 }
 
-TEST_CASE ("the fold arrow of a section is a raised brushed plate in Metal: lit on its top left, shaded on its "
-           "bottom right",
-           "[ui][themes][metal]")
+TEST_CASE ("the fold arrow of a section is a raised plate: lit on its top left, shaded on its bottom right",
+           "[ui][themes]")
 {
     SectionFold fold ("section.test", "Test");
     fold.chevron.setSize (28, 28);
     fold.setColour (juce::Colour (0xffe6e9ed));
-    auto look = [&] (bool metal) {
-        fold.chevron.setMetal (metal, dp::theme::toColour (dp::ThemeDef::graphite().panelBgRgba()));
-        juce::Image img (juce::Image::ARGB, 28, 28, true);
-        juce::Graphics g (img);
+    fold.chevron.setPlate (dp::theme::toColour (dp::ThemeDef::blue().panelBgRgba()));
+    juce::Image raised (juce::Image::ARGB, 28, 28, true);
+    {
+        juce::Graphics g (raised);
         fold.chevron.paintEntireComponent (g, true);
-        return img;
-    };
-    const auto flat = look (false);
-    const auto raised = look (true);
+    }
     auto rowMean = [] (const juce::Image& img, int y) {
         double s = 0.0;
         for (int x = 8; x < 20; ++x) s += img.getPixelAt (x, y).getBrightness() * img.getPixelAt (x, y).getFloatAlpha();
@@ -4043,8 +3980,7 @@ TEST_CASE ("the fold arrow of a section is a raised brushed plate in Metal: lit 
         for (int y = 8; y < 20; ++y) s += img.getPixelAt (x, y).getBrightness() * img.getPixelAt (x, y).getFloatAlpha();
         return s / 12.0;
     };
-    CHECK (flat.getPixelAt (2, 2).getAlpha() == 0); // the flat arrow has no plate
-    CHECK (raised.getPixelAt (14, 3).getAlpha() > 200); // the raised one does
+    CHECK (raised.getPixelAt (14, 3).getAlpha() > 200); // the plate is there
     CHECK (rowMean (raised, 2) > rowMean (raised, 25)); // lit above, shaded below
     CHECK (colMean (raised, 2) > colMean (raised, 25)); // lit at the left, shaded at the right
     // The arrow is still the brightest thing on the plate.
@@ -4109,7 +4045,7 @@ TEST_CASE ("folding a section tells the host the project changed, so it asks to 
     });
 }
 
-TEST_CASE ("a theme with a glow haloes the value ring of its dials, one without does not", "[ui][themes][metal]")
+TEST_CASE ("a theme with a glow haloes the value ring of its dials, one without does not", "[ui][themes]")
 {
     auto ringOutside = [] (const dp::ThemeDef& theme) {
         dp::theme::DpLookAndFeel lnf (theme);
@@ -4122,15 +4058,17 @@ TEST_CASE ("a theme with a glow haloes the value ring of its dials, one without 
         knob.setLookAndFeel (nullptr);
         return img.getPixelAt (60, 2); // just outside the ring's outer edge, at the top
     };
-    const auto cyber = ringOutside (dp::ThemeDef::cyberAnalog());
-    CHECK (cyber.getAlpha() > 0);
-    CHECK (cyber.getRed() > cyber.getBlue() + 20); // the halo is the theme's orange
-    CHECK (ringOutside (dp::ThemeDef::graphite()).getAlpha() == 0);
+    const auto amber = ringOutside (dp::ThemeDef::amber());
+    CHECK (amber.getAlpha() > 0);
+    CHECK (amber.getRed() > amber.getBlue() + 20); // the halo is the theme's amber
+    auto bare = dp::ThemeDef::blue();
+    bare.glow.reset(); // a theme file without a glow: no halo
+    CHECK (ringOutside (bare).getAlpha() == 0);
 }
 
-TEST_CASE ("the number in a value well reads on a light Metal theme as on a dark one", "[ui][themes][metal]")
+TEST_CASE ("the number in a value well reads in every theme", "[ui][themes]")
 {
-    for (const auto& theme : { dp::ThemeDef::aluminum(), dp::ThemeDef::cyberAnalog() })
+    for (const auto& theme : dp::ThemeDef::builtIns())
     {
         INFO (theme.name);
         dp::theme::DpLookAndFeel lnf (theme);
@@ -4226,8 +4164,7 @@ TEST_CASE ("folded, each section shows its summary centred in its title bar, and
         const int quiet = ink (p);
         proc.playing_.store (true);
         proc.currentBar_.store (0);
-        pump();
-        pump();
+        pumpUntil ([&] { return ink (p) > quiet; });
         const int playing = ink (p);
         CHECK (playing > quiet);
         proc.playing_.store (false);
@@ -4293,8 +4230,7 @@ TEST_CASE ("the playing part's letter and the repeat it is on light up; a Metal 
         }
         return img;
     };
-    const auto simple = dp::ThemeDef::defaultDark();
-    const auto metal = dp::ThemeDef::graphite();
+    const auto metal = dp::ThemeDef::blue();
     const auto boxes = dp::ui::layoutPartMarks (marks, room, 30.0f, 16.0f);
     const auto accent = dp::theme::toColour (metal.accentRgba());
     const auto img = paint (metal);
@@ -4304,7 +4240,7 @@ TEST_CASE ("the playing part's letter and the repeat it is on light up; a Metal 
         return img.getPixelAt (juce::roundToInt (p.x), juce::roundToInt (p.y));
     };
     const auto lit = at (boxes[1].dots[2].centre);
-    CHECK (lit.getBlue() > lit.getRed() + 60); // blue: the Graphite accent
+    CHECK (lit.getBlue() > lit.getRed() + 60); // blue: the Blue accent
     for (const int other : { 0, 1, 3 }) // the three other dots of that part
     {
         const auto c = at (boxes[1].dots[(std::size_t) other].centre);
@@ -4325,7 +4261,7 @@ TEST_CASE ("the playing part's letter and the repeat it is on light up; a Metal 
     CHECK (bluest (img, boxes[1].letter) > 60);
     CHECK (bluest (img, boxes[0].letter) < 40); // another part's letter keeps the ink colour
 
-    // The glow: round the lit letter the Metal theme tints the air; a Simple theme leaves it clear.
+    // The glow: round the lit letter the theme tints the air.
     const auto around = boxes[1].letter.expanded (7.0f, 4.0f);
     const auto airOf = [&] (const juce::Image& i) {
         // A pixel just left of the letter's box, inside the glow's reach.
@@ -4333,7 +4269,6 @@ TEST_CASE ("the playing part's letter and the repeat it is on light up; a Metal 
     };
     CHECK (airOf (img).getAlpha() > 0);
     CHECK (airOf (img).getBlue() > airOf (img).getRed());
-    CHECK (airOf (paint (simple)).getAlpha() == 0);
     (void) accent;
 }
 
@@ -4365,16 +4300,16 @@ TEST_CASE ("the folded Parts bar follows the playback: the part, and the repeat 
         const auto start = *proc.structure_.barStartOf (repeated);
         proc.playing_.store (true);
         proc.currentBar_.store (start + structure[repeated].bars); // one pass further
-        pump();
+        pumpUntil ([&] { return ed->partMarksForTest()[repeated].rep == 1; });
         const auto playing = ed->partMarksForTest();
         for (std::size_t i = 0; i < playing.size(); ++i) CHECK (playing[i].playing == (i == repeated));
         CHECK (playing[repeated].rep == 1);
         // Back on the first repeat: the lit dot moves back, and the bar was redrawn (its marks changed).
         proc.currentBar_.store (start);
-        pump();
+        pumpUntil ([&] { return ed->partMarksForTest()[repeated].rep == 0; });
         CHECK (ed->partMarksForTest()[repeated].rep == 0);
         proc.playing_.store (false);
-        pump();
+        pumpUntil ([&] { return ! ed->partMarksForTest()[repeated].playing; });
         for (const auto& m : ed->partMarksForTest()) CHECK_FALSE (m.playing);
     });
 }
@@ -4384,7 +4319,7 @@ TEST_CASE ("snapshot: the folded Parts bar in each theme, mid-playback (written 
 {
     const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
     if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
-    for (const char* themeName : { "Dark", "Graphite", "Aluminum", "Cyber Analog" })
+    for (const char* themeName : { "Green", "Blue", "Amber", "Marble Green" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -4417,7 +4352,7 @@ TEST_CASE ("snapshot: the header and the first card in each theme (written only 
 {
     const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
     if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
-    for (const char* themeName : { "Dark", "Graphite", "Aluminum", "Cyber Analog" })
+    for (const char* themeName : { "Green", "Blue", "Amber", "Marble Green" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -4585,7 +4520,7 @@ TEST_CASE ("the folded Parts bar grows by a row of dots per eight repeats, to th
         CHECK (ed->partsSummaryAreaForTest().getHeight() == threeRows);
         proc.playing_.store (true);
         proc.currentBar_.store (proc.structure_.parts()[0].bars * 8u); // the start of the 9th repeat
-        pump();
+        pumpUntil ([&] { return ed->partMarksForTest()[0].rep == 8; });
         const auto mark = ed->partMarksForTest()[0];
         CHECK (mark.reps == 25);
         CHECK (mark.rep == 8);
@@ -4660,7 +4595,7 @@ TEST_CASE ("snapshot: the buttons under the parts in each theme (written only wh
 {
     const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
     if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
-    for (const char* themeName : { "Dark", "Graphite", "Aluminum", "Cyber Analog" })
+    for (const char* themeName : { "Green", "Blue", "Amber", "Marble Green" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -5024,7 +4959,7 @@ TEST_CASE ("snapshot: the Song wizard on the Progressive epic, in a dark and a l
     const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
     if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
     clearShapes();
-    for (const char* themeName : { "Dark", "Aluminum" })
+    for (const char* themeName : { "Green", "Amber" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -5043,7 +4978,7 @@ TEST_CASE ("snapshot: the Song wizard on the Progressive epic, in a dark and a l
 TEST_CASE ("a dpRadio toggle draws as a round radio: a ring, and the accent dot only when chosen",
            "[ui][themes][radio]")
 {
-    const auto theme = dp::ThemeDef::lightTheme();
+    const auto theme = dp::ThemeDef::amber();
     dp::theme::DpLookAndFeel lnf (theme);
     juce::ToggleButton b ("Pick me");
     b.getProperties().set ("dpRadio", true);
@@ -5182,7 +5117,7 @@ TEST_CASE ("Song wizard: a part block's two lines sit in its middle, as much roo
 {
     clearShapes();
     Proc proc;
-    proc.themeName_ = "Aluminum";
+    proc.themeName_ = "Amber";
     SongWizardPanel w (proc, nullptr);
     w.clearParts();
     w.addKind (dp::SectionKind::Intro);
@@ -5268,7 +5203,7 @@ TEST_CASE ("snapshot: the Song wizard with a tooltip shown, in a light and a dar
     clearShapes();
     const auto lang = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_LANG", "en");
     dp::i18n::applyLanguage (lang);
-    for (const char* themeName : { "Light", "Aluminum", "Dark" })
+    for (const char* themeName : { "Marble Amber", "Amber", "Green" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -5608,7 +5543,7 @@ TEST_CASE ("snapshot: the mixer's master strip and its first cards in each theme
 {
     const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
     if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
-    for (const char* themeName : { "Dark", "Aluminum", "Light" })
+    for (const char* themeName : { "Green", "Amber", "Marble Amber" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -5654,7 +5589,7 @@ TEST_CASE (
 {
     const auto dir = juce::SystemStats::getEnvironmentVariable ("DP_UI_SNAPSHOT_DIR", {});
     if (dir.isEmpty()) SKIP ("DP_UI_SNAPSHOT_DIR is not set");
-    for (const char* themeName : { "Dark", "Light" })
+    for (const char* themeName : { "Green", "Marble Amber" })
     {
         Proc proc;
         proc.themeName_ = themeName;
@@ -5834,6 +5769,11 @@ TEST_CASE ("Global controls: a column per layer, each folds to a strip that keep
         CHECK (half > 300);
         CHECK (half < editor.getWidth() / 2 + 10);
         snap ("2-both");
+        // The linked Power (with its offset slider) sits on the same line as the other percussion dials.
+        auto* percPower = byId ("perc.power");
+        REQUIRE (percPower != nullptr);
+        CHECK (percPower->getBounds().getBottom() == density->getBounds().getBottom());
+        CHECK (percPower->getY() == density->getY());
 
         // The pads show the edited layer: Perc shows the percussion's kit, Drums the drums' again.
         const auto lit = [&byId] (const char* id) {

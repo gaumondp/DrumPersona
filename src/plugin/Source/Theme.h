@@ -3,6 +3,7 @@
 #pragma once
 
 #include "HoverTip.h"
+#include "Surfaces.h"
 #include "dp_model/theme.hpp"
 #include <juce_gui_basics/juce_gui_basics.h>
 #include <functional>
@@ -78,40 +79,6 @@ inline juce::Font font (float height, int styleFlags = juce::Font::plain)
 }
 
 /**
- * The brushed-metal grain: a seeded, tileable image of fine horizontal streaks, white and black
- * at a few percent so the average colour of what is under it stays the same. Built once.
- * @return the 256x256 grain tile.
- */
-inline const juce::Image& brushedGrain()
-{
-    static const juce::Image tile = [] {
-        constexpr int size = 256;
-        juce::Image img (juce::Image::ARGB, size, size, true);
-        juce::Random rnd (0x6d657461); // fixed seed: the same grain on every paint and every machine
-        for (int y = 0; y < size; ++y)
-        {
-            const float row = (rnd.nextFloat() - 0.5f) * 0.05f; // each streak a little lighter or darker
-            float noise[size];
-            for (auto& n : noise) n = (rnd.nextFloat() - 0.5f) * 0.05f;
-            // Two passes along the streak: the second starts where the first ended, so the tile
-            // continues across its own seam (it is repeated, and turned, when painted).
-            float run = 0.0f;
-            for (int x = 0; x < size; ++x) run = run * 0.85f + noise[x];
-            for (int x = 0; x < size; ++x)
-            {
-                run = run * 0.85f + noise[x]; // smoothed along the streak
-                const float v = row + run;
-                const auto a = (juce::uint8) juce::jlimit (0, 255, juce::roundToInt (std::abs (v) * 255.0f));
-                img.setPixelAt (
-                    x, y, v > 0 ? juce::Colour::fromRGBA (255, 255, 255, a) : juce::Colour::fromRGBA (0, 0, 0, a));
-            }
-        }
-        return img;
-    }();
-    return tile;
-}
-
-/**
  * Seeded brightness of each concentric ring on a Metal knob body (positive lighter, negative
  * darker), the round counterpart of the cards' grain. Built once.
  * @return one value per ring.
@@ -128,66 +95,130 @@ inline const std::array<float, 64>& knobRings()
 }
 
 /**
- * A brushed-metal card: the flat colour, the grain over it, a light edge on top and a dark one
- * below. The flat colour stays what the text is measured against; the grain is a few percent.
+ * A colour with a theme's texture over it: the flat colour, then each layer of the theme's
+ * surfaces (a grey picture laid down at kLogicalSize, tiled, at the layer's strength). The flat
+ * colour stays what the text is measured against; the texture only lightens and darkens around
+ * it (see dp_model/surface.hpp). No texture: the flat colour.
  * @param g the target.
- * @param area the card.
- * @param base the card colour.
+ * @param area the surface.
+ * @param base the colour of the surface.
  * @param radius the corner radius.
- * @param angleDegrees the direction of the streaks: 0 runs left to right, 45 down and to the right.
- * @param origin where the grain starts. Unset, it is the card's corner; the same point for
- *        several cards cuts them all from one sheet.
+ * @param layers the theme's textures.
+ * @param origin where the texture starts. Unset, it is the area's corner; the same point for
+ *        several surfaces cuts them all from one sheet.
  */
-inline void paintBrushed (juce::Graphics& g, juce::Rectangle<float> area, juce::Colour base, float radius,
-                          float angleDegrees = 0.0f, std::optional<juce::Point<float>> origin = std::nullopt)
+inline void paintTexture (juce::Graphics& g, juce::Rectangle<float> area, juce::Colour base, float radius,
+                          const std::vector<dp::SurfaceLayer>& layers,
+                          std::optional<juce::Point<float>> origin = std::nullopt)
 {
     g.setColour (base);
     g.fillRoundedRectangle (area, radius);
+    const auto start = origin.value_or (area.getPosition());
+    for (const auto& layer : layers)
+    {
+        const auto& relief = SurfaceLibrary::get().relief (layer.id);
+        if (! relief.isValid() || layer.strength <= 0.0f) continue;
+        const float scale = (float) SurfaceLibrary::kLogicalSize / (float) relief.getWidth();
+        juce::FillType fill (relief,
+                             juce::AffineTransform::scale (scale)
+                                 .rotated (juce::degreesToRadians (layer.angle))
+                                 .translated (start.x, start.y));
+        fill.setOpacity (layer.strength);
+        g.setFillType (fill);
+        g.fillRoundedRectangle (area, radius);
+    }
+}
+
+/**
+ * The shading of a raised surface's edges: a light line and a soft light along the top, a dark
+ * line and a deeper shadow along the bottom, the left a little lit and the right shaded.
+ * @param g the target.
+ * @param area the surface.
+ * @param radius the corner radius.
+ * @param shade how strong, 0..1 (0 draws nothing).
+ */
+inline void paintEdges (juce::Graphics& g, juce::Rectangle<float> area, float radius, float shade)
+{
+    if (shade <= 0.0f || area.isEmpty()) return;
     juce::Graphics::ScopedSaveState state (g);
     juce::Path shape;
     shape.addRoundedRectangle (area, radius);
     g.reduceClipRegion (shape);
-    const auto start = origin.value_or (area.getPosition());
-    g.setFillType (juce::FillType (
-        brushedGrain(),
-        juce::AffineTransform::rotation (juce::degreesToRadians (angleDegrees)).translated (start.x, start.y)));
-    g.fillRect (area);
-    g.setColour (juce::Colours::white.withAlpha (0.10f));
+    const float depth = juce::jlimit (3.0f, 16.0f, juce::jmin (area.getWidth(), area.getHeight()) * 0.14f);
+    auto fade = [&] (juce::Colour edge, juce::Point<float> from, juce::Point<float> to, juce::Rectangle<float> band) {
+        g.setGradientFill (juce::ColourGradient (edge, from, edge.withAlpha (0.0f), to, false));
+        g.fillRect (band);
+    };
+    const auto white = juce::Colours::white, black = juce::Colours::black;
+    fade (black.withAlpha (0.30f * shade), area.getBottomLeft(), area.getBottomLeft().translated (0.0f, -depth),
+          area.withTop (area.getBottom() - depth));
+    fade (white.withAlpha (0.10f * shade), area.getTopLeft(), area.getTopLeft().translated (0.0f, depth * 0.5f),
+          area.withHeight (depth * 0.5f));
+    fade (black.withAlpha (0.16f * shade), area.getTopRight(), area.getTopRight().translated (-depth * 0.6f, 0.0f),
+          area.withLeft (area.getRight() - depth * 0.6f));
+    fade (white.withAlpha (0.06f * shade), area.getTopLeft(), area.getTopLeft().translated (depth * 0.6f, 0.0f),
+          area.withWidth (depth * 0.6f));
+    g.setColour (white.withAlpha (0.17f * shade));
     g.fillRect (area.withHeight (1.0f));
-    g.setColour (juce::Colours::black.withAlpha (0.30f));
-    g.fillRect (area.removeFromBottom (1.0f));
+    g.setColour (black.withAlpha (0.50f * shade));
+    g.fillRect (area.withTop (area.getBottom() - 1.0f));
 }
 
-/** The angle of the grain on every raised part (pads, plates, the fold arrows): up and to the right, a "/". */
-inline constexpr float kBrushAngle = -45.0f;
+/**
+ * A surface: its colour, its texture, and the shading of its edges.
+ * @param g the target.
+ * @param area the surface.
+ * @param base the colour of the surface.
+ * @param radius the corner radius.
+ * @param layers the theme's textures.
+ * @param shade the theme's edge shading.
+ * @param origin where the texture starts (see paintTexture).
+ */
+inline void paintSurface (juce::Graphics& g, juce::Rectangle<float> area, juce::Colour base, float radius,
+                          const std::vector<dp::SurfaceLayer>& layers, float shade,
+                          std::optional<juce::Point<float>> origin = std::nullopt)
+{
+    paintTexture (g, area, base, radius, layers, origin);
+    paintEdges (g, area, radius, shade);
+}
+
+/** As above, with the textures and the shading of a theme. */
+inline void paintSurface (juce::Graphics& g, juce::Rectangle<float> area, juce::Colour base, float radius,
+                          const dp::ThemeDef& t, std::optional<juce::Point<float>> origin = std::nullopt)
+{ paintSurface (g, area, base, radius, t.cardSurfaces(), t.shade, origin); }
 
 /**
- * A panel in the theme's panel colour: brushed at kBrushAngle in a Metal theme, flat otherwise.
+ * A panel in the theme's panel colour, with the theme's texture and edges.
  * @param g the target.
  * @param area the panel.
  * @param t the theme.
  * @param radius the corner radius.
- * @param origin where the grain starts (the same point for panels that sit side by side).
+ * @param origin where the texture starts (the same point for panels that sit side by side).
  */
 inline void paintPanel (juce::Graphics& g, juce::Rectangle<float> area, const dp::ThemeDef& t, float radius,
                         juce::Point<float> origin)
+{ paintSurface (g, area, toColour (t.panelBgRgba()), radius, t, origin); }
+
+/**
+ * The title bar of a section: a plate a little lighter than the card, a pale
+ * line along its top. The title and the fold chevron are drawn over it by the caller.
+ * @param g the target.
+ * @param bar the title row.
+ * @param t the theme.
+ */
+inline void paintTitleBar (juce::Graphics& g, juce::Rectangle<float> bar, const dp::ThemeDef& t)
 {
-    if (t.style == "Metal")
-    {
-        paintBrushed (g, area, toColour (t.panelBgRgba()), radius, kBrushAngle, origin);
-        return;
-    }
-    g.setColour (toColour (t.panelBgRgba()));
-    g.fillRoundedRectangle (area, radius);
+    bar = bar.reduced (0.0f, 1.0f);
+    g.setColour (toColour (t.widgetActiveRgba()).withAlpha (0.35f));
+    g.fillRoundedRectangle (bar, 3.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.07f));
+    g.fillRect (bar.withHeight (1.0f).reduced (3.0f, 0.0f));
 }
 
 class DpLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
     explicit DpLookAndFeel (const dp::ThemeDef& t) { apply (t); }
-
-    /** @return whether the theme is a Metal one (bevelled and brushed parts). */
-    bool isMetal() const { return metal_; }
 
     /** @return the theme this look is drawn in (an alert window made for a component copies it). */
     const dp::ThemeDef& theme() const { return theme_; }
@@ -348,12 +379,10 @@ public:
 
         // Cached for the dpSwitch toggle (not JUCE colour ids).
         theme_ = t;
-        metal_ = t.style == "Metal";
-        light_ = t.light;
         hasGlow_ = t.glow.has_value();
         glow_ = toColour (t.glowRgba());
         windowBg_ = window;
-        bodyColour_ = widget;
+        setColour (juce::ScrollBar::thumbColourId, accent);
         panelBg_ = panel;
         border_ = border;
         accent_ = accent;
@@ -403,19 +432,13 @@ public:
     }
 
     /**
-     * A rotary dial. Simple themes keep LookAndFeel_V4's flat arc. A Metal theme draws a value
-     * ring around a bevelled body (lit top-left, shaded bottom-right, a dark rim, a soft
-     * highlight) with a pointer at the value. The text box below keeps its flat colour.
+     * A rotary dial: a value ring around a silver body turned from one piece of metal (lit top-left,
+     * shaded bottom-right, fine concentric rings, a dark rim, a soft highlight) with a pointer at the
+     * value, and a shadow under the body. The text box below is a display (see drawLabel).
      */
     void drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos,
                            float rotaryStartAngle, float rotaryEndAngle, juce::Slider& slider) override
     {
-        if (! metal_)
-        {
-            juce::LookAndFeel_V4::drawRotarySlider (g, x, y, width, height, sliderPos, rotaryStartAngle, rotaryEndAngle,
-                                                    slider);
-            return;
-        }
         const auto bounds = juce::Rectangle<int> (x, y, width, height).toFloat().reduced (4.0f);
         const float radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
         const auto centre = bounds.getCentre();
@@ -450,6 +473,18 @@ public:
         // rings (a seeded grain, like the cards' but round), and two opposite light wedges that
         // stay put while the pointer turns, as the sheen on a machined knob does.
         const auto body = juce::Rectangle<float> (radius * 1.5f, radius * 1.5f).withCentre (centre);
+        {
+            // The shadow the body casts on the plate: a soft dark disc, a little lower than the body
+            // (the light comes from the top left, above the window).
+            const float bodyR = body.getWidth() * 0.5f;
+            const auto shadowCentre = centre.translated (0.0f, bodyR * 0.07f);
+            juce::ColourGradient shadow (juce::Colours::black.withAlpha (0.55f * alpha), shadowCentre,
+                                         juce::Colours::black.withAlpha (0.0f),
+                                         shadowCentre.translated (bodyR * 1.14f, 0.0f), true);
+            shadow.addColour (0.88, juce::Colours::black.withAlpha (0.45f * alpha));
+            g.setGradientFill (shadow);
+            g.fillEllipse (juce::Rectangle<float> (bodyR * 2.3f, bodyR * 2.3f).withCentre (shadowCentre));
+        }
         {
             juce::Graphics::ScopedSaveState state (g);
             juce::Path disc;
@@ -545,23 +580,32 @@ public:
     void drawTabAreaBehindFrontButton (juce::TabbedButtonBar&, juce::Graphics&, int, int) override {}
 
     /**
-     * A Metal value box (the number under a dial, beside a slider) is an inset well: darker than
-     * the card, a shadow along its top and left edge, a light lip along the bottom. The number
-     * keeps the theme's text colour on it. Every other label is V4's.
+     * A value box (the number under a dial, beside a slider) is a display: a near-black well with a
+     * shadow along its top edge, the number in the theme's glow colour. Every other label is V4's.
      */
     void drawLabel (juce::Graphics& g, juce::Label& label) override
     {
-        if (metal_ && dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr)
+        if (dynamic_cast<juce::Slider*> (label.getParentComponent()) != nullptr)
         {
+            // A display: a near-black well, the number in the glow colour with a soft halo.
             const auto r = label.getLocalBounds().toFloat();
-            g.setColour (light_ ? panelBg_.darker (0.12f) : panelBg_.darker (0.6f));
+            g.setColour (juce::Colour (0xff08090a));
             g.fillRoundedRectangle (r, 3.0f);
-            g.setGradientFill (juce::ColourGradient (juce::Colours::black.withAlpha (0.45f), r.getX(), r.getY(),
+            g.setGradientFill (juce::ColourGradient (juce::Colours::black.withAlpha (0.6f), r.getX(), r.getY(),
                                                      juce::Colours::transparentBlack, r.getX(), r.getY() + 6.0f,
                                                      false));
             g.fillRoundedRectangle (r, 3.0f);
-            g.setColour (juce::Colours::white.withAlpha (0.14f));
-            g.fillRect (r.getX() + 2.0f, r.getBottom() - 1.0f, r.getWidth() - 4.0f, 1.0f);
+            if (! label.isBeingEdited())
+            {
+                const auto area = label.getBorderSize().subtractedFrom (label.getLocalBounds());
+                g.setFont (getLabelFont (label));
+                g.setColour (glow_.withAlpha (0.25f));
+                g.drawFittedText (label.getText(), area.translated (0, 1), label.getJustificationType(), 1, 1.0f);
+                g.drawFittedText (label.getText(), area.translated (1, 0), label.getJustificationType(), 1, 1.0f);
+                g.setColour (glow_);
+                g.drawFittedText (label.getText(), area, label.getJustificationType(), 1, 1.0f);
+            }
+            return;
         }
         juce::LookAndFeel_V4::drawLabel (g, label);
     }
@@ -610,7 +654,7 @@ public:
         const juce::Rectangle<float> track (4.0f, ((float) button.getHeight() - h) * 0.5f, w, h);
         const bool on = button.getToggleState();
         const float alpha = button.isEnabled() ? 1.0f : 0.5f;
-        if (metal_ && on && button.isEnabled())
+        if (on && button.isEnabled())
         {
             // The LED: a soft glow of the accent around the lit track.
             g.setGradientFill (juce::ColourGradient ((hasGlow_ ? glow_ : accent_).withAlpha (0.45f), track.getCentre(),
@@ -635,12 +679,10 @@ public:
 
 private:
     dp::ThemeDef theme_;      // the theme this look was applied with
-    bool metal_{ false };     // the Metal material: drawn knobs
     juce::Colour windowBg_;
     juce::Colour glow_;
-    bool light_{ false };   // a light theme: its wells are a little darker than the card, not nearly black
     bool hasGlow_{ false }; // the theme gives its lit parts a halo
-    juce::Colour bodyColour_; // the knob body (the theme's widget colour)
+    juce::Colour bodyColour_{ 0xff8a9099 }; // the knob body: silver
     /**
      * Whether a menu holds the ticked entry, in itself or in one of its sub-menus.
      * @param menu the menu.

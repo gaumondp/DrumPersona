@@ -56,6 +56,15 @@ a path. Hold **Option** while you open the **Go** menu to reach your `Library`.
 ~/Library/Application Support/DrumPersona/
 ```
 
+### Choosing the formats
+
+The installer opens on a list of the three formats, VST3, CLAP and Audio Unit, each ticked.
+Untick the ones your DAW does not read; only the ticked ones are installed, and the ones
+you leave out are not touched if they are already there. Installing again with another
+choice adds to what is there. From Terminal, `installer -pkg <the .pkg> -target /
+-showChoiceChangesXML` lists the choices (`vst3`, `clap`, `au`), and `-applyChoiceChangesXML
+<a plist>` sets them.
+
 ### Removing it with the uninstaller
 
 The installer puts an uninstaller beside the plug-ins: open
@@ -128,6 +137,20 @@ It is the *local* app data, not the roaming one, so it is not copied at every si
 network profile (the SoundFonts and kits can be large). `AppData` is hidden: type the path in
 the address bar, or turn on **View > Show > Hidden items**.
 
+### Choosing the formats
+
+After the folder (all users or only you), a page lists the two formats, VST3 and CLAP, both
+ticked; untick the one your DAW does not read. At least one must stay ticked. A format you
+leave out is not touched if it is already there. For a silent install, name the formats on
+the command line:
+
+```
+DrumPersona-<version>-Windows-x64.exe /S /CurrentUser /FORMATS=clap
+```
+
+`/FORMATS=vst3`, `/FORMATS=clap` or `/FORMATS=vst3,clap` (both when it is not given); any other
+value stops the installer with an error. `/CurrentUser` or `/AllUsers` chooses the folder.
+
 ### Opening the installer the first time
 
 The installer is not signed (it is a free project with no code-signing certificate), so
@@ -172,7 +195,10 @@ ignored, as the XDG Base Directory specification says.
 
 ### Removing it
 
-The archive has an `uninstall.sh`, which removes only what its `install.sh` wrote. By hand:
+The archive's `install.sh` installs both formats for you only. `./install.sh --formats vst3` (or
+`clap`, or `vst3,clap`) installs only the ones you name and leaves the other as it was, and
+`--system` (as root) installs for every user. Its `uninstall.sh` removes whichever of the two is
+there (`--system` for the system-wide copies). By hand:
 
 ```sh
 rm -rf ~/.vst3/DrumPersona.vst3 ~/.clap/DrumPersona.clap

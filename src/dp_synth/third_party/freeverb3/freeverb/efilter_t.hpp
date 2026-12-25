@@ -223,7 +223,7 @@ class _FV3_(noisegen_pink_frac)
   }
 
   /**
-   * Set the pink noise parameters.
+   * Set the pink noise parameters. Allocates and makes the first buffer: not for the audio thread.
    * @param[in] param1 The Hurst constant, between 0 and 0.9999 (fractal dimension).
    * @param[in] length The fractal noise generator size will be 2^length.
    */
@@ -231,25 +231,38 @@ class _FV3_(noisegen_pink_frac)
   {
     pfn1_param = param1;
     pfn1_length = (1<<length);
-    if(pfn1_slot.getsize() != pfn1_length)
-      {
-	pfn1_slot.alloc(pfn1_length, 1);
-	pfn1_count = 0;
-      }
-    mute();
+    pfn1_slot[0].alloc(pfn1_length, 1);
+    pfn1_slot[1].alloc(pfn1_length, 1);
+    pfn1_seed = 0x2545F491u;
+    pfn1_current = 0;
+    startNext();
+    while(!pfn1_done) stepNext();
+    pfn1_current = 1; // the buffer just made plays; the other is made while it does
+    startNext();
+    pfn1_count = pfn1_length;
+    pfn1_work = 0;
   }
-  
-  void mute(){ pfn1_slot.mute(); pfn1_count = 0; }
-  
+
+  /** The noise is a modulation source, not a sound: there is no tail to clear, so it runs on. */
+  void mute(){}
+
+  /** @return how many midpoints the last process() computed: at most one (the next buffer is made a sample at a time). */
+  long lastWork() const { return pfn1_work; }
+
   inline _fv3_float_t process()
   {
     if(pfn1_count == 0)
       {
-	fractal(pfn1_slot.L, pfn1_length, pfn1_param);
+	while(!pfn1_done) stepNext(); // already done: it takes as many samples to make as to play
+	pfn1_current = 1 - pfn1_current;
+	startNext();
 	pfn1_count = pfn1_length;
       }
     pfn1_count --;
-    return pfn1_slot.L[pfn1_length - (pfn1_count+1)];
+    const _fv3_float_t out = pfn1_slot[1 - pfn1_current].L[pfn1_length - (pfn1_count+1)];
+    pfn1_work = pfn1_done ? 0 : 1;
+    stepNext();
+    return out;
   }
   inline _fv3_float_t operator()(){ return this->process(); }
   inline _fv3_float_t process(_fv3_float_t input){ return this->process()*input; }
@@ -258,37 +271,58 @@ class _FV3_(noisegen_pink_frac)
  private:
   _FV3_(noisegen_pink_frac)(const _FV3_(noisegen_pink_frac)& x);
   _FV3_(noisegen_pink_frac)& operator=(const _FV3_(noisegen_pink_frac)& x);
-  
-  /**
-   * generate fractal pattern using Midpoint Displacement Method
-   * v: buffer of floats to output fractal pattern to
-   * N: length of v, MUST be integer power of 2 (ie 128, 256, ...)
-   * H: Hurst constant, between 0 and 0.9999 (fractal dimension)
-   * based on the tap-plugins
-   */
-  void fractal(_fv3_float_t * v, int N, _fv3_float_t H)
+
+  /** @return a number in [0, 1) from this generator's own state (xorshift32): no global state, the same every run. */
+  inline _fv3_float_t uniform()
   {
-    int l = N, k, c;
-    _fv3_float_t r = 2.0 * (H*H) + 0.3;
-    v[0] = 0;
-    while (l > 1)
+    pfn1_seed ^= pfn1_seed << 13;
+    pfn1_seed ^= pfn1_seed >> 17;
+    pfn1_seed ^= pfn1_seed << 5;
+    return (_fv3_float_t)(pfn1_seed >> 8) * (_fv3_float_t)(1.0 / 16777216.0);
+  }
+
+  /** Begin the next buffer, the one that does not play (see stepNext). */
+  void startNext()
+  {
+    pfn1_l = pfn1_length;
+    pfn1_c = 0;
+    pfn1_r = 2.0 * (pfn1_param*pfn1_param) + 0.3;
+    pfn1_slot[pfn1_current].L[0] = 0;
+    pfn1_done = false;
+  }
+
+  /**
+   * One midpoint of the next buffer: the fractal pattern by the Midpoint Displacement Method (based on the
+   * tap-plugins), made a point at a time. A buffer of N points takes N - 1 midpoints, one for each sample the
+   * other buffer plays, so no call computes more than one. The same pattern as making it all at once, from
+   * this generator's own random numbers instead of rand(), which is a global state shared by every instance
+   * (and a lock on some systems), and a buffer at once took 250 us on the audio thread.
+   * The buffer is N long, a power of 2; the Hurst constant is between 0 and 0.9999.
+   */
+  inline void stepNext()
+  {
+    if(pfn1_done) return;
+    _fv3_float_t * v = pfn1_slot[pfn1_current].L;
+    const long at = pfn1_c*pfn1_l + pfn1_l/2;
+    v[at] = (v[pfn1_c*pfn1_l] + v[((pfn1_c+1) * pfn1_l) % pfn1_length]) / 2.0
+      + 2.0 * pfn1_r * (uniform() - 0.5);
+    if(v[at] < -1.) v[at] = -1.;
+    if(v[at] >  1.) v[at] =  1.;
+    if(++pfn1_c >= pfn1_length / pfn1_l)
       {
-	k = N / l;
-	for (c = 0; c < k; c++)
-	  {
-	    v[c*l + l/2] = (v[c*l] + v[((c+1) * l) % N]) / 2.0
-	      + 2.0 * r * ((_fv3_float_t)std::rand() - (_fv3_float_t)RAND_MAX/2.0) / (_fv3_float_t)RAND_MAX;
-	    if(v[c*l + l/2] < -1.) v[c*l + l/2] = -1.;
-	    if(v[c*l + l/2] >  1.) v[c*l + l/2] =  1.;
-	  }
-	l /= 2;
-	r /= std::pow((_fv3_float_t)2., H);
+	pfn1_c = 0;
+	pfn1_l /= 2;
+	pfn1_r /= std::pow((_fv3_float_t)2., pfn1_param);
+	if(pfn1_l <= 1) pfn1_done = true;
       }
   }
   
-  _fv3_float_t pfn1_param;
-  long pfn1_length, pfn1_count;
-  _FV3_(slot) pfn1_slot;
+  _fv3_float_t pfn1_param, pfn1_r;
+  long pfn1_length, pfn1_count, pfn1_l, pfn1_c, pfn1_work;
+  int pfn1_current; // the buffer being made; the other one plays
+  bool pfn1_done;
+  unsigned int pfn1_seed;
+  _FV3_(slot) pfn1_slot[2];
 };
 
 class _FV3_(noisegen_gaussian_white_noise_1)

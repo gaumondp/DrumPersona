@@ -65,6 +65,7 @@ public:
      */
     static int structureLeftWidth (int structureWidth);
     static constexpr int kColumnHeaderH = 16; // the column header band over the part rows
+    static constexpr int kToolLineH = 52;     // the Bar Lab / Song wizard line: twice the usual button height
     static constexpr int kPartsButtonGap = 8; // between Add part's line and the Bar Lab / Song wizard line
     void padClicked (juce::Point<int> pos); // hit-test the pad grid, audition + flash
 
@@ -197,6 +198,7 @@ private:
     void buildHeaderControls();    // language button, loaded-assets line, build stamp
     void buildPartAndBarControls(); // Add part + the (hidden) bar editor controls
     void applyTheme();                 // rebuild lnf_ from processor theme + repaint
+    void tintSongTools();              // Bar Lab and Song wizard: the accent in Console, the look's own otherwise
 
     void applyMainTips(); // tooltips of the global dials and pickers (set + re-translate)
     void applyKitTexts();              // the kit controls' words (set + re-translate)

@@ -465,13 +465,13 @@ TEST_CASE ("a user asset is known by its root's id, not by the first id=\"...\" 
 TEST_CASE ("the theme and the language are preferences: per project or global, project first", "[prefs][processor]")
 {
     Proc a;
-    CHECK (a.themeName_ == "Dark");
+    CHECK (a.themeName_ == "Green");
     CHECK (a.langCode_ == "en");
     dp::Prefs p;
-    p.theme = "Light";
+    p.theme = "Amber";
     p.language = "fr";
     REQUIRE (a.setPrefs (p, Proc::PrefsScope::Project));
-    CHECK (a.themeName_ == "Light");
+    CHECK (a.themeName_ == "Amber");
     CHECK (a.langCode_ == "fr");
 
     // A project restores its own look; another instance without it keeps the global one.
@@ -479,7 +479,7 @@ TEST_CASE ("the theme and the language are preferences: per project or global, p
     Proc other;
     CHECK (other.langCode_ == "en");
     other.setStateInformation (state.getData(), (int) state.getSize());
-    CHECK (other.themeName_ == "Light");
+    CHECK (other.themeName_ == "Amber");
     CHECK (other.langCode_ == "fr");
 
     // Kept globally: a new instance opens in it.
@@ -487,7 +487,7 @@ TEST_CASE ("the theme and the language are preferences: per project or global, p
     REQUIRE (a.setPrefs (p, Proc::PrefsScope::Global));
     Proc fresh;
     CHECK (fresh.langCode_ == "es");
-    CHECK (fresh.themeName_ == "Light");
+    CHECK (fresh.themeName_ == "Amber");
 
     REQUIRE (a.setPrefs (dp::Prefs{}, Proc::PrefsScope::Global)); // leave the shared test folder as found
 }
@@ -1093,4 +1093,172 @@ TEST_CASE ("the user's notes play where the Bar Lab shows them, undo and redo, a
     CHECK (other.barEdits (LayerId::Drums) == proc.barEdits (LayerId::Drums));
     CHECK (mine (other, 3) == 1);
     CHECK_FALSE (other.canUndoBarNotes()); // a project starts its own history
+}
+
+TEST_CASE ("a drummer's label and suggested kit are the same cached or not, and follow the library",
+           "[processor][persona][cache]")
+{
+    const auto ids = Proc::personaIds();
+    REQUIRE (ids.size() > 20);
+    for (const auto& id : ids)
+    {
+        INFO (id);
+        const auto fresh = Proc::computeKitSuggestions (id); // read from the files, no cache
+        const auto cached = Proc::kitSuggestionsFor (id);
+        REQUIRE (cached.size() == fresh.size());
+        juce::String expected;
+        for (std::size_t i = 0; i < fresh.size(); ++i)
+        {
+            CHECK (cached[i].id == fresh[i].id);
+            CHECK (cached[i].installed == fresh[i].installed);
+            CHECK (cached[i].name == fresh[i].name);
+            if (expected.isEmpty() && fresh[i].installed) expected = fresh[i].id;
+        }
+        if (expected.isEmpty())
+            if (const auto def = Proc::loadPersonaDef (id); def && def->recommendedKit)
+                expected = juce::String (*def->recommendedKit);
+        CHECK (Proc::suggestedKitOf (id) == expected);
+        CHECK (Proc::personaLabel (id) == Proc::personaLabel (id)); // asking twice changes nothing
+    }
+
+    // A drummer added, changed and taken out: the labels follow, never an old answer.
+    auto mine = *Proc::loadPersonaDef (ids[0]);
+    mine.id = "zz9cache";
+    mine.displayName = "Cachey";
+    mine.category = dp::Category::Custom;
+    mine.menuDesc = "first words";
+    REQUIRE (Proc::saveUserPersona (mine));
+    CHECK (Proc::personaIds().contains ("zz9cache"));
+    CHECK (Proc::personaLabel ("zz9cache").contains ("first words"));
+    mine.menuDesc = "second words, a little longer";
+    REQUIRE (Proc::saveUserPersona (mine));
+    CHECK (Proc::personaLabel ("zz9cache").contains ("second words"));
+    CHECK_FALSE (Proc::personaLabel ("zz9cache").contains ("first words"));
+    REQUIRE (Proc::trashUserPersona ("zz9cache")); // leave the shared test folder as found
+    CHECK_FALSE (Proc::personaIds().contains ("zz9cache"));
+    CHECK (Proc::personaLabel ("zz9cache") == "zz9cache"); // gone: its id, as for any unknown one
+    CHECK (Proc::kitSuggestionsFor ("zz9cache").empty());
+}
+
+TEST_CASE ("a drummer's suggestions are read from the files once, until the library changes",
+           "[processor][persona][cache]")
+{
+    const auto ids = Proc::personaIds();
+    for (const auto& id : ids) (void) Proc::personaLabel (id); // fills the cache
+    const int reads = Proc::kitSuggestionReads();
+    for (int again = 0; again < 3; ++again)
+        for (const auto& id : ids)
+        {
+            (void) Proc::personaLabel (id);
+            (void) Proc::suggestedKitOf (id);
+            (void) Proc::kitSuggestionsFor (id);
+        }
+    CHECK (Proc::kitSuggestionReads() == reads); // nothing read again
+
+    // A drummer saved: the library changed, so the suggestions are read again (and only then).
+    auto mine = *Proc::loadPersonaDef (ids[0]);
+    mine.id = "zz9reads";
+    mine.displayName = "Reads";
+    mine.category = dp::Category::Custom;
+    REQUIRE (Proc::saveUserPersona (mine));
+    (void) Proc::personaLabel (ids[0]);
+    CHECK (Proc::kitSuggestionReads() == reads + 1);
+    (void) Proc::personaLabel (ids[1]);
+    CHECK (Proc::kitSuggestionReads() == reads + 2); // each drummer on its first ask
+    (void) Proc::personaLabel (ids[0]);
+    CHECK (Proc::kitSuggestionReads() == reads + 2);
+    REQUIRE (Proc::trashUserPersona ("zz9reads")); // leave the shared test folder as found
+}
+
+namespace
+{
+/** Every label of the five categories the pickers list, read once each. */
+juce::StringArray allLabels()
+{
+    juce::StringArray out;
+    for (const auto& id : assetIds ("styles")) out.add (Proc::styleLabel (id));
+    for (const auto& id : assetIds ("kits")) out.add (Proc::kitLabel (id));
+    for (const auto& id : assetIds ("bridges")) out.add (Proc::bridgeLabel (id));
+    for (const auto& id : assetIds ("percussion")) out.add (Proc::percussionStyleLabel (id));
+    for (const auto& id : assetIds ("layouts")) out.add (Proc::layoutLabel (id));
+    for (const auto& id : assetIds ("personas")) out.add (Proc::personaLabel (id));
+    return out;
+}
+} // namespace
+
+TEST_CASE ("sorting a list by label looks at each folder a few times, not once per item", "[processor][labels][cache]")
+{
+    const auto ids = Proc::personaIds();
+    REQUIRE (ids.size() > 20);
+    for (const auto& id : ids) (void) Proc::personaLabel (id); // the cache is full: what is left is the folders
+    const int scans = assetScanCount().load();
+    (void) Proc::personaIds();
+    (void) Proc::styleIds();
+    (void) Proc::personaGroups();
+    const int used = assetScanCount().load() - scans;
+    INFO (used << " folder scans for " << ids.size() << " drummers");
+    CHECK (used < 40); // six folders at most per call; it was six or more for every label
+
+    // A scope ends with its call: a file saved afterwards is seen at once.
+    auto mine = *Proc::loadPersonaDef (ids[0]);
+    mine.id = "zz9scan";
+    mine.displayName = "Scan";
+    mine.category = dp::Category::Custom;
+    REQUIRE (Proc::saveUserPersona (mine));
+    CHECK (Proc::personaIds().contains ("zz9scan"));
+    REQUIRE (Proc::trashUserPersona ("zz9scan"));
+    CHECK_FALSE (Proc::personaIds().contains ("zz9scan"));
+}
+
+TEST_CASE ("a label is the same cached or not, and the files are read once until they change",
+           "[processor][labels][cache]")
+{
+    // The cache answers what the file says: the style's and the bridge's labels, rebuilt here from the parse.
+    for (const auto& id : assetIds ("styles"))
+    {
+        INFO (id);
+        auto r = dp::loadStyleXml (assetXml (id, "styles"));
+        const auto* s = std::get_if<dp::StyleDef> (&r);
+        REQUIRE (s != nullptr);
+        const juce::String name = s->displayName.empty() ? id : juce::String (s->displayName);
+        CHECK (Proc::styleLabel (id)
+               == (s->family.empty() ? name
+                                     : name + juce::String::fromUTF8 (" \xE2\x80\x94 ") + juce::String (s->family)));
+    }
+    for (const auto& id : assetIds ("bridges"))
+    {
+        auto r = dp::loadBridgeXml (assetXml (id, "bridges"));
+        const auto* b = std::get_if<dp::BridgeDef> (&r);
+        REQUIRE (b != nullptr);
+        CHECK (Proc::bridgeLabel (id) == (b->displayName.empty() ? id : juce::String (b->displayName)));
+    }
+
+    const auto first = allLabels();
+    REQUIRE (first.size() > 100);
+    const int parses = assetParseCount().load();
+    for (int again = 0; again < 3; ++again) CHECK (allLabels() == first);
+    CHECK (assetParseCount().load() == parses); // nothing parsed again
+    for (const auto& id : assetIds ("styles")) (void) Proc::styleGroups(), (void) Proc::styleLabel (id);
+    CHECK (assetParseCount().load() == parses); // the groups ask for no file either
+
+    // A style of the user's, changed and taken out: the label follows the file.
+    auto mine = dp::loadStyleXml (assetXml (assetIds ("styles")[0], "styles"));
+    REQUIRE (std::holds_alternative<dp::StyleDef> (mine));
+    auto def = std::get<dp::StyleDef> (mine);
+    def.id = "zz9labels";
+    def.displayName = "Alpha";
+    def.family.clear();
+    const auto file = userAssetDir ("styles").getChildFile ("zz9labels.xml");
+    userAssetDir ("styles").createDirectory();
+    REQUIRE (writeUserFile (file, dp::styleToXml (def)));
+    CHECK (Proc::styleLabel ("zz9labels") == "Alpha");
+    const int afterFirst = assetParseCount().load();
+    CHECK (Proc::styleLabel ("zz9labels") == "Alpha");
+    CHECK (assetParseCount().load() == afterFirst);
+    def.displayName = "Beta, a little longer";
+    REQUIRE (writeUserFile (file, dp::styleToXml (def)));
+    CHECK (Proc::styleLabel ("zz9labels") == "Beta, a little longer");
+    CHECK (assetParseCount().load() == afterFirst + 1); // that one file, and only it
+    REQUIRE (file.deleteFile()); // leave the shared test folder as found
+    CHECK (Proc::styleLabel ("zz9labels") == "zz9labels"); // gone: its id
 }

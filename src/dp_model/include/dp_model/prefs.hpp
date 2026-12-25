@@ -20,7 +20,7 @@ struct Prefs
 {
     MiddleC middleC{ MiddleC::C4 };
     Notation notation{ Notation::Auto };
-    std::string theme{ "Dark" };   // a theme's name (shipped or the user's own)
+    std::string theme{ "Green" };   // a theme's name (shipped or the user's own)
     std::string language{ "en" };  // the interface language: en, fr or es
     // How far ahead (+) or behind (-) of the sound the rhythm visualizer draws, in ms, on top of
     // the screen's own delay: this computer's screen and audio interface, so kept for every project.

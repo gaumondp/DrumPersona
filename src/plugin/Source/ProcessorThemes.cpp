@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Patrick Gaumond
 #include "PluginProcessor.h"
 #include "ProcessorInternal.h"
+#include "Surfaces.h"
 
 #include "dp_model/io.hpp"
 
@@ -22,14 +23,15 @@ void DrumPersonaProcessor::ensureUserTree()
     auto root = userThemesDir().getParentDirectory(); // <app-data>/DrumPersona
     for (auto* sub : { "styles", "personas", "kits", "bridges" })
         root.getChildFile ("user").getChildFile (sub).createDirectory();
-    root.getChildFile ("themes").createDirectory();
+    root.getChildFile ("themes").getChildFile ("surfaces").createDirectory();
 
     auto readme = root.getChildFile ("README.md");
     if (! readme.existsAsFile())
         readme.replaceWithText ("# DrumPersona -- user assets\n\n"
                                 "Drop your own theme XML files in `themes/`. Each file's `name=`\n"
                                 "attribute is what appears in the plugin's Theme selector; the built-in\n"
-                                "names (Dark, Light, Graphite, Aluminum, Cyber Analog) are reserved.\n"
+                                "names are reserved. `themes/surfaces/` takes the grey, square, tileable\n"
+                                "pictures (png or jpg) a theme names with <Surface id=\"file-name\"/>.\n"
                                 "Reopen the plugin window after adding a file. `docs/THEME.md` in the\n"
                                 "source tree lists every field.\n\n"
                                 "Everything DrumPersona writes on this computer is in this folder; deleting it\n"
@@ -40,15 +42,12 @@ void DrumPersonaProcessor::ensureUserTree()
 
 void DrumPersonaProcessor::loadThemes()
 {
-    themes_.clear();
-    themes_.push_back (dp::ThemeDef::defaultDark()); // "Dark" (the default)
-    themes_.push_back (dp::ThemeDef::lightTheme());  // "Light"
-    themes_.push_back (dp::ThemeDef::graphite());    // "Graphite" (Metal)
-    themes_.push_back (dp::ThemeDef::aluminum());    // "Aluminum" (Metal)
-    themes_.push_back (dp::ThemeDef::cyberAnalog()); // "Cyber Analog" (Metal)
+    themes_ = dp::ThemeDef::builtIns(); // "Green" first (the default)
+    // The user's own textures (themes/surfaces) are read again, so a picture just added is found.
+    dp::theme::SurfaceLibrary::get().setUserFolder (userThemesDir().getChildFile ("surfaces"));
 
-    // User themes: every *.xml in the user themes dir. "Dark"/"Light" names
-    // are reserved -- a user file using them is skipped. A missing dir is normal.
+    // User themes: every *.xml in the user themes dir. The built-in names are reserved: a user file
+    // using one is skipped. A missing dir is normal.
     auto dir = userThemesDir();
     if (dir.isDirectory())
     {
@@ -61,8 +60,6 @@ void DrumPersonaProcessor::loadThemes()
             if (auto* th = std::get_if<dp::ThemeDef> (&r))
             {
                 const juce::String nm{ th->name };
-                if (nm == "Dark" || nm == "Light" || nm == "Graphite" || nm == "Aluminum" || nm == "Cyber Analog")
-                    continue; // reserved
                 bool dup = false;
                 for (const auto& e : themes_)
                     if (juce::String (e.name) == nm)
@@ -87,7 +84,7 @@ dp::ThemeDef DrumPersonaProcessor::currentTheme() const
 {
     for (const auto& t : themes_)
         if (juce::String (t.name) == themeName_) return t;
-    return dp::ThemeDef::defaultDark(); // chosen theme vanished -> safe fallback
+    return dp::ThemeDef::green(); // chosen theme vanished -> safe fallback
 }
 
 juce::StringArray DrumPersonaProcessor::themeNames() const

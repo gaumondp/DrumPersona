@@ -6,7 +6,9 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 
+#include <algorithm>
 #include <functional>
+#include <vector>
 
 /**
  * The fold arrow of a section. Flat (a plain triangle) in a Simple theme. In a Metal theme it is a
@@ -20,15 +22,19 @@ public:
     using juce::ShapeButton::ShapeButton;
 
     /**
-     * Choose the look.
-     * @param metal true for the raised brushed plate.
+     * Choose the look: a raised plate.
      * @param plate the plate colour (the theme's panel colour, a little paler on screen).
+     * @param layers the theme's textures, laid over the plate.
      */
-    void setMetal (bool metal, juce::Colour plate)
+    void setPlate (juce::Colour plate, std::vector<dp::SurfaceLayer> layers = {})
     {
-        if (metal == metal_ && plate == plate_) return;
-        metal_ = metal;
+        if (plate == plate_ && layers.size() == layers_.size()
+            && std::equal (layers.begin(), layers.end(), layers_.begin(), [] (const auto& a, const auto& b) {
+                   return a.id == b.id && juce::exactlyEqual (a.strength, b.strength);
+               }))
+            return;
         plate_ = plate;
+        layers_ = std::move (layers);
         repaint();
     }
 
@@ -46,23 +52,21 @@ public:
 
     void paintButton (juce::Graphics& g, bool highlighted, bool down) override
     {
-        if (! metal_)
-        {
-            juce::ShapeButton::paintButton (g, highlighted, down);
-            return;
-        }
         const auto r = getLocalBounds().toFloat().reduced (2.0f);
         g.setColour (juce::Colours::black.withAlpha (down ? 0.15f : 0.35f));
         g.fillRoundedRectangle (r.translated (0.0f, down ? 0.0f : 1.0f), 4.0f);
         auto base = plate_.interpolatedWith (glyphColour_, highlighted ? 0.16f : 0.10f);
         if (down) base = base.darker (0.15f);
-        dp::theme::paintBrushed (g, r, base, 4.0f, dp::theme::kBrushAngle,
+        // A raised plate: its edges are always shaded (a pressed one the other way up).
+        dp::theme::paintSurface (g, r, base, 4.0f, layers_, down ? 0.0f : 0.6f,
                                  juce::Point<float> ((float) -getX(), (float) -getY()));
-        // Left and right edges (paintBrushed gives the top and bottom ones): lit left, shaded right.
-        g.setColour ((down ? juce::Colours::black : juce::Colours::white).withAlpha (down ? 0.25f : 0.14f));
-        g.fillRect (r.getX(), r.getY() + 3.0f, 1.0f, r.getHeight() - 6.0f);
-        g.setColour ((down ? juce::Colours::white : juce::Colours::black).withAlpha (down ? 0.10f : 0.25f));
-        g.fillRect (r.getRight() - 1.0f, r.getY() + 3.0f, 1.0f, r.getHeight() - 6.0f);
+        if (down)
+        {
+            g.setColour (juce::Colours::black.withAlpha (0.25f));
+            g.fillRect (r.getX(), r.getY(), r.getWidth(), 1.0f);
+            g.setColour (juce::Colours::white.withAlpha (0.10f));
+            g.fillRect (r.getX(), r.getBottom() - 1.0f, r.getWidth(), 1.0f);
+        }
         // The arrow, engraved: a pale edge under it, then the arrow itself.
         const auto fit = glyph_.getTransformToScaleToFit (r.withSizeKeepingCentre (12.0f, 6.0f), true);
         g.setColour (juce::Colours::white.withAlpha (0.22f));
@@ -72,8 +76,8 @@ public:
     }
 
 private:
-    bool metal_{ false };
     juce::Colour plate_;
+    std::vector<dp::SurfaceLayer> layers_;
     juce::Colour glyphColour_{ juce::Colours::white };
     juce::Path glyph_;
 };

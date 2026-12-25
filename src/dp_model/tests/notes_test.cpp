@@ -107,7 +107,7 @@ TEST_CASE ("preferences round-trip through XML and refuse bad values", "[prefs]"
 TEST_CASE ("the theme and the language are preferences too", "[prefs]")
 {
     const Prefs fresh;
-    CHECK (fresh.theme == "Dark");
+    CHECK (fresh.theme == "Green");
     CHECK (fresh.language == "en");
 
     Prefs p;
@@ -121,7 +121,7 @@ TEST_CASE ("the theme and the language are preferences too", "[prefs]")
     // Absent: the defaults. An unknown language, or an empty theme name, refuses the file.
     const auto old = loadPrefsXml ("<Prefs middleC=\"C3\"/>");
     REQUIRE (old);
-    CHECK (old->theme == "Dark");
+    CHECK (old->theme == "Green");
     CHECK (old->language == "en");
     CHECK_FALSE (loadPrefsXml ("<Prefs language=\"de\"/>"));
     CHECK_FALSE (loadPrefsXml ("<Prefs theme=\"\"/>"));

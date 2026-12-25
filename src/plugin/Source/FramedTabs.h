@@ -41,13 +41,14 @@ public:
         p.addRoundedRectangle (plate.getX(), plate.getY(), plate.getWidth(), plate.getHeight(), 8.0f, 8.0f, false, true,
                                true, true);
         const auto* lnf = dynamic_cast<const dp::theme::DpLookAndFeel*> (&getLookAndFeel());
-        if (lnf != nullptr && lnf->isMetal())
+        if (lnf != nullptr)
         {
-            // The same grain as the part tabs' content, from this component's corner.
-            juce::Graphics::ScopedSaveState brushed (g);
+            // The same texture as the part tabs' content, from this component's corner; the edges are
+            // the frame's own outline, so no shading here.
+            juce::Graphics::ScopedSaveState textured (g);
             g.reduceClipRegion (p);
-            dp::theme::paintBrushed (g, plate, getTabBackgroundColour (getCurrentTabIndex()), 0.0f,
-                                     dp::theme::kBrushAngle, juce::Point<float> (0.0f, 0.0f));
+            dp::theme::paintTexture (g, plate, getTabBackgroundColour (getCurrentTabIndex()), 0.0f,
+                                     lnf->theme().cardSurfaces(), juce::Point<float> (0.0f, 0.0f));
         }
         else
         {

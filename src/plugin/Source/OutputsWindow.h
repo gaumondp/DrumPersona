@@ -360,6 +360,7 @@ private:
             type_.addItem (TRANS ("Plate"), 1);
             type_.addItem (TRANS ("Room"), 2);
             type_.addItem (TRANS ("Hall"), 3);
+            type_.addItem (TRANS ("Gated"), 4);
             type_.onChange = [this] {
                 edit ([v = type_.getSelectedId() - 1] (dp::LayoutOutput& o) { o.reverbType = (dp::LayoutReverb) v; });
             };
@@ -541,7 +542,7 @@ private:
                 return v <= 0.0f ? juce::String::fromUTF8 ("\xE2\x80\x94")
                                  : juce::String (juce::roundToInt (v * 100.0f));
             };
-            const char* types[] = { "Plate", "Room", "Hall" };
+            const char* types[] = { "Plate", "Room", "Hall", "Gated" };
             comp_.setText (TRANS ("Comp") + "\n" + amount (o.compressor), juce::dontSendNotification);
             reverb_.setText (TRANS ("Reverb") + "\n"
                                  + (o.reverbLevel <= 0.0f ? juce::String::fromUTF8 ("\xE2\x80\x94")
@@ -837,6 +838,7 @@ private:
         b.sharedType.addItem (TRANS ("Plate"), 1);
         b.sharedType.addItem (TRANS ("Room"), 2);
         b.sharedType.addItem (TRANS ("Hall"), 3);
+        b.sharedType.addItem (TRANS ("Gated"), 4);
         b.sharedType.setTooltip (TRANS ("The kind of reverb"));
         b.sharedOut.setComponentID ("outputs." + key + ".sharedOut");
         b.sharedOut.setTooltip (TRANS ("The output the shared room returns on"));
@@ -860,7 +862,7 @@ private:
             if (b.sharedOn.getToggleState())
             {
                 dp::SharedReverbDef d;
-                d.type = (dp::LayoutReverb) juce::jlimit (0, 2, b.sharedType.getSelectedId() - 1);
+                d.type = (dp::LayoutReverb) juce::jlimit (0, 3, b.sharedType.getSelectedId() - 1);
                 d.size = (float) b.sharedSize.getValue();
                 d.level = (float) b.sharedLevel.getValue();
                 d.output = juce::jmax (1, b.sharedOut.getSelectedId() - first + 1);

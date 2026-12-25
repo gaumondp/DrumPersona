@@ -320,20 +320,12 @@ public:
         const auto bounds = getLocalBounds().toFloat();
         if (inKit_)
         {
-            if (theme.style == "Metal")
-            {
-                // Brushed at 45 degrees, a little paler than the pad colour; the grain starts at the
-                // panel's corner, so the cards read as cut from one sheet and scroll with it.
-                const auto plate = dp::theme::toColour (theme.padColorRgba())
-                                       .interpolatedWith (dp::theme::toColour (theme.textRgba()), 0.10f);
-                dp::theme::paintBrushed (g, bounds, plate, 4.0f, dp::theme::kBrushAngle,
-                                         juce::Point<float> ((float) -getX(), (float) -getY()));
-            }
-            else
-            {
-                g.setColour (dp::theme::toColour (theme.padColorRgba()));
-                g.fillRoundedRectangle (bounds, 4.0f);
-            }
+            // A plate a little paler than the pad colour. The texture starts at the panel's corner, so
+            // the cards read as cut from one sheet and scroll with it.
+            const auto plate = dp::theme::toColour (theme.padColorRgba())
+                                   .interpolatedWith (dp::theme::toColour (theme.textRgba()), 0.10f);
+            dp::theme::paintSurface (g, bounds, plate, 4.0f, theme,
+                                     juce::Point<float> ((float) -getX(), (float) -getY()));
             g.setColour (dp::theme::toColour (theme.textRgba()));
         }
         else // pale, disabled, with a border: a pad this kit does not play
@@ -574,6 +566,7 @@ public:
         type_.addItem (TRANS ("Plate"), 1);
         type_.addItem (TRANS ("Room"), 2);
         type_.addItem (TRANS ("Hall"), 3);
+        type_.addItem (TRANS ("Gated"), 4);
         type_.setSelectedId (selected > 0 ? selected : 2, juce::dontSendNotification);
         type_.setTooltip (TRANS ("The kind of reverb"));
         compressorWord_.setText (TRANS ("Compressor"), juce::dontSendNotification);

@@ -15,6 +15,7 @@ add_library(dp_model STATIC
     src/notes.cpp
     src/prefs.cpp
     src/theme.cpp
+    src/surface.cpp
     src/catalog.cpp
     src/kit_suggest.cpp
     src/output_layout.cpp
@@ -40,6 +41,7 @@ if (DP_BUILD_TESTS)
         tests/patch_test.cpp
         tests/notes_test.cpp
         tests/theme_test.cpp
+        tests/surface_test.cpp
         tests/intro_test.cpp
         tests/num_test.cpp
         tests/catalog_test.cpp
